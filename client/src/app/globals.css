@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -25,24 +25,24 @@
 
   --background-image-company-cover: var(--company-cover-gradient);
 
-  --font-headline: "Newsreader", serif;
-  --font-body: "Hanken Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-headline: 'Newsreader', serif;
+  --font-body: 'Hanken Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
   --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Font Families */
-  --font-headline-md: "Newsreader", serif;
-  --font-headline-lg-mobile: "Newsreader", serif;
-  --font-body-sm: "Hanken Grotesk", sans-serif;
-  --font-label-spec: "JetBrains Mono", monospace;
-  --font-display-hero: "Newsreader", serif;
-  --font-label-technical: "JetBrains Mono", monospace;
-  --font-body-md: "Hanken Grotesk", sans-serif;
-  --font-headline-sm: "Newsreader", serif;
-  --font-headline-lg: "Newsreader", serif;
-  --font-display-hero-mobile: "Newsreader", serif;
-  --font-body-lg: "Hanken Grotesk", sans-serif;
+  --font-headline-md: 'Newsreader', serif;
+  --font-headline-lg-mobile: 'Newsreader', serif;
+  --font-body-sm: 'Hanken Grotesk', sans-serif;
+  --font-label-spec: 'JetBrains Mono', monospace;
+  --font-display-hero: 'Newsreader', serif;
+  --font-label-technical: 'JetBrains Mono', monospace;
+  --font-body-md: 'Hanken Grotesk', sans-serif;
+  --font-headline-sm: 'Newsreader', serif;
+  --font-headline-lg: 'Newsreader', serif;
+  --font-display-hero-mobile: 'Newsreader', serif;
+  --font-body-lg: 'Hanken Grotesk', sans-serif;
 
   /* Border Radius */
   --radius-DEFAULT: 0.125rem;
@@ -139,7 +139,12 @@
   --cta-accent-soft: #e0edff;
 
   /* Company cover fallback */
-  --company-cover-gradient: linear-gradient(135deg, #2563eb 0%, #38bdf8 50%, #075985 100%);
+  --company-cover-gradient: linear-gradient(
+    135deg,
+    #2563eb 0%,
+    #38bdf8 50%,
+    #075985 100%
+  );
 }
 
 .dark {
@@ -165,7 +170,12 @@
   --cta-accent-soft: #102e50;
 
   /* Company cover fallback */
-  --company-cover-gradient: linear-gradient(135deg, #0d1731 0%, #1f5572 50%, #0a2f45 100%);
+  --company-cover-gradient: linear-gradient(
+    135deg,
+    #0d1731 0%,
+    #1f5572 50%,
+    #0a2f45 100%
+  );
 }
 
 body {
@@ -221,4 +231,18 @@ main > :first-child {
 
 main > :last-child {
   margin-bottom: 0 !important;
+}
+
+/* Arabic Typography Override */
+html[dir='rtl'] {
+  --font-body: var(--font-cairo), sans-serif;
+  --font-sans: var(--font-cairo), sans-serif;
+  --font-headline: var(--font-cairo), sans-serif;
+  --font-headline-sm: var(--font-cairo), sans-serif;
+  --font-headline-md: var(--font-cairo), sans-serif;
+  --font-headline-lg: var(--font-cairo), sans-serif;
+  --font-display-hero: var(--font-cairo), sans-serif;
+  --font-body-sm: var(--font-cairo), sans-serif;
+  --font-body-md: var(--font-cairo), sans-serif;
+  --font-body-lg: var(--font-cairo), sans-serif;
 }

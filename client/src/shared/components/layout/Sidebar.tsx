@@ -1,11 +1,12 @@
-"use client";
+'use client';
 
-import React from "react";
-import Link from "next/link";
-import { MdSquareFoot } from "react-icons/md";
-import { SidebarNav } from "./sidebar/SidebarNav";
-import { SidebarFooter } from "./sidebar/SidebarFooter";
-import { SidebarEdgeToggle } from "./sidebar/SidebarEdgeToggle";
+import React from 'react';
+import Link from '@/shared/i18n/LocalizedLink';
+import { MdSquareFoot } from 'react-icons/md';
+import { SidebarNav } from './sidebar/SidebarNav';
+import { SidebarFooter } from './sidebar/SidebarFooter';
+import { SidebarEdgeToggle } from './sidebar/SidebarEdgeToggle';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -13,6 +14,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
+  const t = useTranslations();
+
   return (
     <>
       {/* Mobile backdrop when expanded */}
@@ -25,17 +28,14 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
 
       <aside
         className={`
-          fixed top-0 left-0 z-40 h-screen flex flex-col
-          bg-card border-r border-border/60
+          fixed top-0 start-0 z-40 h-screen flex flex-col
+          bg-card border-e border-border/60
           transition-all duration-300 ease-in-out
-          ${collapsed ? "w-17" : "w-60"}
+          ${collapsed ? 'w-17' : 'w-60'}
         `}
       >
         {/* Vertically centered edge collapse/expand button */}
-        <SidebarEdgeToggle
-          collapsed={collapsed}
-          setCollapsed={setCollapsed}
-        />
+        <SidebarEdgeToggle collapsed={collapsed} setCollapsed={setCollapsed} />
 
         {/* Logo Header */}
         <div className="h-16 flex items-center px-4 border-b border-border/60 shrink-0">
@@ -48,7 +48,7 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             </div>
             {!collapsed && (
               <span className="font-headline-sm text-headline-sm text-foreground tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">
-                Technically
+                {t('nav.technically')}
               </span>
             )}
           </Link>

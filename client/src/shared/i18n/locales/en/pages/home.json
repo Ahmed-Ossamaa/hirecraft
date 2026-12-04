@@ -1,0 +1,44 @@
+{
+  "pages": {
+    "home": {
+      "hero": {
+        "badge": "Built for skilled technicians and manufacturers",
+        "title": "The premier job board for skilled factory operators and technical trades.",
+        "description": "Direct placement for CNC operators, maintenance technicians, and precision machinists across production lines and local manufacturing plants.",
+        "browse": "Browse openings",
+        "imageAlt": "A modern advanced industrial manufacturing facility interior"
+      },
+      "jobs": {
+        "eyebrow": "Latest job openings",
+        "title": "Latest openings on the factory floor",
+        "description": "Find jobs at local manufacturing plants and production lines.",
+        "empty": "No recent openings are available right now.",
+        "salaryRange": "Salary range",
+        "confidential": "Confidential",
+        "viewJob": "View job"
+      },
+      "cta": {
+        "operatorBadge": "For machine specialists and operators",
+        "operatorTitle": "Create your operator profile",
+        "operatorDescription": "Showcase the machines you run and your experience. Get direct offers from local manufacturing plants.",
+        "operatorBenefit1": "Clear wage and shift information",
+        "operatorBenefit2": "Highlight your specific machine experience",
+        "operatorBenefit3": "Track your application status",
+        "operatorAction": "Build operator profile",
+        "operatorImageAlt": "Industrial machine operator wearing safety equipment",
+        "employerBadge": "For industrial plants",
+        "employerTitle": "Find skilled operators fast",
+        "employerDescription": "Connect directly with skilled operators ready to work on your production lines.",
+        "employerBenefit1": "High retention rates for long-term hires",
+        "employerBenefit2": "Experienced operators with practical skills",
+        "employerBenefit3": "Post a job quickly and easily",
+        "employerAction": "Hire machine operators",
+        "employerImageAlt": "Modern industrial manufacturing plant"
+      },
+      "metadata": {
+        "title": "Industrial Jobs & Hiring | Technically",
+        "description": "Connect skilled machine operators with manufacturing employers."
+      }
+    }
+  }
+}

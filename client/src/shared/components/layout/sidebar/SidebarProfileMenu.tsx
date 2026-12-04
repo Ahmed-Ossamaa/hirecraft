@@ -1,17 +1,19 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { useTheme } from "next-themes";
+import React, { useState, useEffect } from 'react';
+import Link from '@/shared/i18n/LocalizedLink';
+import { useTheme } from 'next-themes';
 import {
   MdPerson,
   MdSettings,
   MdLogout,
   MdDarkMode,
   MdLightMode,
-} from "react-icons/md";
-import { User } from "@/shared/api/generated/model";
-import { useLogout } from "@/features/auth/hooks/useLogout";
+} from 'react-icons/md';
+import { User } from '@/shared/api/generated/model';
+import { useLogout } from '@/features/auth/hooks/useLogout';
+import { useTranslations, useLocale } from 'next-intl';
+import { LanguageToggle } from '../LanguageToggle';
 
 interface SidebarProfileMenuProps {
   collapsed: boolean;
@@ -27,6 +29,7 @@ export function SidebarProfileMenu({
   roleDisplay,
 }: SidebarProfileMenuProps) {
   const { theme, setTheme } = useTheme();
+  const t = useTranslations();
   const [mounted, setMounted] = useState(false);
   const { logout, isLoggingOut } = useLogout({
     onSuccess: onClose,
@@ -36,7 +39,9 @@ export function SidebarProfileMenu({
     setMounted(true);
   }, []);
 
-  const fullName = user ? `${user.firstName} ${user.lastName}` : "User";
+  const fullName = user
+    ? `${user.firstName} ${user.lastName}`
+    : t('userMenu.user');
 
   return (
     <div
@@ -45,8 +50,8 @@ export function SidebarProfileMenu({
         animate-in fade-in zoom-in-95 duration-100
         ${
           collapsed
-            ? "left-full bottom-2 ml-3 w-56"
-            : "bottom-full left-2 right-2 mb-2"
+            ? 'start-full bottom-2 ms-3 w-56'
+            : 'bottom-full start-2 end-2 mb-2'
         }
       `}
     >
@@ -73,7 +78,7 @@ export function SidebarProfileMenu({
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors"
         >
           <MdPerson className="text-base shrink-0" />
-          <span>My Profile</span>
+          <span>{t('nav.myProfile')}</span>
         </Link>
 
         <Link
@@ -82,28 +87,29 @@ export function SidebarProfileMenu({
           className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors"
         >
           <MdSettings className="text-base shrink-0" />
-          <span>Account Settings</span>
+          <span>{t('nav.accountSettings')}</span>
         </Link>
 
         {/* Theme Switcher */}
         {mounted && (
           <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2.5">
-              {theme === "dark" ? (
+              {theme === 'dark' ? (
                 <MdLightMode className="text-base shrink-0" />
               ) : (
                 <MdDarkMode className="text-base shrink-0" />
               )}
-              <span>Theme</span>
+              <span>{t('nav.theme')}</span>
             </div>
             <span className="text-xs text-muted-foreground capitalize">
-              {theme === "dark" ? "Dark" : "Light"}
+              {theme === 'dark' ? t('nav.themeDark') : t('nav.themeLight')}
             </span>
           </button>
         )}
+        <LanguageToggle className="w-full justify-between px-3 py-2  rounded-lg bg-transparent border-0 shadow-none text-sm font-normal text-muted-foreground hover:text-foreground hover:bg-card-hover" />
       </div>
 
       {/* Logout */}
@@ -114,7 +120,7 @@ export function SidebarProfileMenu({
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-red-500 hover:bg-red-500/10 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
         >
           <MdLogout className="text-base shrink-0" />
-          <span>{isLoggingOut ? "Logging out..." : "Log Out"}</span>
+          <span>{isLoggingOut ? t('nav.loggingOut') : t('nav.logOut')}</span>
         </button>
       </div>
     </div>

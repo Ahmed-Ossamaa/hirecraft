@@ -1,11 +1,12 @@
-"use client";
+'use client';
 
 import React from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { MdWarning } from 'react-icons/md';
+import { useTranslations } from 'next-intl';
 
-interface ConfirmDialogProps {
+export interface ConfirmDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -22,27 +23,35 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   title,
   message,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   variant = 'primary',
 }) => {
+  const t = useTranslations();
+
+  if (!isOpen) return null;
+  const effectiveConfirmText =
+    confirmText ??
+    (variant === 'danger' ? t('common.delete') : t('common.confirm'));
+  const effectiveCancelText = cancelText ?? t('common.cancel');
+
   return (
-    <Modal 
-      isOpen={isOpen} 
-      onClose={onClose} 
-      title={title} 
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
       maxWidth="max-w-sm"
       footer={
         <div className="flex justify-end gap-3">
           <Button variant="ghost" onClick={onClose} className="px-3">
-            {cancelText}
+            {effectiveCancelText}
           </Button>
-          <Button 
-            variant={variant === 'danger' ? 'danger' : 'primary'} 
+          <Button
+            variant={variant === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
             className="px-3"
           >
-            {confirmText}
+            {effectiveConfirmText}
           </Button>
         </div>
       }
@@ -51,7 +60,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         {variant === 'danger' && (
           <MdWarning className="text-red-500 text-2xl shrink-0 mt-0.5" />
         )}
-        <p className="leading-relaxed">{message}</p>
+        <p className="leading-relaxed text-start">{message}</p>
       </div>
     </Modal>
   );

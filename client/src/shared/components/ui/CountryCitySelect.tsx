@@ -1,6 +1,7 @@
-import React from "react";
-import { Select } from "./Select";
-import { COUNTRIES } from "@/shared/constants/location";
+import React from 'react';
+import { Select } from './Select';
+import { COUNTRIES } from '@/shared/constants/location';
+import { useTranslations, useLocale } from 'next-intl';
 
 export interface CountryCitySelectProps {
   country?: string;
@@ -28,32 +29,50 @@ export const CountryCitySelect: React.FC<CountryCitySelectProps> = ({
   onCityChange,
   countryLabel,
   cityLabel,
-  allCountriesOptionLabel = "All Countries",
-  allCitiesOptionLabel = "All Cities",
+  allCountriesOptionLabel,
+  allCitiesOptionLabel,
   className,
   disabled = false,
   countryError,
   cityError,
 }) => {
-  const selectedCountry = country ?? countryCode ?? "";
-  const selectedCity = city ?? cityName ?? "";
+  const t = useTranslations();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const resolvedAllCountries =
+    allCountriesOptionLabel ?? t('common.allCountries');
+  const resolvedAllCities = allCitiesOptionLabel ?? t('common.allCities');
+  const getLocationKey = (value: string) =>
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+  const getLocationLabel = (type: 'countries' | 'cities', value: string) =>
+    t(`locations.${type}.${getLocationKey(value)}`);
+
+  const selectedCountry = country ?? countryCode ?? '';
+  const selectedCity = city ?? cityName ?? '';
 
   const activeCountry = COUNTRIES.find((c) => c.name === selectedCountry);
   const cities = activeCountry ? activeCountry.cities : [];
 
   const countryOptions = [
-    { label: allCountriesOptionLabel, value: "" },
-    ...COUNTRIES.map((c) => ({ label: c.name, value: c.name })),
+    { label: resolvedAllCountries, value: '' },
+    ...COUNTRIES.map((c) => ({
+      label: getLocationLabel('countries', c.name),
+      value: c.name,
+    })),
   ];
 
   const cityOptions = [
-    { label: allCitiesOptionLabel, value: "" },
-    ...cities.map((c) => ({ label: c, value: c })),
+    { label: resolvedAllCities, value: '' },
+    ...cities.map((c) => ({ label: getLocationLabel('cities', c), value: c })),
   ];
 
   return (
     <React.Fragment>
       <Select
+        dir={dir}
         label={countryLabel}
         value={selectedCountry}
         options={countryOptions}
@@ -63,6 +82,7 @@ export const CountryCitySelect: React.FC<CountryCitySelectProps> = ({
         error={countryError}
       />
       <Select
+        dir={dir}
         label={cityLabel}
         value={selectedCity}
         options={cityOptions}

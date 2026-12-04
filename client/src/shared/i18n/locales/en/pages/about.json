@@ -1,0 +1,75 @@
+{
+  "pages": {
+    "about": {
+      "badge": "Built for modern industry",
+      "title": "Bridging the gap between precision operators and modern manufacturing",
+      "intro": "General job boards don’t understand CNC milling tolerances, multi-axis lathes, or tooling setups. Technically was built from the ground up for the trades and industrial production.",
+      "missionLabel": "Our mission",
+      "missionTitle": "Putting operator craftsmanship front and center",
+      "mission1": "Manufacturing facilities run on skilled people. When a precision CNC machine sits idle, entire supply chains slow down. Yet operators have historically had to sift through generic office job sites with vague job descriptions and no machine context.",
+      "mission2": "Technically replaces the guesswork. We provide a tailored platform where operators highlight the exact machines, controllers, and equipment they excel at, and plant managers find verified talent ready to step onto the factory floor.",
+      "stats": {
+        "specialization": {
+          "value": "100%",
+          "title": "Industry-focused",
+          "body": "Dedicated strictly to machining, tooling, and industrial production trades."
+        },
+        "freeAccess": {
+          "value": "$0",
+          "title": "Free for candidates",
+          "body": "Job seekers never pay to search, build an operator profile, or apply."
+        },
+        "machineMatching": {
+          "value": "Exact",
+          "title": "Machine matching",
+          "body": "Filter by Haas, Fanuc, Mazak, DMG Mori, Siemens, and specialized controllers."
+        },
+        "transparency": {
+          "value": "Clear",
+          "title": "Compensation data",
+          "body": "Transparent wage ranges, plant details, and job expectations."
+        }
+      },
+      "valuesLabel": "What we stand for",
+      "valuesTitle": "Principles behind the platform",
+      "values": {
+        "respect": {
+          "title": "Respect for skilled trades",
+          "body": "Precision manufacturing requires deep mechanical expertise, math acumen, and safety discipline. We design every feature with the respect operators deserve."
+        },
+        "operationalSpeed": {
+          "title": "Plant operational speed",
+          "body": "Plant managers don’t have time to review hundreds of unqualified resumes. We streamline candidate evaluation so machines stay running."
+        },
+        "trust": {
+          "title": "Clarity and trust",
+          "body": "No concealed wages or ghost listings. We prioritize verified plant locations, clear equipment requirements, and direct communication."
+        }
+      },
+      "operatorsBadge": "For machine operators",
+      "operatorsTitle": "Showcase your true machine experience",
+      "operatorsBody": "Create a profile highlighting your machine proficiencies (CNC Mills, Lathes, EDM, Grinding, Stamping), equipment background, and certifications. Apply directly to hiring plants.",
+      "operatorsBenefits": {
+        "directPlacement": "Direct placement with zero agency middlemen",
+        "freeAccess": "Always 100% free for workers"
+      },
+      "operatorsAction": "Browse open jobs",
+      "employersBadge": "For manufacturing plants",
+      "employersTitle": "Fill production roles with qualified operators",
+      "employersBody": "Post targeted job listings with specific CNC controllers and tooling needs. Review applicant machine backgrounds and manage your candidate pipeline effectively.",
+      "employersBenefits": {
+        "transparentPricing": "Transparent pricing with no surprise hiring commissions",
+        "collaboration": "Team collaboration and application status tracking"
+      },
+      "employersAction": "View hiring plans",
+      "bottomTitle": "Ready to connect with manufacturing plants and operators?",
+      "bottomBody": "Whether you run a production facility or operate complex machine tools, Technically is built for your success.",
+      "findWork": "Find work",
+      "hire": "Hire operators",
+      "metadata": {
+        "title": "About Us | Technically",
+        "description": "Learn about Technically and our industrial hiring platform."
+      }
+    }
+  }
+}

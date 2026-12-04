@@ -1,7 +1,8 @@
-'use client'
+'use client';
 
 import React, { useState } from 'react';
 import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface CollapsibleTextProps {
   text: string;
@@ -12,14 +13,16 @@ interface CollapsibleTextProps {
 export const CollapsibleText: React.FC<CollapsibleTextProps> = ({
   text,
   maxLength = 400,
-  className = "text-muted-foreground leading-relaxed whitespace-pre-wrap",
+  className = 'text-muted-foreground leading-relaxed whitespace-pre-wrap',
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  
+  const t = useTranslations();
+
   if (!text) return null;
 
   const needsTruncation = text.length > maxLength;
-  const displayedText = isExpanded || !needsTruncation ? text : `${text.slice(0, maxLength)}...`;
+  const displayedText =
+    isExpanded || !needsTruncation ? text : `${text.slice(0, maxLength)}...`;
 
   return (
     <div className="relative">
@@ -31,11 +34,11 @@ export const CollapsibleText: React.FC<CollapsibleTextProps> = ({
         >
           {isExpanded ? (
             <>
-              View Less <MdKeyboardArrowUp className="text-lg" />
+              {t('common.viewLess')} <MdKeyboardArrowUp className="text-lg" />
             </>
           ) : (
             <>
-              View More <MdKeyboardArrowDown className="text-lg" />
+              {t('common.viewMore')} <MdKeyboardArrowDown className="text-lg" />
             </>
           )}
         </button>

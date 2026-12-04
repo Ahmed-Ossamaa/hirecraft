@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/shared/i18n/LocalizedLink';
 import { usePathname } from 'next/navigation';
 import {
   MdWorkOutline,
@@ -17,9 +17,11 @@ import {
 } from 'react-icons/md';
 import { useAuthStore } from '@/shared/stores/auth-store';
 import { UserUserType } from '@/shared/api/generated/model';
+import { useTranslations, useLocale } from 'next-intl';
 
 export interface NavItem {
   label: string;
+  translationKey: string;
   href: string;
   icon: React.ReactNode;
 }
@@ -27,36 +29,43 @@ export interface NavItem {
 export const adminNav: NavItem[] = [
   {
     label: 'Overview',
+    translationKey: 'nav.overview',
     href: '/dashboard/admin',
     icon: <MdDashboard className="text-lg" />,
   },
   {
     label: 'Analytics',
+    translationKey: 'nav.analytics',
     href: '/dashboard/admin/analytics',
     icon: <MdBarChart className="text-lg" />,
   },
   {
     label: 'Users',
+    translationKey: 'nav.users',
     href: '/dashboard/admin/users',
     icon: <MdGroup className="text-lg" />,
   },
   {
     label: 'Companies',
+    translationKey: 'nav.companies',
     href: '/dashboard/admin/companies',
     icon: <MdBusiness className="text-lg" />,
   },
   {
     label: 'Job Moderation',
+    translationKey: 'nav.jobModeration',
     href: '/dashboard/admin/jobs',
     icon: <MdWorkOutline className="text-lg" />,
   },
   {
     label: 'Machines',
+    translationKey: 'nav.machinery',
     href: '/dashboard/admin/machines',
     icon: <MdPrecisionManufacturing className="text-lg" />,
   },
   {
     label: 'Subscriptions',
+    translationKey: 'nav.subscriptions',
     href: '/dashboard/admin/billing',
     icon: <MdWorkspacePremium className="text-lg" />,
   },
@@ -65,16 +74,19 @@ export const adminNav: NavItem[] = [
 export const candidateNav: NavItem[] = [
   {
     label: 'Applications',
+    translationKey: 'nav.applications',
     href: '/dashboard/applications',
     icon: <MdWorkOutline className="text-lg" />,
   },
   {
     label: 'Saved Jobs',
+    translationKey: 'nav.savedJobs',
     href: '/dashboard/saved-jobs',
     icon: <MdBookmarkBorder className="text-lg" />,
   },
   {
     label: 'Browse Jobs',
+    translationKey: 'nav.browseJobs',
     href: '/jobs',
     icon: <MdDashboard className="text-lg" />,
   },
@@ -83,37 +95,43 @@ export const candidateNav: NavItem[] = [
 export const employerNav: NavItem[] = [
   {
     label: 'Company',
+    translationKey: 'nav.companyProfile',
     href: '/dashboard/company',
     icon: <MdBusiness className="text-lg" />,
   },
-
   {
     label: 'Job Postings',
+    translationKey: 'nav.jobPostings',
     href: '/dashboard/company/jobs',
     icon: <MdPostAdd className="text-lg" />,
   },
   {
     label: 'Find Candidates',
+    translationKey: 'nav.findCandidates',
     href: '/dashboard/company/candidates',
     icon: <MdPersonSearch className="text-lg" />,
   },
   {
     label: 'Team',
+    translationKey: 'nav.team',
     href: '/dashboard/company/members',
     icon: <MdGroup className="text-lg" />,
   },
   {
     label: 'Machine Analytics',
+    translationKey: 'nav.machinery',
     href: '/dashboard/company/analytics',
     icon: <MdPrecisionManufacturing className="text-lg" />,
   },
   {
     label: 'Plans & Billing',
+    translationKey: 'nav.plansAndBilling',
     href: '/dashboard/company/billing',
     icon: <MdWorkspacePremium className="text-lg" />,
   },
   {
     label: 'Browse Jobs',
+    translationKey: 'nav.browseJobs',
     href: '/jobs',
     icon: <MdDashboard className="text-lg" />,
   },
@@ -126,6 +144,7 @@ interface SidebarNavProps {
 export function SidebarNav({ collapsed }: SidebarNavProps) {
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
+  const t = useTranslations();
 
   const navItems =
     user?.userType === UserUserType.PLATFORM_ADMIN
@@ -145,6 +164,9 @@ export function SidebarNav({ collapsed }: SidebarNavProps) {
     <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
       {navItems.map((item) => {
         const active = isActive(item.href);
+        const translatedLabel = t(item.translationKey);
+        const label = translatedLabel || item.label;
+
         return (
           <Link
             key={item.href}
@@ -159,10 +181,10 @@ export function SidebarNav({ collapsed }: SidebarNavProps) {
               }
               ${collapsed ? 'justify-center px-0' : ''}
             `}
-            title={collapsed ? item.label : undefined}
+            title={collapsed ? label : undefined}
           >
             <span className="shrink-0">{item.icon}</span>
-            {!collapsed && <span className="truncate">{item.label}</span>}
+            {!collapsed && <span className="truncate">{label}</span>}
           </Link>
         );
       })}

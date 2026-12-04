@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "technically": "Technically",
+    "browseJobs": "تصفح الوظائف",
+    "findCandidates": "ابحث عن المرشحين",
+    "companies": "الشركات",
+    "pricing": "الأسعار",
+    "searchJobsPlaceholder": "ابحث عن وظائف...",
+    "overview": "نظرة عامة",
+    "analytics": "التحليلات",
+    "users": "المستخدمون",
+    "jobModeration": "إدارة الوظائف",
+    "subscriptions": "الاشتراكات",
+    "machinery": "الماكينات والمعدات",
+    "applications": "طلبات التوظيف",
+    "savedJobs": "الوظائف المحفوظة",
+    "companyProfile": "ملف الشركة",
+    "jobPostings": "إعلانات الوظائف",
+    "team": "فريق العمل",
+    "plansAndBilling": "الخطط والفوترة",
+    "dashboard": "لوحة التحكم",
+    "signOut": "تسجيل الخروج",
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "toggleTheme": "تبديل المظهر",
+    "search": "بحث",
+    "toggleMobileMenu": "تبديل قائمة الجوال",
+    "expandSidebar": "توسيع الشريط الجانبي",
+    "collapseSidebar": "طي الشريط الجانبي",
+    "theme": "المظهر",
+    "themeDark": "داكن",
+    "themeLight": "فاتح",
+    "loggingOut": "جارٍ تسجيل الخروج...",
+    "logOut": "تسجيل الخروج",
+    "myProfile": "ملفي الشخصي",
+    "accountSettings": "إعدادات الحساب",
+    "loggedOut": "تم تسجيل الخروج بنجاح",
+    "logoutFailed": "تعذر إكمال تسجيل الخروج"
+  },
+  "userMenu": {
+    "label": "قائمة المستخدم",
+    "profileImage": "الصورة الشخصية",
+    "user": "مستخدم",
+    "roles": {
+      "EMPLOYER": "صاحب عمل",
+      "PLATFORM_ADMIN": "مدير المنصة",
+      "CANDIDATE": "مرشح",
+      "ADMIN": "مدير",
+      "HIRING_MANAGER": "مدير التوظيف",
+      "STAFF": "موظف"
+    }
+  },
+  "footer": {
+    "tagline": "نربط مشغلي الماكينات المهرة بالمصانع المحلية.",
+    "about": "من نحن",
+    "faq": "الأسئلة الشائعة",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الخدمة",
+    "contact": "تواصل معنا"
+  }
+}

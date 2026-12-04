@@ -2,17 +2,39 @@
  * Converts a date string or Date object into a short relative time string.
  * Examples: "just now", "1m ago", "5h ago", "2d ago", "3w ago", "4mo ago", "1y ago".
  */
-export function formatTimeAgo(dateInput: string | Date | number | undefined | null): string {
-  if (!dateInput) return "";
+export function formatTimeAgo(
+  dateInput: string | Date | number | undefined | null,
+  locale: 'en' | 'ar' = 'en',
+): string {
+  if (!dateInput) return '';
 
   const date = new Date(dateInput);
-  if (isNaN(date.getTime())) return "";
+  if (isNaN(date.getTime())) return '';
 
   const now = new Date();
   const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
+  if (locale === 'ar') {
+    const relativeTime = new Intl.RelativeTimeFormat('ar', {
+      numeric: 'auto',
+      style: 'short',
+    });
+    if (seconds < 10) return relativeTime.format(0, 'second');
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return relativeTime.format(-minutes, 'minute');
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return relativeTime.format(-hours, 'hour');
+    const days = Math.floor(hours / 24);
+    if (days < 7) return relativeTime.format(-days, 'day');
+    const weeks = Math.floor(days / 7);
+    if (weeks < 4.35) return relativeTime.format(-weeks, 'week');
+    const months = Math.floor(days / 30.44);
+    if (months < 12) return relativeTime.format(-months, 'month');
+    return relativeTime.format(-Math.floor(days / 365.25), 'year');
+  }
+
   if (seconds < 10) {
-    return "just now";
+    return 'just now';
   }
 
   const minutes = Math.floor(seconds / 60);
@@ -44,15 +66,17 @@ export function formatTimeAgo(dateInput: string | Date | number | undefined | nu
   return `${years}y ago`;
 }
 
-
-export function formatDate(dateStr?: string | Date | number | null): string {
-  if (!dateStr) return "—";
+export function formatDate(
+  dateStr?: string | Date | number | null,
+  locale: 'en' | 'ar' = 'en',
+): string {
+  if (!dateStr) return '—';
   const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
+  if (isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
   });
 }
 
@@ -62,11 +86,12 @@ export function formatDate(dateStr?: string | Date | number | null): string {
  */
 export function formatDateTimeTooltip(
   dateInput?: string | Date | number | null,
+  locale: 'en' | 'ar' = 'en',
 ): string | undefined {
   if (!dateInput) return undefined;
   const date = new Date(dateInput);
   if (isNaN(date.getTime())) return undefined;
-  return date.toLocaleString();
+  return date.toLocaleString(locale === 'ar' ? 'ar-EG' : undefined);
 }
 
 /**

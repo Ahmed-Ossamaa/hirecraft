@@ -1,18 +1,19 @@
-"use client";
+'use client';
 
-import React, { useState, useRef, useEffect } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import React, { useState, useRef, useEffect } from 'react';
+import Image from 'next/image';
+import Link from '@/shared/i18n/LocalizedLink';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import {
   MdPerson,
   MdDashboard,
   MdLogout,
   MdSettings,
   MdKeyboardArrowDown,
-} from "react-icons/md";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { useLogout } from "@/features/auth/hooks/useLogout";
+} from 'react-icons/md';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { useLogout } from '@/features/auth/hooks/useLogout';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface UserDropdownProps {
   showName?: boolean;
@@ -24,6 +25,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { user } = useAuthStore();
+  const t = useTranslations();
   const { logout, isLoggingOut } = useLogout({
     onSuccess: () => setIsDropdownOpen(false),
   });
@@ -37,15 +39,15 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
         setIsDropdownOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "?";
+    ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase()
+    : '?';
 
-  const fullName = user ? `${user.firstName} ${user.lastName}` : "User";
+  const fullName = user ? `${user.firstName} ${user.lastName}` : 'User';
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -53,11 +55,11 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         className={`flex items-center gap-2 rounded-full cursor-pointer transition-colors ${
           showName
-            ? "px-3 py-1.5 hover:bg-card-hover rounded-lg"
-            : "justify-center w-8 h-8 md:w-9 md:h-9 bg-input border-2 border-border overflow-hidden hover:border-primary"
+            ? 'px-3 py-1.5 hover:bg-card-hover rounded-lg'
+            : 'justify-center w-8 h-8 md:w-9 md:h-9 bg-input border-2 border-border overflow-hidden hover:border-primary'
         }`}
         type="button"
-        aria-label="User dropdown menu"
+        aria-label={t('userMenu.label')}
         aria-expanded={isDropdownOpen}
       >
         {showName ? (
@@ -66,7 +68,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               <div className="w-8 h-8 rounded-full overflow-hidden shrink-0">
                 <Image
                   src={user.avatarURL}
-                  alt="Profile"
+                  alt={t('userMenu.profileImage')}
                   className="w-full h-full object-cover"
                   width={32}
                   height={32}
@@ -81,12 +83,12 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               {fullName}
             </span>
             <MdKeyboardArrowDown
-              className={`text-muted-foreground transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+              className={`text-muted-foreground transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`}
             />
           </>
         ) : user?.avatarURL ? (
           <Image
-            alt="Profile"
+            alt={t('userMenu.profileImage')}
             src={user.avatarURL}
             className="w-full h-full object-cover"
             width={36}
@@ -98,7 +100,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
       </button>
 
       {isDropdownOpen && (
-        <div className="absolute right-0 mt-2 w-56 rounded-xl bg-card border border-border shadow-xl overflow-hidden py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute end-0 mt-2 w-56 rounded-xl bg-card border border-border shadow-xl overflow-hidden py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
           <div className="px-4 py-3 border-b border-border/50">
             <p className="text-sm font-medium text-foreground truncate">
               {user?.firstName} {user?.lastName}
@@ -115,7 +117,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               className="flex items-center gap-3 px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors"
             >
               <MdDashboard className="text-[16px]" />
-              Dashboard
+              {t('nav.dashboard')}
             </Link>
             <Link
               href="/dashboard/profile"
@@ -123,7 +125,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               className="flex items-center gap-3 px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors"
             >
               <MdPerson className="text-[16px]" />
-              My Profile
+              {t('dashboard.myProfile')}
             </Link>
             <Link
               href="/dashboard/account-settings"
@@ -131,7 +133,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               className="flex items-center gap-3 px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors"
             >
               <MdSettings className="text-[16px]" />
-              Account Settings
+              {t('dashboard.accountSettings')}
             </Link>
           </div>
 
@@ -139,10 +141,10 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
             <button
               onClick={logout}
               disabled={isLoggingOut}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors text-start"
             >
               <MdLogout className="text-[16px]" />
-              Sign Out
+              {t('nav.signOut')}
             </button>
           </div>
         </div>

@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "technically": "Technically",
+    "browseJobs": "Browse Jobs",
+    "findCandidates": "Find Candidates",
+    "companies": "Companies",
+    "pricing": "Pricing",
+    "searchJobsPlaceholder": "Search Jobs...",
+    "overview": "Overview",
+    "analytics": "Analytics",
+    "users": "Users",
+    "jobModeration": "Job Moderation",
+    "subscriptions": "Subscriptions",
+    "machinery": "Machinery",
+    "applications": "Applications",
+    "savedJobs": "Saved Jobs",
+    "companyProfile": "Company",
+    "jobPostings": "Job Postings",
+    "team": "Team",
+    "plansAndBilling": "Plans & Billing",
+    "dashboard": "Dashboard",
+    "signOut": "Sign Out",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "toggleTheme": "Toggle Theme",
+    "search": "Search",
+    "toggleMobileMenu": "Toggle mobile menu",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "loggingOut": "Logging out...",
+    "logOut": "Log Out",
+    "myProfile": "My Profile",
+    "accountSettings": "Account Settings",
+    "loggedOut": "Logged out successfully",
+    "logoutFailed": "Failed to logout completely"
+  },
+  "userMenu": {
+    "label": "User account menu",
+    "profileImage": "Profile image",
+    "user": "User",
+    "roles": {
+      "EMPLOYER": "Employer",
+      "PLATFORM_ADMIN": "Super Admin",
+      "CANDIDATE": "Candidate",
+      "ADMIN": "Admin",
+      "HIRING_MANAGER": "Hiring Manager",
+      "STAFF": "Staff"
+    }
+  },
+  "footer": {
+    "tagline": "Connecting skilled machine operators with local manufacturing plants.",
+    "about": "About Us",
+    "faq": "FAQ",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "contact": "Contact Us"
+  }
+}

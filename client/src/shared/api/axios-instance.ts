@@ -1,13 +1,19 @@
-import axios, { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { useAuthStore } from "../stores/auth-store";
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
+import { useAuthStore } from '../stores/auth-store';
+import { browserLocale } from '../i18n/preference';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 });
 
@@ -32,29 +38,37 @@ const processQueue = (error: unknown, token: string | null = null) => {
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const { organizationId } = useAuthStore.getState();
+    const locale = browserLocale();
 
-    if (organizationId && config.headers) {
-      config.headers["x-organization-id"] = organizationId;
+    if (config.headers) {
+      if (organizationId) {
+        config.headers['x-organization-id'] = organizationId;
+      }
+      if (locale) {
+        config.headers['Accept-Language'] = locale;
+      }
     }
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // Response Interceptor: 401 Refresh Token Queue & Retry
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
 
     const isAuthEndpoint =
-      originalRequest?.url?.includes("/auth/login") ||
-      originalRequest?.url?.includes("/auth/signup") ||
-      originalRequest?.url?.includes("/auth/refresh") ||
-      originalRequest?.url?.includes("/auth/reset-password") ||
-      originalRequest?.url?.includes("/auth/verify-email") ||
-      originalRequest?.url?.includes("/auth/resend-verification");
+      originalRequest?.url?.includes('/auth/login') ||
+      originalRequest?.url?.includes('/auth/signup') ||
+      originalRequest?.url?.includes('/auth/refresh') ||
+      originalRequest?.url?.includes('/auth/reset-password') ||
+      originalRequest?.url?.includes('/auth/verify-email') ||
+      originalRequest?.url?.includes('/auth/resend-verification');
 
     // Don't intercept if no response or if it's an auth endpoint
     if (!error.response || isAuthEndpoint) {
@@ -82,14 +96,13 @@ apiClient.interceptors.response.use(
         const refreshResponse = await axios.post(
           `/api/auth/refresh`,
           {},
-          { withCredentials: true }
+          { withCredentials: true },
         );
-
 
         const newAccessToken: string = refreshResponse.data?.accessToken;
 
         if (!newAccessToken) {
-          throw new Error("Failed to get token from BFF");
+          throw new Error('Failed to get token from BFF');
         }
 
         if (originalRequest.headers) {
@@ -101,8 +114,8 @@ apiClient.interceptors.response.use(
         processQueue(refreshError, null);
         useAuthStore.getState().clearAuth();
 
-        if (typeof window !== "undefined") {
-          window.location.href = "/auth";
+        if (typeof window !== 'undefined') {
+          window.location.href = '/auth';
         }
 
         return Promise.reject(refreshError);
@@ -112,13 +125,12 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
-
 
 export const customAxiosInstance = <T>(
   config: AxiosRequestConfig,
-  options?: AxiosRequestConfig
+  options?: AxiosRequestConfig,
 ): Promise<T> => {
   return apiClient({
     ...config,
