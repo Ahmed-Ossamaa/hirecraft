@@ -1,5 +1,10 @@
 import type { Plan } from '@/shared/api/generated/model';
 
+type BillingTranslate = (
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
+
 /**
  * Returns tier rank number for plan hierarchy comparison.
  * 0: Free, 1: Starter, 2: Pro/Professional, 3: Enterprise
@@ -16,18 +21,18 @@ export const getTierLevel = (plan?: Plan | null): number => {
 /**
  * Returns descriptive marketing summary for a plan tier.
  */
-export const getPlanDescription = (plan: Plan): string => {
+export const getPlanDescription = (plan: Plan, t: BillingTranslate): string => {
   if (plan.price === 0) {
-    return 'Essential tools for small businesses exploring recruitment.';
+    return t('billing.description.free');
   }
   const nameLower = plan.name.toLowerCase();
   if (nameLower === 'starter') {
-    return 'Designed for growing teams hiring consistently.';
+    return t('billing.description.starter');
   }
   if (nameLower === 'pro' || nameLower === 'professional') {
-    return 'High-volume recruitment with advanced team capacity.';
+    return t('billing.description.pro');
   }
-  return 'Unlimited capacity & dedicated support.';
+  return t('billing.description.enterprise');
 };
 
 /**
@@ -36,47 +41,60 @@ export const getPlanDescription = (plan: Plan): string => {
 export const getPlanFeatures = (
   plan: Plan,
   billingInterval: 'month' | 'year',
+  t: BillingTranslate,
 ): string[] => {
   const { limits } = plan;
   const isFree = plan.price === 0;
   const nameLower = plan.name.toLowerCase();
   const isStarter = nameLower === 'starter';
   const isPro = nameLower === 'pro' || nameLower === 'professional';
-  const intervalLabel = billingInterval === 'year' ? 'per year' : 'per month';
+  const intervalLabel = t(
+    billingInterval === 'year'
+      ? 'billing.features.perYear'
+      : 'billing.features.perMonth',
+  );
+  const activeJobs = t('billing.features.activeJobs', {
+    count: limits.maxActiveJobs,
+  });
+  const postingCredits = t('billing.features.postingCredits', {
+    count: limits.maxJobPostings,
+    interval: intervalLabel,
+  });
+  const teamSeats = t('billing.features.teamSeats', { count: limits.maxUsers });
 
   if (isFree) {
     return [
-      `${limits.maxActiveJobs} simultaneous active job`,
-      `${limits.maxJobPostings} job posting credit per month`,
-      `${limits.maxUsers} team member seat`,
+      activeJobs,
+      t('billing.features.postingMonthly', { count: limits.maxJobPostings }),
+      teamSeats,
     ];
   }
 
   if (isStarter) {
     return [
-      `${limits.maxActiveJobs} simultaneous active jobs`,
-      `${limits.maxJobPostings} posting credits ${intervalLabel}`,
-      `${limits.maxUsers} team member seats`,
-      'Advanced technician search and matching',
+      activeJobs,
+      postingCredits,
+      teamSeats,
+      t('billing.features.advancedSearch'),
     ];
   }
 
   if (isPro) {
     return [
-      `${limits.maxActiveJobs} simultaneous active jobs`,
-      `${limits.maxJobPostings} posting credits ${intervalLabel}`,
-      `${limits.maxUsers} team member seats`,
-      'Advanced technician search and matching',
-      'Machines Supply and demand statistics',
+      activeJobs,
+      postingCredits,
+      teamSeats,
+      t('billing.features.advancedSearch'),
+      t('billing.features.machineAnalytics'),
     ];
   }
 
   return [
-    'Unlimited simultaneous active jobs',
-    'Unlimited job posting credits',
-    'Unlimited team member seats',
-    'Advanced technician search and matching',
-    'Machines Supply and demand statistics',
-    'Dedicated account manager',
+    t('billing.features.unlimitedJobs'),
+    t('billing.features.unlimitedPostings'),
+    t('billing.features.unlimitedSeats'),
+    t('billing.features.advancedSearch'),
+    t('billing.features.machineAnalytics'),
+    t('billing.features.accountManager'),
   ];
 };

@@ -1,14 +1,23 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { MdCheckCircle, MdSend, MdMailOutline, MdContentCopy } from "react-icons/md";
-import { Button } from "@/shared/components/ui/Button";
+import React, { useState } from 'react';
+import {
+  MdCheckCircle,
+  MdSend,
+  MdMailOutline,
+  MdContentCopy,
+} from 'react-icons/md';
+import { Button } from '@/shared/components/ui/Button';
+import { useTranslations, useLocale } from 'next-intl';
 
 export function ContactForm() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [topic, setTopic] = useState("general");
-  const [message, setMessage] = useState("");
+  const t = useTranslations();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? ('rtl' as const) : ('ltr' as const);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [topic, setTopic] = useState('general');
+  const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -20,20 +29,32 @@ export function ContactForm() {
   };
 
   const generateMailto = () => {
-    const subject = encodeURIComponent(`[Technically Contact - ${topic}] From ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${message}`);
+    const topicLabel = t(`pages.contact.form.${topic}`);
+    const subject = encodeURIComponent(
+      `[Technically Contact - ${topicLabel}] From ${name}`,
+    );
+    const body = encodeURIComponent(
+      `${t('pages.contact.form.name')}: ${name}\n${t('pages.contact.form.email')}: ${email}\n${t('pages.contact.form.topic')}: ${topicLabel}\n\n${t('pages.contact.form.message')}:\n${message}`,
+    );
     return `mailto:support@technically.com?subject=${subject}&body=${body}`;
   };
 
   if (submitted) {
     return (
-      <div className="p-6 md:p-8 rounded-xl bg-card border border-border/60 text-center space-y-4">
+      <div
+        dir={dir}
+        className="p-6 md:p-8 rounded-xl bg-card border border-border/60 text-center space-y-4"
+      >
         <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
           <MdCheckCircle className="text-2xl" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground">Message Prepared!</h3>
+        <h3 className="text-lg font-semibold text-foreground">
+          {t('pages.contact.form.prepared')}
+        </h3>
         <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-          Thank you, <strong className="text-foreground">{name}</strong>. If you want to dispatch this directly via your email client, click below:
+          {t('pages.contact.form.thanks')}{' '}
+          <strong className="text-foreground">{name}</strong>.{' '}
+          {t('pages.contact.form.dispatch')}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <a href={generateMailto()}>
@@ -41,7 +62,7 @@ export function ContactForm() {
               className="cursor-pointer"
               leftIcon={<MdMailOutline className="text-base" />}
             >
-              Open in Mail App
+              {t('pages.contact.form.openMail')}
             </Button>
           </a>
           <Button
@@ -49,10 +70,10 @@ export function ContactForm() {
             className="cursor-pointer"
             onClick={() => {
               setSubmitted(false);
-              setMessage("");
+              setMessage('');
             }}
           >
-            Send Another Note
+            {t('pages.contact.form.another')}
           </Button>
         </div>
       </div>
@@ -60,15 +81,20 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="p-6 md:p-8 rounded-xl bg-card border border-border/60 space-y-4">
+    <form
+      dir={dir}
+      onSubmit={handleSubmit}
+      className="p-6 md:p-8 rounded-xl bg-card border border-border/60 space-y-4"
+    >
       <h3 className="text-base sm:text-lg font-semibold text-foreground">
-        Send Us a Message
+        {t('pages.contact.form.title')}
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label htmlFor="name" className="text-xs font-medium text-foreground">
-            Your Name <span className="text-primary">*</span>
+            {t('pages.contact.form.name')}{' '}
+            <span className="text-primary">*</span>
           </label>
           <input
             id="name"
@@ -76,14 +102,18 @@ export function ContactForm() {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="John Miller"
+            placeholder={t('pages.contact.form.namePlaceholder')}
             className="w-full bg-background border border-border/80 text-foreground text-xs sm:text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-primary transition-colors placeholder:text-muted-foreground"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="email" className="text-xs font-medium text-foreground">
-            Email Address <span className="text-primary">*</span>
+          <label
+            htmlFor="email"
+            className="text-xs font-medium text-foreground"
+          >
+            {t('pages.contact.form.email')}{' '}
+            <span className="text-primary">*</span>
           </label>
           <input
             id="email"
@@ -99,7 +129,7 @@ export function ContactForm() {
 
       <div className="space-y-1.5">
         <label htmlFor="topic" className="text-xs font-medium text-foreground">
-          Inquiry Category
+          {t('pages.contact.form.topic')}
         </label>
         <select
           id="topic"
@@ -107,18 +137,24 @@ export function ContactForm() {
           onChange={(e) => setTopic(e.target.value)}
           className="w-full bg-background border border-border/80 text-foreground text-xs sm:text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-primary transition-colors"
         >
-          <option value="general">General Question</option>
-          <option value="operator">Operator &amp; Candidate Support</option>
-          <option value="employer">Manufacturing Plant &amp; Job Posting</option>
-          <option value="billing">Pricing &amp; Subscriptions</option>
-          <option value="feedback">Product Feedback &amp; Suggestions</option>
-          <option value="complaints">Complaints</option>
+          <option value="general">{t('pages.contact.form.general')}</option>
+          <option value="operator">{t('pages.contact.form.operator')}</option>
+          <option value="employer">{t('pages.contact.form.employer')}</option>
+          <option value="billing">{t('pages.contact.form.billing')}</option>
+          <option value="feedback">{t('pages.contact.form.feedback')}</option>
+          <option value="complaints">
+            {t('pages.contact.form.complaints')}
+          </option>
         </select>
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="message" className="text-xs font-medium text-foreground">
-          Message <span className="text-primary">*</span>
+        <label
+          htmlFor="message"
+          className="text-xs font-medium text-foreground"
+        >
+          {t('pages.contact.form.message')}{' '}
+          <span className="text-primary">*</span>
         </label>
         <textarea
           id="message"
@@ -126,7 +162,7 @@ export function ContactForm() {
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="How can we help you?"
+          placeholder={t('pages.contact.form.messagePlaceholder')}
           className="w-full bg-background border border-border/80 text-foreground text-xs sm:text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:border-primary transition-colors placeholder:text-muted-foreground resize-none"
         />
       </div>
@@ -136,13 +172,14 @@ export function ContactForm() {
         className="w-full cursor-pointer"
         rightIcon={<MdSend className="text-sm" />}
       >
-        Submit Message
+        {t('pages.contact.form.submit')}
       </Button>
     </form>
   );
 }
 
 export function CopyEmailButton({ email }: { email: string }) {
+  const t = useTranslations();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -160,10 +197,12 @@ export function CopyEmailButton({ email }: { email: string }) {
       type="button"
       onClick={handleCopy}
       className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-      title="Copy email address"
+      title={t('pages.contact.form.copyEmail')}
     >
       <MdContentCopy className="text-xs" />
-      <span>{copied ? "Copied!" : "Copy"}</span>
+      <span>
+        {copied ? t('pages.contact.form.copied') : t('pages.contact.form.copy')}
+      </span>
     </button>
   );
 }

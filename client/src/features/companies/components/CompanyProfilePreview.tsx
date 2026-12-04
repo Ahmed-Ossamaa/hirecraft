@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
-import { Company, Job } from "@/shared/api/generated/model";
+import { useLocale, useTranslations } from 'next-intl';
+import { Company, Job } from '@/shared/api/generated/model';
 import {
   MdLocationOn,
   MdBusiness,
@@ -11,12 +12,12 @@ import {
   MdDateRange,
   MdStars,
   MdArrowForward,
-} from "react-icons/md";
-import { CollapsibleText } from "@/shared/components/ui/CollapsibleText";
-import { Button } from "@/shared/components/ui/Button";
-import Image from "next/image";
-import Link from "next/link";
-import { PublicJobCard } from "@/features/jobs/components/public/PublicJobCard";
+} from 'react-icons/md';
+import { CollapsibleText } from '@/shared/components/ui/CollapsibleText';
+import { Button } from '@/shared/components/ui/Button';
+import Image from 'next/image';
+import Link from '@/shared/i18n/LocalizedLink';
+import { PublicJobCard } from '@/features/jobs/components/public/PublicJobCard';
 
 interface CompanyProfilePreviewProps {
   company: Company;
@@ -31,10 +32,21 @@ export const CompanyProfilePreview = ({
   totalJobs,
   hideTopMargin = false,
 }: CompanyProfilePreviewProps) => {
+  const t = useTranslations();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const displayTotal = totalJobs ?? jobs.length;
+  const getLocationLabel = (type: 'countries' | 'cities', value: string) => {
+    const key = `locations.${type}.${value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '')}`;
+    return t.has(key) ? t(key) : value;
+  };
   return (
     <div
-      className={`bg-background pb-20 ${hideTopMargin ? "" : "min-h-screen"}`}
+      dir={dir}
+      className={`bg-background pb-20 ${hideTopMargin ? '' : 'min-h-screen'}`}
     >
       {/* Cover Image */}
       <div className="bg-primary/5 border-b border-border h-56 md:h-72 lg:h-80 relative overflow-hidden flex items-center justify-center">
@@ -81,7 +93,9 @@ export const CompanyProfilePreview = ({
                 </h1>
                 {company.industry && (
                   <p className="text-lg text-primary font-medium mt-1">
-                    {company.industry}
+                    {t.has('companies.options.industries.' + company.industry)
+                      ? t('companies.options.industries.' + company.industry)
+                      : company.industry}
                   </p>
                 )}
               </div>
@@ -91,9 +105,14 @@ export const CompanyProfilePreview = ({
                   <div className="flex items-center gap-1.5">
                     <MdLocationOn className="text-lg" />
                     <span>
-                      {[company.city, company.country]
+                      {[
+                        company.city &&
+                          getLocationLabel('cities', company.city),
+                        company.country &&
+                          getLocationLabel('countries', company.country),
+                      ]
                         .filter(Boolean)
-                        .join(", ")}
+                        .join(', ')}
                     </span>
                   </div>
                 )}
@@ -109,9 +128,13 @@ export const CompanyProfilePreview = ({
 
           {company.description && (
             <div className="mt-8 pt-8 border-t border-border">
-              <h3 className="font-semibold text-lg mb-2">About Us</h3>
-              <div className="bg-primary/5 border-l-4 border-primary rounded-r-2xl p-5">
-                <CollapsibleText text={company.description} />
+              <h3 className="font-semibold text-lg mb-2">
+                {t('companies.public.aboutUs')}
+              </h3>
+              <div className="bg-primary/5 border-s-4 border-primary rounded-s-2xl p-5">
+                <div dir="auto">
+                  <CollapsibleText text={company.description} />
+                </div>
               </div>
             </div>
           )}
@@ -131,13 +154,13 @@ export const CompanyProfilePreview = ({
                 company.address) && (
                 <div>
                   <h3 className="font-semibold text-lg mb-4">
-                    Contact & Location
+                    {t('companies.public.contactLocation')}
                   </h3>
                   <div className="space-y-3 text-muted-foreground text-sm">
                     {company.address && (
                       <div className="flex items-start gap-3">
                         <MdLocationOn className="text-xl shrink-0 mt-0.5 text-primary/70" />
-                        <span>{company.address}</span>
+                        <span dir="auto">{company.address}</span>
                       </div>
                     )}
                     {company.email && (
@@ -145,6 +168,7 @@ export const CompanyProfilePreview = ({
                         <MdEmail className="text-xl shrink-0 text-primary/70" />
                         <a
                           href={`mailto:${company.email}`}
+                          dir="ltr"
                           className="hover:text-primary transition-colors"
                         >
                           {company.email}
@@ -156,6 +180,7 @@ export const CompanyProfilePreview = ({
                         <MdPhone className="text-xl shrink-0 text-primary/70" />
                         <a
                           href={`tel:${company.phone}`}
+                          dir="ltr"
                           className="hover:text-primary transition-colors"
                         >
                           {company.phone}
@@ -169,9 +194,10 @@ export const CompanyProfilePreview = ({
                           href={company.website}
                           target="_blank"
                           rel="noopener noreferrer"
+                          dir="ltr"
                           className="hover:text-primary transition-colors"
                         >
-                          {company.website.replace(/^https?:\/\//, "")}
+                          {company.website.replace(/^https?:\/\//, '')}
                         </a>
                       </div>
                     )}
@@ -184,24 +210,28 @@ export const CompanyProfilePreview = ({
                 (company.specialties && company.specialties.length > 0)) && (
                 <div>
                   <h3 className="font-semibold text-lg mb-4">
-                    Company Details
+                    {t('companies.public.companyDetails')}
                   </h3>
                   <div className="space-y-4 text-muted-foreground text-sm">
                     {company.foundedYear && (
                       <div className="flex items-center gap-3">
                         <MdDateRange className="text-xl shrink-0 text-primary/70" />
-                        <span>Founded in {company.foundedYear}</span>
+                        <span>
+                          {t('companies.public.foundedIn')}{' '}
+                          {company.foundedYear}
+                        </span>
                       </div>
                     )}
                     {company.specialties && company.specialties.length > 0 && (
                       <div>
                         <div className="flex items-center gap-3 mb-2.5">
                           <MdStars className="text-xl shrink-0 text-primary/70" />
-                          <span>Specialties</span>
+                          <span>{t('companies.public.specialties')}</span>
                         </div>
-                        <div className="flex flex-wrap gap-2 ml-8">
+                        <div className="flex flex-wrap gap-2 ms-8">
                           {company.specialties.map((specialty, idx) => (
                             <span
+                              dir="auto"
                               key={idx}
                               className="bg-secondary/30 text-secondary-foreground border border-border px-2.5 py-1 rounded-md text-xs font-medium"
                             >
@@ -224,11 +254,13 @@ export const CompanyProfilePreview = ({
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-2xl font-headline font-semibold text-foreground">
-                  Recent Open Positions
+                  {t('companies.public.recentOpenPositions')}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Showing {jobs.length} of {displayTotal}{" "}
-                  {displayTotal === 1 ? "opening" : "openings"}
+                  {t('companies.public.openingCount', {
+                    shown: jobs.length,
+                    count: displayTotal,
+                  })}
                 </p>
               </div>
 
@@ -239,7 +271,9 @@ export const CompanyProfilePreview = ({
                     size="sm"
                     rightIcon={<MdArrowForward className="text-xs" />}
                   >
-                    View All ({displayTotal})
+                    {t('companies.public.viewAllCount', {
+                      count: displayTotal,
+                    })}
                   </Button>
                 </Link>
               )}

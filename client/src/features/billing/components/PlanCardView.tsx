@@ -1,18 +1,19 @@
-"use client";
+'use client';
 
-import React from "react";
-import { MdCheck, MdStars } from "react-icons/md";
-import { cn } from "@/shared/utils/utils";
-import type { Plan } from "@/shared/api/generated/model";
-import { getPlanDescription, getPlanFeatures } from "../utils/plan-features";
+import React from 'react';
+import { MdCheck, MdStars } from 'react-icons/md';
+import { cn } from '@/shared/utils/utils';
+import type { Plan } from '@/shared/api/generated/model';
+import { getPlanDescription, getPlanFeatures } from '../utils/plan-features';
 import {
   calculateAnnualSavingsPercent,
   formatPlanPriceDisplay,
-} from "../utils/plan-pricing";
+} from '../utils/plan-pricing';
+import { useTranslations, useLocale } from 'next-intl';
 
 export interface PlanCardViewProps {
   plan: Plan;
-  billingInterval: "month" | "year";
+  billingInterval: 'month' | 'year';
   monthlyPrice?: number;
   isCurrentPlan?: boolean;
   isScheduledPlan?: boolean;
@@ -34,11 +35,13 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
   action,
   className,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   const planNameLower = plan.name.toLowerCase();
-  const isPro = planNameLower === "pro" || planNameLower === "professional";
+  const isPro = planNameLower === 'pro' || planNameLower === 'professional';
 
   const discountPercent = React.useMemo(() => {
-    if (billingInterval !== "year") return 0;
+    if (billingInterval !== 'year') return 0;
     return calculateAnnualSavingsPercent(monthlyPrice, plan.price);
   }, [billingInterval, monthlyPrice, plan.price]);
 
@@ -46,20 +49,22 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
     plan,
     billingInterval,
     discountPercent,
+    t,
+    locale,
   );
 
-  const description = getPlanDescription(plan);
-  const features = getPlanFeatures(plan, billingInterval);
+  const description = getPlanDescription(plan, t);
+  const features = getPlanFeatures(plan, billingInterval, t);
 
   return (
     <div
       className={cn(
-        "relative rounded-2xl flex flex-col justify-between p-6 sm:p-7 transition-all duration-300",
+        'relative rounded-2xl flex flex-col justify-between p-6 sm:p-7 transition-all duration-300',
         isCurrentPlan
-          ? "bg-card border-2 border-primary shadow-lg ring-4 ring-primary/5"
+          ? 'bg-card border-2 border-primary shadow-lg ring-4 ring-primary/5'
           : isPro
-            ? "bg-card border border-primary/40 shadow-md hover:border-primary/70"
-            : "bg-card/70 border border-border/70 hover:border-border hover:shadow-sm",
+            ? 'bg-card border border-primary/40 shadow-md hover:border-primary/70'
+            : 'bg-card/70 border border-border/70 hover:border-border hover:shadow-sm',
         className,
       )}
     >
@@ -70,19 +75,19 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
         <>
           {isCurrentPlan && (
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold tracking-wider uppercase shadow-sm whitespace-nowrap">
-              Current Plan
+              {t('billing.currentPlanBadge')}
             </div>
           )}
 
           {isScheduledPlan && (
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-500 text-amber-950 text-[11px] font-bold tracking-wider uppercase shadow-sm whitespace-nowrap">
-              Downgrade Scheduled
+              {t('billing.downgradeScheduled')}
             </div>
           )}
 
           {isPro && !isCurrentPlan && !isScheduledPlan && (
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-primary text-primary-foreground text-[11px] font-bold tracking-wider uppercase flex items-center gap-1 shadow-sm">
-              <MdStars className="text-sm" /> Recommended
+              <MdStars className="text-sm" /> {t('billing.recommended')}
             </div>
           )}
         </>
@@ -102,7 +107,10 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
         {/* Pricing block */}
         <div className="my-5 pb-5 border-b border-border/50">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl sm:text-4xl font-extrabold text-foreground font-mono tracking-tight">
+            <span
+              dir="ltr"
+              className="text-3xl sm:text-4xl font-extrabold text-foreground font-mono tracking-tight"
+            >
               {formattedPrice}
             </span>
             {period && (
@@ -112,7 +120,10 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
             )}
           </div>
           {subtext && (
-            <p className="text-xs text-emerald-500 font-semibold mt-1">
+            <p
+              dir="ltr"
+              className="text-xs text-emerald-500 font-semibold mt-1"
+            >
               {subtext}
             </p>
           )}
@@ -121,7 +132,7 @@ export const PlanCardView: React.FC<PlanCardViewProps> = ({
         {/* Features list */}
         <div className="space-y-3 mb-6">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block font-mono">
-            Included Features
+            {t('billing.includedFeatures')}
           </span>
           <ul className="space-y-2.5">
             {features.map((feature, idx) => (

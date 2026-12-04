@@ -4,63 +4,70 @@ import {
   MdTaskAlt,
   MdEngineering,
   MdFactory,
-} from "react-icons/md";
-import { Button } from "@/shared/components/ui/Button";
-import Link from "next/link";
-import Image from "next/image";
+} from 'react-icons/md';
+import { Button } from '@/shared/components/ui/Button';
+import Link from '@/shared/i18n/LocalizedLink';
+import Image from 'next/image';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Locale } from '@/shared/i18n/types';
 
-export function DualCTASection() {
+export async function DualCTASection({ locale }: { locale: Locale }) {
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale });
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (
-    <section className="w-full border-t border-border/60 bg-cta-section py-space-3xl">
+    <section
+      dir={dir}
+      className="w-full border-t border-border/60 bg-cta-section py-space-3xl"
+    >
       <div className="mx-auto max-w-360 px-margin-mobile lg:px-margin-desktop">
         <div className="grid grid-cols-1 gap-gutter-desktop lg:grid-cols-2">
           {/* Operator */}
           <div className="relative flex flex-col justify-between overflow-hidden rounded-xl border border-cta-card-border bg-cta-operator-card p-space-2xl shadow-lg shadow-blue-950/20 dark:shadow-slate-400/20">
-            <div className="pointer-events-none  absolute inset-y-0 right-0  w-full sm:w-[65%] lg:w-[70%] xl:w-[75%]">
+            <div className="pointer-events-none absolute inset-y-0 end-0 w-full sm:w-[65%] lg:w-[70%] xl:w-[75%]">
               <Image
                 src="/images/operator.webp"
-                alt="Industrial machine operator wearing safety equipment"
+                alt={t('pages.home.cta.operatorImageAlt')}
                 fill
                 sizes="(max-width: 1024px) 45vw, 25vw, 10vw"
                 className="object-cover object-center"
               />
 
-              <div className="absolute inset-0 bg-linear-to-r from-cta-operator-card via-cta-operator-card/40 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-r rtl:bg-linear-to-l from-cta-operator-card via-cta-operator-card/40 to-transparent" />
             </div>
 
             <div className="relative z-10 flex max-w-[78%] sm:max-w-[68%] flex-col gap-space-md">
               <span className="w-fit rounded-full border border-primary/20 bg-primary/10 px-space-md py-space-2xs font-label-spec text-label-spec font-semibold uppercase tracking-wider text-primary">
-                For Machine Specialists &amp; Operators
+                {t('pages.home.cta.operatorBadge')}
               </span>
 
               <h3 className="max-w-[85%] font-headline-lg text-headline-lg font-medium text-foreground">
-                Create your Operator Profile
+                {t('pages.home.cta.operatorTitle')}
               </h3>
 
               <p className="max-w-[75%] font-body-md text-body-md leading-relaxed text-muted-foreground bg-card/40 rounded-lg p-1">
-                Showcase the machines you run and your experience. Get direct
-                offers from local manufacturing plants.
+                {t('pages.home.cta.operatorDescription')}
               </p>
 
               <ul className="flex flex-col gap-space-sm pt-space-xs">
                 <li className="flex items-center gap-space-xs">
                   <MdCheckCircle className="shrink-0 text-[20px] text-primary" />
                   <span className="font-body-md text-body-md text-foreground">
-                    Clear wage and shift information
+                    {t('pages.home.cta.operatorBenefit1')}
                   </span>
                 </li>
 
                 <li className="flex items-center gap-space-xs">
                   <MdCheckCircle className="shrink-0 text-[20px] text-primary" />
                   <span className="font-body-md text-body-md text-foreground">
-                    Highlight your specific machine experience
+                    {t('pages.home.cta.operatorBenefit2')}
                   </span>
                 </li>
 
                 <li className="flex items-center gap-space-xs">
                   <MdCheckCircle className="shrink-0 text-[20px] text-primary" />
                   <span className="font-body-md text-body-md text-foreground">
-                    Track your applications status
+                    {t('pages.home.cta.operatorBenefit3')}
                   </span>
                 </li>
               </ul>
@@ -70,66 +77,67 @@ export function DualCTASection() {
               <Link href="/auth?mode=register" className="inline-block">
                 <Button
                   className="px-space-xl py-space-md shadow-lg shadow-blue-950/20 active:translate-y-0.5 dark:shadow-black/30"
-                  rightIcon={<MdArrowForward className="text-[18px]" />}
+                  rightIcon={
+                    <MdArrowForward className="text-[18px] rtl:rotate-180" />
+                  }
                 >
                   <span className="font-label-technical text-label-technical font-semibold uppercase tracking-wider">
-                    Build Operator Profile
+                    {t('pages.home.cta.operatorAction')}
                   </span>
                 </Button>
               </Link>
             </div>
 
             {/* skill badge */}
-            <div className="pointer-events-none absolute bottom-[24%] right-3 z-10 hidden items-center justify-center rounded-xl border border-cta-card-border bg-card/95 p-3 text-primary shadow-lg backdrop-blur-sm sm:flex md:right-5">
+            <div className="pointer-events-none absolute bottom-[24%] end-3 z-10 hidden items-center justify-center rounded-xl border border-cta-card-border bg-card/95 p-3 text-primary shadow-lg backdrop-blur-sm sm:flex md:end-5">
               <MdEngineering className="text-2xl text-primary" />
             </div>
           </div>
 
           {/* Employer */}
           <div className="relative flex flex-col justify-between overflow-hidden rounded-xl border border-cta-card-border bg-cta-employer-card p-space-2xl shadow-lg shadow-blue-950/20 dark:shadow-slate-400/20">
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[65%] lg:w-[70%] xl:w-[75%]">
+            <div className="pointer-events-none absolute inset-y-0 end-0 w-full sm:w-[65%] lg:w-[70%] xl:w-[75%]">
               <Image
                 src="/images/manufacturing.webp"
-                alt="Modern industrial manufacturing plant"
+                alt={t('pages.home.cta.employerImageAlt')}
                 fill
                 sizes="(max-width: 1024px) 55vw, 30vw"
                 className="object-cover object-center"
               />
 
-              <div className="absolute inset-0 bg-linear-to-r from-cta-employer-card via-cta-employer-card/40 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-r rtl:bg-linear-to-l from-cta-employer-card via-cta-employer-card/40 to-transparent" />
             </div>
 
             <div className="relative z-10 flex max-w-[68%] flex-col gap-space-md">
-              {" "}
+              {' '}
               <span className="w-fit rounded-full border border-primary/20 bg-primary/10 px-space-md py-space-2xs font-label-spec text-label-spec font-semibold uppercase tracking-wider text-primary">
-                For Industrial Plants
+                {t('pages.home.cta.employerBadge')}
               </span>
               <h3 className="max-w-[85%] font-headline-lg text-headline-lg font-medium text-foreground">
-                Find skilled operators fast
+                {t('pages.home.cta.employerTitle')}
               </h3>
               <p className="max-w-[75%] font-body-md text-body-md leading-relaxed text-muted-foreground bg-card/40 rounded-lg p-1">
-                Connect directly with skilled operators ready to work on your
-                production lines.
+                {t('pages.home.cta.employerDescription')}
               </p>
               <ul className="flex flex-col gap-space-sm pt-space-xs">
                 <li className="flex items-center gap-space-xs">
                   <MdTaskAlt className="shrink-0 text-[20px] text-primary" />
                   <span className="font-body-md text-body-md text-foreground">
-                    High retention rates for long-term hires
+                    {t('pages.home.cta.employerBenefit1')}
                   </span>
                 </li>
 
                 <li className="flex items-center gap-space-xs">
                   <MdTaskAlt className="shrink-0 text-[20px] text-primary" />
                   <span className="font-body-md text-body-md text-foreground">
-                    Experienced operators with practical skills
+                    {t('pages.home.cta.employerBenefit2')}
                   </span>
                 </li>
 
                 <li className="flex items-center gap-space-xs">
                   <MdTaskAlt className="shrink-0 text-[20px] text-primary" />
                   <span className="font-body-md text-body-md text-foreground">
-                    Post a job quickly and easily
+                    {t('pages.home.cta.employerBenefit3')}
                   </span>
                 </li>
               </ul>
@@ -143,14 +151,14 @@ export function DualCTASection() {
                   rightIcon={<MdEngineering className="text-[18px]" />}
                 >
                   <span className="font-label-technical text-label-technical font-semibold uppercase tracking-wider">
-                    Hire Machine Operators
+                    {t('pages.home.cta.employerAction')}
                   </span>
                 </Button>
               </Link>
             </div>
 
             {/* factory badge */}
-            <div className="pointer-events-none absolute bottom-[24%] right-3 z-10 hidden items-center justify-center rounded-xl border border-cta-card-border bg-card/95 p-3 text-primary shadow-lg backdrop-blur-sm sm:flex md:right-5">
+            <div className="pointer-events-none absolute bottom-[24%] end-3 z-10 hidden items-center justify-center rounded-xl border border-cta-card-border bg-card/95 p-3 text-primary shadow-lg backdrop-blur-sm sm:flex md:end-5">
               <MdFactory className="text-2xl" />
             </div>
           </div>
