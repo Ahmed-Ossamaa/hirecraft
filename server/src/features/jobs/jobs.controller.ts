@@ -30,7 +30,7 @@ import { FindJobsQueryDto } from './dto/find-jobs-query.dto';
 import { ApiPaginatedResponse } from '@/common/swagger/api-paginated-response.decorator';
 import { Job } from './domain/job.entity';
 import { UpdateJobDto } from './dto/update-job.dto';
-import { UpdateJobStatusDto } from './dto/update-job-status.dto';
+import { UpdateCompanyJobStatusDto } from './dto/update-job-status.dto';
 import { JobWithStatsDto } from './dto/job-with-stats.dto';
 import { SubscriptionPlanGuard } from '@/common/guards/subscription-plan.guard';
 import { RequireSubscriptionPlan } from '@/common/decorators/subscription-plan.decorator';
@@ -181,7 +181,7 @@ export class JobsController {
   })
   async updateJobStatus(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateJobStatusDto,
+    @Body() dto: UpdateCompanyJobStatusDto,
     @CurrentUser('companyId') companyId: string,
   ) {
     return this.jobsService.updateJobStatus(id, companyId, dto.status);

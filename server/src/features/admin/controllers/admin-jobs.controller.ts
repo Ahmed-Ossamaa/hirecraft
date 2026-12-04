@@ -25,7 +25,7 @@ import { UserType } from '@/features/users/domain/user-type.enum';
 import { Job } from '@/features/jobs/domain/job.entity';
 import { AdminService } from '../services/admin.service';
 import { AdminJobsQueryDto } from '../dto/admin-jobs-query.dto';
-import { UpdateJobStatusDto } from '../dto/update-job-status.dto';
+import { UpdateAdminJobStatusDto } from '../dto/update-job-status.dto';
 import { ApiPaginatedResponse } from '@/common/swagger/api-paginated-response.decorator';
 
 @ApiTags('Admin Jobs')
@@ -82,7 +82,7 @@ export class AdminJobsController {
   })
   async adminUpdateJobStatus(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: UpdateJobStatusDto,
+    @Body() body: UpdateAdminJobStatusDto,
   ) {
     return this.adminService.updateJobStatus(id, body.status);
   }
