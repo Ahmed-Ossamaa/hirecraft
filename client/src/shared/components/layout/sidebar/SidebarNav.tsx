@@ -13,6 +13,7 @@ import {
   MdWorkspacePremium,
   MdBarChart,
   MdPrecisionManufacturing,
+  MdPersonSearch,
 } from 'react-icons/md';
 import { useAuthStore } from '@/shared/stores/auth-store';
 import { UserUserType } from '@/shared/api/generated/model';
@@ -92,19 +93,24 @@ export const employerNav: NavItem[] = [
     icon: <MdPostAdd className="text-lg" />,
   },
   {
+    label: 'Find Candidates',
+    href: '/dashboard/company/candidates',
+    icon: <MdPersonSearch className="text-lg" />,
+  },
+  {
     label: 'Team',
     href: '/dashboard/company/members',
     icon: <MdGroup className="text-lg" />,
   },
   {
-    label: 'Plans & Billing',
-    href: '/dashboard/company/billing',
-    icon: <MdWorkspacePremium className="text-lg" />,
-  },
-  {
     label: 'Machine Analytics',
     href: '/dashboard/company/analytics',
     icon: <MdPrecisionManufacturing className="text-lg" />,
+  },
+  {
+    label: 'Plans & Billing',
+    href: '/dashboard/company/billing',
+    icon: <MdWorkspacePremium className="text-lg" />,
   },
   {
     label: 'Browse Jobs',
