@@ -1,12 +1,13 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Input } from "@/shared/components/ui/Input";
-import { Select } from "@/shared/components/ui/Select";
-import { Button } from "@/shared/components/ui/Button";
-import { CountryCitySelect } from "@/shared/components/ui/CountryCitySelect";
-import { MdSearch, MdClear } from "react-icons/md";
-import { INDUSTRY_SECTOR_OPTIONS } from "@/shared/constants/employer-options";
+import { useTranslations } from 'next-intl';
+import React from 'react';
+import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
+import { Button } from '@/shared/components/ui/Button';
+import { CountryCitySelect } from '@/shared/components/ui/CountryCitySelect';
+import { MdSearch, MdClear } from 'react-icons/md';
+import { INDUSTRY_SECTOR_OPTIONS } from '@/shared/constants/employer-options';
 
 interface AdminCompanyFiltersProps {
   search: string;
@@ -20,11 +21,6 @@ interface AdminCompanyFiltersProps {
   onReset: () => void;
 }
 
-const INDUSTRY_OPTIONS = [
-  { label: "All Industries", value: "" },
-  ...INDUSTRY_SECTOR_OPTIONS,
-];
-
 export function AdminCompanyFilters({
   search,
   onSearchChange,
@@ -36,6 +32,14 @@ export function AdminCompanyFilters({
   onIndustryChange,
   onReset,
 }: AdminCompanyFiltersProps) {
+  const t = useTranslations();
+  const INDUSTRY_OPTIONS = [
+    { label: t('companies.public.allIndustries'), value: '' },
+    ...INDUSTRY_SECTOR_OPTIONS.map(({ value, labelKey }) => ({
+      value,
+      label: t(labelKey),
+    })),
+  ];
   const hasActiveFilters =
     Boolean(search) || Boolean(country) || Boolean(city) || Boolean(industry);
 
@@ -45,12 +49,12 @@ export function AdminCompanyFilters({
         {/* Search */}
         <div className="relative">
           <Input
-            placeholder="Search company name..."
+            placeholder={t('admin.ui.searchCompanyName')}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-9"
+            className="ps-9"
           />
-          <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-base pointer-events-none" />
+          <MdSearch className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground text-base pointer-events-none" />
         </div>
 
         {/* Location (Country & City) */}
@@ -59,8 +63,8 @@ export function AdminCompanyFilters({
           city={city}
           onCountryChange={onCountryChange}
           onCityChange={onCityChange}
-          allCountriesOptionLabel="All Countries"
-          allCitiesOptionLabel="All Cities"
+          allCountriesOptionLabel={t('companies.public.allCountries')}
+          allCitiesOptionLabel={t('companies.public.allCities')}
         />
 
         {/* Industry */}
@@ -80,11 +84,10 @@ export function AdminCompanyFilters({
             className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
           >
             <MdClear className="text-sm" />
-            Clear Filters
+            {t('admin.ui.clearFilters')}
           </Button>
         </div>
       )}
     </div>
   );
 }
-

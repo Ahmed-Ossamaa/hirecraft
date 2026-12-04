@@ -1,35 +1,37 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { MachinesTable } from "./MachinesTable";
-import { CategoriesTable } from "./CategoriesTable";
-import { MdCategory, MdPrecisionManufacturing } from "react-icons/md";
-import { Tabs } from "@/shared/components/ui/Tabs";
+import { useState } from 'react';
+import { MachinesTable } from './MachinesTable';
+import { CategoriesTable } from './CategoriesTable';
+import { MdCategory, MdPrecisionManufacturing } from 'react-icons/md';
+import { Tabs } from '@/shared/components/ui/Tabs';
+import { useTranslations } from 'next-intl';
 
-export type MachineCatalogTab = "machines" | "categories";
+export type MachineCatalogTab = 'machines' | 'categories';
 
 export function MachineCatalog() {
-  const [activeTab, setActiveTab] = useState("MACHINES");
+  const [activeTab, setActiveTab] = useState('MACHINES');
+  const t = useTranslations();
 
   return (
     <div className="space-y-4">
       <Tabs
         tabs={[
           {
-            id: "MACHINES",
+            id: 'MACHINES',
             label: (
               <>
                 <MdPrecisionManufacturing size={16} />
-                Machines
+                {t('machinery.tabs.machines')}
               </>
             ),
           },
           {
-            id: "CATEGORIES",
+            id: 'CATEGORIES',
             label: (
               <>
                 <MdCategory size={16} />
-                Categories
+                {t('machinery.tabs.categories')}
               </>
             ),
           },
@@ -38,7 +40,7 @@ export function MachineCatalog() {
         onTabChange={setActiveTab}
       />
 
-      {activeTab === "MACHINES" ? <MachinesTable /> : <CategoriesTable />}
+      {activeTab === 'MACHINES' ? <MachinesTable /> : <CategoriesTable />}
     </div>
   );
 }

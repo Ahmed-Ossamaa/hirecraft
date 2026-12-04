@@ -1,26 +1,27 @@
-import React from "react";
+import React from 'react';
 import type {
   EmployerApplicationResponseDto,
   EmployerApplicationResponseDtoStatus,
-} from "@/shared/api/generated/model";
-import { formatTimeAgo } from "@/shared/utils/date-utils";
-import { MdStar, MdStarBorder, MdArchive, MdUnarchive } from "react-icons/md";
-import Image from "next/image";
+} from '@/shared/api/generated/model';
+import { formatTimeAgo } from '@/shared/utils/date-utils';
+import { MdStar, MdStarBorder, MdArchive, MdUnarchive } from 'react-icons/md';
+import Image from 'next/image';
+import { useTranslations, useLocale } from 'next-intl';
 
 import {
   getApplicationStatusColor,
   EMPLOYER_APPLICATION_STATUS_OPTIONS,
-} from "@/shared/utils/applicationStatus";
+} from '@/shared/utils/applicationStatus';
 
-import { FiFileText } from "react-icons/fi";
+import { FiFileText } from 'react-icons/fi';
 
 const getInitials = (name?: string) => {
-  if (!name) return "U";
+  if (!name) return 'U';
   return name
-    .split(" ")
+    .split(' ')
     .slice(0, 2)
     .map((n) => n[0].toUpperCase())
-    .join("");
+    .join('');
 };
 
 interface ApplicantTableRowProps {
@@ -49,6 +50,8 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
   isStatusPending,
   isArchivePending,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   return (
     <tr className="hover:bg-row-hover transition-colors">
       {/* Column 1: Applicant (Clickable to open profile) */}
@@ -66,17 +69,17 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
             className="text-lg transition-transform hover:scale-110 cursor-pointer p-1 text-muted-foreground hover:text-amber-400 focus:outline-none shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
             title={
               isStarPending
-                ? "Updating applicant star"
+                ? t('jobs.applicants.updatingStar')
                 : app.isStarred
-                  ? "Starred candidate"
-                  : "Star candidate"
+                  ? t('jobs.applicants.starredCandidate')
+                  : t('jobs.applicants.starCandidate')
             }
             aria-label={
               isStarPending
-                ? "Updating applicant star"
+                ? t('jobs.applicants.updatingStar')
                 : app.isStarred
-                  ? "Unstar applicant"
-                  : "Star applicant"
+                  ? t('jobs.applicants.unstarApplicant')
+                  : t('jobs.applicants.starCandidate')
             }
           >
             {app.isStarred ? (
@@ -90,14 +93,14 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
           <div
             onClick={() => onSelectApplicant(app)}
             className="flex items-center gap-3 cursor-pointer group min-w-0"
-            title="Click to view candidate profile"
+            title={t('jobs.applicants.viewCandidate')}
           >
             {/* Avatar */}
             <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-semibold text-xs shrink-0 overflow-hidden">
               {app.applicantAvatar ? (
                 <Image
                   src={app.applicantAvatar}
-                  alt={app.applicantName || "Candidate"}
+                  alt={app.applicantName || t('jobs.applicants.candidate')}
                   className="object-cover"
                   width={36}
                   height={36}
@@ -109,10 +112,10 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
 
             <div className="min-w-0">
               <div className="font-medium text-foreground group-hover:text-primary transition-colors truncate">
-                {app.applicantName || "Unknown Candidate"}
+                {app.applicantName || t('jobs.applicants.unknownCandidate')}
               </div>
               <div className="text-xs text-muted-foreground truncate">
-                {app.workerTitle || "Candidate"}
+                {app.workerTitle || t('jobs.applicants.candidate')}
               </div>
             </div>
           </div>
@@ -128,11 +131,11 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
               e.stopPropagation();
               onViewCoverLetter(app);
             }}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors cursor-pointer group text-left max-w-full"
-            title="Click to view full cover letter"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors cursor-pointer group text-start max-w-full"
+            title={t('jobs.applicants.viewCoverLetter')}
           >
             <FiFileText className="text-primary shrink-0 text-sm group-hover:scale-110 transition-transform" />
-            <span className="truncate group-hover:underline">
+            <span dir="auto" className="truncate group-hover:underline">
               {app.coverLetter}
             </span>
           </button>
@@ -146,9 +149,11 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
       {/* Column 3: Applied At */}
       <td
         className="px-5 py-3.5 text-muted-foreground whitespace-nowrap cursor-help"
-        title={new Date(app.createdAt).toLocaleString()}
+        title={new Date(app.createdAt).toLocaleString(
+          locale === 'ar' ? 'ar-EG' : 'en-US',
+        )}
       >
-        {formatTimeAgo(app.createdAt)}
+        {formatTimeAgo(app.createdAt, locale)}
       </td>
 
       {/* Column 4: Status */}
@@ -174,14 +179,14 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
               value={opt.value}
               className="bg-card text-foreground"
             >
-              {opt.label}
+              {t('jobs.applicants.statuses.' + opt.value)}
             </option>
           ))}
         </select>
       </td>
 
       {/* Column 5: Actions (Archive / Unarchive) */}
-      <td className="px-5 py-3.5 text-right pr-6">
+      <td className="px-5 py-3.5 text-end pe-6">
         {app.isArchived ? (
           <button
             type="button"
@@ -192,9 +197,16 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
             disabled={isArchivePending}
             aria-busy={isArchivePending}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            title={isArchivePending ? "Updating archive status" : "Restore to active pipeline"}
+            title={
+              isArchivePending
+                ? t('jobs.applicants.updatingArchive')
+                : t('jobs.applicants.restoreApplication')
+            }
           >
-            <MdUnarchive className="text-sm" /> {isArchivePending ? "Updating..." : "Unarchive"}
+            <MdUnarchive className="text-sm" />{' '}
+            {isArchivePending
+              ? t('jobs.applicants.updating')
+              : t('jobs.applicants.unarchive')}
           </button>
         ) : (
           <button
@@ -206,9 +218,16 @@ export const ApplicantTableRow: React.FC<ApplicantTableRowProps> = ({
             disabled={isArchivePending}
             aria-busy={isArchivePending}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border border-border/60 hover:bg-card-hover text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            title={isArchivePending ? "Updating archive status" : "Archive application"}
+            title={
+              isArchivePending
+                ? t('jobs.applicants.updatingArchive')
+                : t('jobs.applicants.archiveApplication')
+            }
           >
-            <MdArchive className="text-sm" /> {isArchivePending ? "Updating..." : "Archive"}
+            <MdArchive className="text-sm" />{' '}
+            {isArchivePending
+              ? t('jobs.applicants.updating')
+              : t('jobs.applicants.archive')}
           </button>
         )}
       </td>

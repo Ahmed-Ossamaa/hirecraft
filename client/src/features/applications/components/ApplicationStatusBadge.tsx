@@ -5,6 +5,7 @@ import {
   getApplicationStatusLabel,
   type AnyApplicationStatus,
 } from '@/shared/utils/applicationStatus';
+import { useTranslations } from 'next-intl';
 
 export type ApplicationStatus = AnyApplicationStatus;
 
@@ -13,8 +14,18 @@ interface ApplicationStatusBadgeProps {
   className?: string;
 }
 
-export const ApplicationStatusBadge: React.FC<ApplicationStatusBadgeProps> = ({ status, className }) => {
-  const label = getApplicationStatusLabel(status);
+export const ApplicationStatusBadge: React.FC<ApplicationStatusBadgeProps> = ({
+  status,
+  className,
+}) => {
+  const t = useTranslations();
+  const translatedLabel = t(
+    `dashboard.applicationStatus.${status || 'UNKNOWN'}`,
+  );
+  const label =
+    status && translatedLabel === status
+      ? getApplicationStatusLabel(status)
+      : translatedLabel;
   const colorClasses = getApplicationStatusColor(status);
 
   return (
@@ -22,7 +33,7 @@ export const ApplicationStatusBadge: React.FC<ApplicationStatusBadgeProps> = ({ 
       className={cn(
         'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider font-medium border',
         colorClasses,
-        className
+        className,
       )}
     >
       {label}

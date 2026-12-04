@@ -1,6 +1,7 @@
-import Link from "next/link";
-import { DeltaBadge } from "./DeltaBadge";
-import { MdArrowForward } from "react-icons/md";
+import { useTranslations } from 'next-intl';
+import Link from '@/shared/i18n/LocalizedLink';
+import { DeltaBadge } from './DeltaBadge';
+import { MdArrowForward } from 'react-icons/md';
 
 interface AdminKpiCardProps {
   title: string;
@@ -21,6 +22,7 @@ export function AdminKpiCard({
   footer,
   href,
 }: AdminKpiCardProps) {
+  const t = useTranslations();
   return (
     <div className="p-5 rounded-2xl border border-border bg-card  hover:border-primary/40 transition-all flex flex-col justify-between">
       <div>
@@ -53,7 +55,7 @@ export function AdminKpiCard({
             href={href}
             className="inline-flex items-center gap-1 font-medium text-primary hover:underline shrink-0"
           >
-            View
+            {t('admin.ui.view')}
             <MdArrowForward className="text-xs" />
           </Link>
         )}

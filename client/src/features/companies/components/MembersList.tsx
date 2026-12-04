@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import { CompanyMember, CompanyMemberRole } from '@/shared/api/generated/model';
 import { Button } from '@/shared/components/ui/Button';
 import { Pagination } from '@/shared/components/ui/Pagination';
@@ -25,21 +26,23 @@ import { InviteMemberModal } from './InviteMemberModal';
 import { useAuthStore } from '@/shared/stores/auth-store';
 import { useConfirm } from '@/shared/providers/confirm-provider';
 import { MemberTableRow } from './MemberTableRow';
-
-const memberStatusTabs = [
-  { id: 'ALL', label: 'All' },
-  { id: 'ACTIVE', label: 'Active' },
-  { id: 'PENDING', label: 'Pending' },
-  { id: 'SUSPENDED', label: 'Suspended' },
-  { id: 'DEACTIVATED', label: 'Deactivated' },
-] as const;
-
-type MemberStatusTab = (typeof memberStatusTabs)[number]['id'];
+import { useTranslations } from 'next-intl';
 
 export const MembersList: React.FC = () => {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const user = useAuthStore((s) => s.user);
   const companyRole = useAuthStore((s) => s.companyRole);
+  const t = useTranslations();
+
+  const memberStatusTabs = [
+    { id: 'ALL', label: t('companies.members.tabs.all') },
+    { id: 'ACTIVE', label: t('companies.members.tabs.active') },
+    { id: 'PENDING', label: t('companies.members.tabs.pending') },
+    { id: 'SUSPENDED', label: t('companies.members.tabs.suspended') },
+    { id: 'DEACTIVATED', label: t('companies.members.tabs.deactivated') },
+  ] as const;
+
+  type MemberStatusTab = (typeof memberStatusTabs)[number]['id'];
 
   const isCurrentUserAdmin = companyRole === 'ADMIN';
   const canInviteMembers =
@@ -58,7 +61,7 @@ export const MembersList: React.FC = () => {
     currentStatus === 'ALL'
       ? { page: pageParam, limit: 10 }
       : { page: pageParam, limit: 10, status: currentStatus };
-  
+
   const { data: membersRes, isLoading } = useGetMembers(membersQueryParams);
 
   const members = (membersRes?.data?.data || []) as CompanyMember[];
@@ -89,33 +92,43 @@ export const MembersList: React.FC = () => {
 
   const handleRemove = async (memberId: string, memberName?: string) => {
     const isConfirmed = await confirm({
-      title: 'Remove Member',
-      message: `Are you sure you want to permanently remove ${memberName || 'this member'}?`,
-      confirmText: 'Remove',
+      title: t('companies.members.confirm.removeTitle'),
+      message: t('companies.members.confirm.removeMessage', {
+        name: memberName || t('companies.members.confirm.thisMember'),
+      }),
+      confirmText: t('common.delete'),
+      cancelText: t('common.cancel'),
       variant: 'danger',
     });
     if (!isConfirmed) return;
     try {
       await removeMutation.mutateAsync({ userId: memberId });
-      toast.success('Member removed successfully');
+      toast.success(t('companies.members.toasts.removeSuccess'));
     } catch (error) {
-      toast.error(getApiError(error, 'Failed to remove member'));
+      toast.error(
+        getApiError(error, t('companies.members.toasts.removeError')),
+      );
     }
   };
 
   const handleSuspend = async (memberId: string, memberName?: string) => {
     const isConfirmed = await confirm({
-      title: 'Suspend Member',
-      message: `Are you sure you want to suspend ${memberName || 'this member'}? They will temporarily lose access.`,
-      confirmText: 'Suspend',
+      title: t('companies.members.confirm.suspendTitle'),
+      message: t('companies.members.confirm.suspendMessage', {
+        name: memberName || t('companies.members.confirm.thisMember'),
+      }),
+      confirmText: t('companies.members.confirm.suspendButton'),
+      cancelText: t('common.cancel'),
       variant: 'danger',
     });
     if (!isConfirmed) return;
     try {
       await suspendMutation.mutateAsync({ userId: memberId });
-      toast.success('Member suspended successfully');
+      toast.success(t('companies.members.toasts.suspendSuccess'));
     } catch (error) {
-      toast.error(getApiError(error, 'Failed to suspend member'));
+      toast.error(
+        getApiError(error, t('companies.members.toasts.suspendError')),
+      );
     }
   };
 
@@ -124,30 +137,33 @@ export const MembersList: React.FC = () => {
     memberName: string,
     status: CompanyMember['status'],
   ) => {
-    const action = status === 'DEACTIVATED' ? 'reactivate' : 'unsuspend';
-    const actionLabel = action === 'reactivate' ? 'Reactivate' : 'Unsuspend';
+    const actionLabel =
+      status === 'DEACTIVATED'
+        ? t('companies.members.confirm.reactivateAction')
+        : t('companies.members.confirm.unsuspendAction');
     const isConfirmed = await confirm({
-      title: `${actionLabel} Member`,
-      message: `Are you sure you want to ${action} ${memberName}? They will regain access if your company has an available member seat.`,
+      title: t('companies.members.confirm.activateTitle', {
+        action: actionLabel,
+      }),
+      message: t('companies.members.confirm.activateMessage', {
+        action: actionLabel,
+        name: memberName,
+      }),
       confirmText: actionLabel,
+      cancelText: t('common.cancel'),
       variant: 'primary',
     });
     if (!isConfirmed) return;
     try {
       await activateMutation.mutateAsync({ userId: memberId });
       toast.success(
-        action === 'reactivate'
-          ? 'Member reactivated successfully'
-          : 'Member unsuspended successfully',
+        status === 'DEACTIVATED'
+          ? t('companies.members.toasts.reactivateSuccess')
+          : t('companies.members.toasts.unsuspendSuccess'),
       );
     } catch (error) {
       toast.error(
-        getApiError(
-          error,
-          action === 'reactivate'
-            ? 'Failed to reactivate member'
-            : 'Failed to unsuspend member',
-        ),
+        getApiError(error, t('companies.members.toasts.activateError')),
       );
     }
   };
@@ -161,9 +177,11 @@ export const MembersList: React.FC = () => {
         userId: memberId,
         data: { role: newRole },
       });
-      toast.success('Role updated successfully');
+      toast.success(t('companies.members.toasts.roleUpdateSuccess'));
     } catch (error) {
-      toast.error(getApiError(error, 'Failed to update role'));
+      toast.error(
+        getApiError(error, t('companies.members.toasts.roleUpdateError')),
+      );
     }
   };
 
@@ -177,18 +195,18 @@ export const MembersList: React.FC = () => {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-headline font-semibold text-foreground tracking-tight">
-              Team Members
+              {t('companies.members.title')}
             </h1>
             {isLoading ? (
               <span className="w-14 h-5 bg-muted/60 animate-pulse rounded-full inline-block align-middle" />
             ) : (
               <span className="text-xs text-muted-foreground font-medium">
-                ({total} {total === 1 ? 'member' : 'members'})
+                ({total})
               </span>
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Manage who has access to your company dashboard.
+            {t('companies.members.subtitle')}
           </p>
         </div>
       </div>
@@ -199,7 +217,7 @@ export const MembersList: React.FC = () => {
             {!canInviteMembers ? (
               <div className="flex gap-4 border-b border-border/40 w-full mb-2 h-10">
                 <button className="pb-2 px-1 border-b-2 text-sm font-medium transition-colors border-primary text-foreground">
-                  Current Members
+                  {t('companies.members.tabs.all')}
                 </button>
               </div>
             ) : (
@@ -215,9 +233,9 @@ export const MembersList: React.FC = () => {
               onClick={() => setIsInviteModalOpen(true)}
               size="sm"
               leftIcon={<MdPersonAdd className="text-lg" />}
-              className="shrink-0 mb-2 ml-4"
+              className="shrink-0 mb-2 ms-4"
             >
-              Invite Member
+              {t('companies.members.inviteButton')}
             </Button>
           )}
         </div>
@@ -228,25 +246,29 @@ export const MembersList: React.FC = () => {
       ) : (
         <div className="bg-card rounded-xl border border-border/40 shadow-sm transition-opacity opacity-100">
           <div className="overflow-x-auto pb-2">
-            <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-muted/30 border-b border-border/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-widest [&>tr>th:first-child]:rounded-tl-xl [&>tr>th:last-child]:rounded-tr-xl">
+            <table className="w-full text-start text-sm whitespace-nowrap [&_th]:text-start [&_td:first-child]:text-start [&_td:last-child]:text-end [&_th:last-child]:text-end">
+              <thead className="bg-muted/30 border-b border-border/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-widest [&>tr>th:first-child]:rounded-s-xl [&>tr>th:last-child]:rounded-e-xl">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Member</th>
                   <th className="px-5 py-3 font-medium">
-                    {currentStatus === 'ALL'
-                      ? 'Added'
-                      : currentStatus === 'PENDING'
-                        ? 'Invited'
-                        : 'Joined'}
+                    {t('companies.members.table.member')}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
+                    {t('companies.members.table.joined')}
                   </th>
                   {requestedStatus === 'DEACTIVATED' && (
-                    <th className="px-5 py-3 font-medium">Deactivated</th>
+                    <th className="px-5 py-3 font-medium">
+                      {t('companies.status.deactivated')}
+                    </th>
                   )}
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Role</th>
+                  <th className="px-5 py-3 font-medium">
+                    {t('companies.members.table.status')}
+                  </th>
+                  <th className="px-5 py-3 font-medium">
+                    {t('companies.members.table.role')}
+                  </th>
                   {isCurrentUserAdmin && (
-                    <th className="px-5 py-3 font-medium text-right">
-                      Actions
+                    <th className="px-5 py-3 font-medium text-end">
+                      {t('companies.members.table.actions')}
                     </th>
                   )}
                 </tr>
@@ -268,10 +290,12 @@ export const MembersList: React.FC = () => {
                 {members.length === 0 && (
                   <tr>
                     <td
-                      colSpan={isCurrentUserAdmin ? 5 : 4}
+                      colSpan={
+                        4 + Number(showDeactivated) + Number(isCurrentUserAdmin)
+                      }
                       className="px-5 py-8 text-center text-muted-foreground"
                     >
-                      No members found.
+                      {t('companies.members.empty.title')}
                     </td>
                   </tr>
                 )}

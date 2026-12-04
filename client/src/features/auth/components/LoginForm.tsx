@@ -1,7 +1,8 @@
 'use client';
 
+import { validationErrorMap } from '@/shared/i18n/validation';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/shared/i18n/LocalizedLink';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,20 +10,24 @@ import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { MdLogin } from 'react-icons/md';
 import { useAuthStore } from '@/shared/stores/auth-store';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { FormError } from '@/shared/components/ui/FormError';
 import { getApiError } from '@/shared/utils/error';
 import { getAuthTokenClaims } from '@/shared/utils/auth-token';
+import { useTranslations } from 'next-intl';
 
-const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().nonempty('Password is required'),
-});
+const createLoginSchema = (translate: (key: string) => string) =>
+  z.object({
+    email: z.string().email(translate('auth.emailInvalid')),
+    password: z.string().nonempty(translate('auth.passwordRequired')),
+  });
 
-type LoginFormData = z.infer<typeof loginSchema>;
+type LoginFormData = z.infer<ReturnType<typeof createLoginSchema>>;
 
 export const LoginForm = () => {
+  const t = useTranslations();
+  const loginSchema = createLoginSchema(t);
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [isForgotModalOpen, setIsForgotModalOpen] = useState<boolean>(false);
@@ -33,7 +38,7 @@ export const LoginForm = () => {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginSchema, { errorMap: validationErrorMap(t) }),
     mode: 'onBlur',
   });
 
@@ -77,10 +82,7 @@ export const LoginForm = () => {
     } catch (error) {
       setError('root', {
         type: 'manual',
-        message: getApiError(
-          error,
-          'Invalid email or password. Please try again.',
-        ),
+        message: getApiError(error, t('auth.invalidCredentials')),
       });
     }
   };
@@ -91,27 +93,26 @@ export const LoginForm = () => {
         {/* Status pill */}
         <div className="flex items-center justify-between mb-3">
           <span className="text-[11px] font-mono uppercase text-primary tracking-wider font-semibold">
-            Precision Manufacturing Network
+            {t('auth.precisionNetwork')}
           </span>
           <span className="flex items-center gap-1.5 text-[11px] text-primary font-mono bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-            Matching Live
+            {t('auth.matchingLive')}
           </span>
         </div>
 
         <h2 className="font-headline text-2xl sm:text-3xl text-foreground font-medium tracking-tight">
-          Sign In to Technically
+          {t('auth.signInTitle')}
         </h2>
         <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-          Access your profile, connect with hiring managers, and view active
-          industrial roles.
+          {t('auth.signInDescription')}
         </p>
 
         {/* Divider */}
         <div className="relative flex py-5 items-center mt-7">
           <div className="grow border-t border-border"></div>
           <span className="shrink mx-4 text-[10px] uppercase font-mono tracking-wider text-muted-foreground">
-            Sign In with email
+            {t('auth.signInWithEmail')}
           </span>
           <div className="grow border-t border-border"></div>
         </div>
@@ -119,7 +120,7 @@ export const LoginForm = () => {
         {/* Email & Password Form */}
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           <Input
-            label="Email"
+            label={t('auth.email')}
             type="email"
             placeholder="name@workshop.pro"
             {...register('email')}
@@ -131,14 +132,14 @@ export const LoginForm = () => {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                Password
+                {t('auth.password')}
               </label>
               <button
                 type="button"
                 onClick={() => setIsForgotModalOpen(true)}
                 className="text-[11px] text-primary hover:underline transition cursor-pointer"
               >
-                Reset password
+                {t('auth.resetPassword')}
               </button>
             </div>
             <Input
@@ -156,22 +157,22 @@ export const LoginForm = () => {
             disabled={isSubmitting}
             rightIcon={<MdLogin className="text-sm" />}
           >
-            {isSubmitting ? 'Signing In...' : 'Sign In'}
+            {isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
           </Button>
         </form>
       </div>
 
       <div className="mt-4 pt-4 border-t border-border/40 text-center text-[10px] text-muted-foreground shrink-0 pb-2">
-        <span>By continuing, you agree to Technically&apos;s </span>
+        <span>{t('auth.termsAgreement')} </span>
         <Link href="/terms" className="underline hover:text-primary transition">
-          Terms of Service
+          {t('auth.termsOfService')}
         </Link>
-        <span> and </span>
+        <span> {t('auth.and')} </span>
         <Link
           href="/privacy"
           className="underline hover:text-primary transition"
         >
-          Privacy Policy
+          {t('auth.privacyPolicy')}
         </Link>
         .
       </div>

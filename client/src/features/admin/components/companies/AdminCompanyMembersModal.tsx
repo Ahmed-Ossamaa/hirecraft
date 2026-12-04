@@ -1,18 +1,19 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import Image from "next/image";
-import { Modal } from "@/shared/components/ui/Modal";
-import { TableSkeleton } from "@/shared/components/ui/TableSkeleton";
-import { EmptyState } from "@/shared/components/ui/EmptyState";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { Button } from "@/shared/components/ui/Button";
-import { useGetCompanyMembers } from "@/shared/api/generated/admin-companies/admin-companies";
+import { useTranslations, useLocale } from 'next-intl';
+import React, { useState } from 'react';
+import Image from 'next/image';
+import { Modal } from '@/shared/components/ui/Modal';
+import { TableSkeleton } from '@/shared/components/ui/TableSkeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { Button } from '@/shared/components/ui/Button';
+import { useGetCompanyMembers } from '@/shared/api/generated/admin-companies/admin-companies';
 import type {
   CompanyResponseDto,
   CompanyMemberResponseDto,
-} from "@/shared/api/generated/model";
-import { MdGroup, MdVerified, MdBusiness } from "react-icons/md";
+} from '@/shared/api/generated/model';
+import { MdGroup, MdVerified, MdBusiness } from 'react-icons/md';
 
 interface AdminCompanyMembersModalProps {
   isOpen: boolean;
@@ -25,10 +26,12 @@ export function AdminCompanyMembersModal({
   onClose,
   company,
 }: AdminCompanyMembersModalProps) {
+  const t = useTranslations();
+  const locale = useLocale();
   const [page, setPage] = useState(1);
 
   const { data, isLoading } = useGetCompanyMembers(
-    company?.id || "",
+    company?.id || '',
     {
       page,
       limit: 10,
@@ -38,7 +41,7 @@ export function AdminCompanyMembersModal({
         enabled: isOpen && !!company?.id,
         staleTime: 30 * 1000,
       },
-    }
+    },
   );
 
   if (!company) return null;
@@ -49,23 +52,23 @@ export function AdminCompanyMembersModal({
 
   const getRoleBadgeClass = (role: string) => {
     switch (role) {
-      case "ADMIN":
-        return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20";
-      case "HIRING_MANAGER":
-        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+      case 'ADMIN':
+        return 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20';
+      case 'HIRING_MANAGER':
+        return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
       default:
-        return "bg-muted text-muted-foreground border-border";
+        return 'bg-muted text-muted-foreground border-border';
     }
   };
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
-      case "ACTIVE":
-        return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
-      case "PENDING":
-        return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
+      case 'ACTIVE':
+        return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+      case 'PENDING':
+        return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
       default:
-        return "bg-destructive/10 text-destructive border-destructive/20";
+        return 'bg-destructive/10 text-destructive border-destructive/20';
     }
   };
 
@@ -98,7 +101,8 @@ export function AdminCompanyMembersModal({
                 {company.name}
               </h4>
               <p className="text-xs text-muted-foreground">
-                Total Members: <strong className="text-foreground">{total}</strong>
+                {t('admin.ui.totalMembers')}{' '}
+                <strong className="text-foreground">{total}</strong>
               </p>
             </div>
           </div>
@@ -110,19 +114,19 @@ export function AdminCompanyMembersModal({
         ) : members.length === 0 ? (
           <EmptyState
             icon={<MdGroup className="text-3xl text-muted-foreground" />}
-            title="No team members found"
-            description="This company currently has no registered team members."
+            title={t('admin.ui.noTeamMembersFound')}
+            description={t('admin.ui.noMembers')}
           />
         ) : (
           <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs whitespace-nowrap">
+              <table className="w-full text-start text-xs whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
                 <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase tracking-wider font-mono text-[10px]">
                   <tr>
-                    <th className="px-4 py-3">Member</th>
-                    <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Joined Date</th>
+                    <th className="px-4 py-3">{t('admin.ui.member')}</th>
+                    <th className="px-4 py-3">{t('admin.ui.role')}</th>
+                    <th className="px-4 py-3">{t('admin.ui.status')}</th>
+                    <th className="px-4 py-3">{t('admin.ui.joinedDate')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
@@ -135,8 +139,8 @@ export function AdminCompanyMembersModal({
                         <div>
                           <div className="font-semibold text-foreground">
                             {m.firstName || m.lastName
-                              ? `${m.firstName || ""} ${m.lastName || ""}`.trim()
-                              : "User"}
+                              ? `${m.firstName || ''} ${m.lastName || ''}`.trim()
+                              : t('userMenu.user')}
                           </div>
                           <div className="text-muted-foreground text-[11px]">
                             {m.email || m.userId}
@@ -147,7 +151,7 @@ export function AdminCompanyMembersModal({
                       <td className="px-4 py-3">
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${getRoleBadgeClass(
-                            m.role
+                            m.role,
                           )}`}
                         >
                           {m.role}
@@ -157,7 +161,7 @@ export function AdminCompanyMembersModal({
                       <td className="px-4 py-3">
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${getStatusBadgeClass(
-                            m.status
+                            m.status,
                           )}`}
                         >
                           {m.status}
@@ -165,7 +169,9 @@ export function AdminCompanyMembersModal({
                       </td>
 
                       <td className="px-4 py-3 text-muted-foreground text-[11px]">
-                        {new Date(m.joinedAt || m.createdAt).toLocaleDateString()}
+                        {new Date(m.joinedAt || m.createdAt).toLocaleDateString(
+                          locale,
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -188,7 +194,7 @@ export function AdminCompanyMembersModal({
         {/* Footer */}
         <div className="flex justify-end pt-2 border-t border-border">
           <Button variant="outline" size="sm" onClick={onClose}>
-            Close
+            {t('admin.ui.close')}
           </Button>
         </div>
       </div>

@@ -1,13 +1,14 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Modal } from "@/shared/components/ui/Modal";
-import { Button } from "@/shared/components/ui/Button";
-import { EmployerApplicationResponseDto } from "@/shared/api/generated/model";
-import { formatDate } from "@/shared/utils/date-utils";
-import { FiFileText } from "react-icons/fi";
-import { MdPersonOutline } from "react-icons/md";
-import Image from "next/image";
+import React from 'react';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { EmployerApplicationResponseDto } from '@/shared/api/generated/model';
+import { formatDate } from '@/shared/utils/date-utils';
+import { FiFileText } from 'react-icons/fi';
+import { MdPersonOutline } from 'react-icons/md';
+import Image from 'next/image';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface CoverLetterModalProps {
   isOpen: boolean;
@@ -22,26 +23,28 @@ export const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
   application,
   onViewProfile,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   if (!application) return null;
 
   const initials = application.applicantName
     ? application.applicantName
-        .split(" ")
+        .split(' ')
         .slice(0, 2)
         .map((n) => n[0].toUpperCase())
-        .join("")
-    : "U";
+        .join('')
+    : 'U';
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Application Cover Letter"
+      title={t('jobs.applicants.coverLetterTitle')}
       maxWidth="max-w-xl"
       footer={
         <div className="flex items-center justify-between w-full gap-3">
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Close
+            {t('jobs.applicants.close')}
           </Button>
           {onViewProfile && application.workerProfileId && (
             <Button
@@ -53,7 +56,7 @@ export const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
                 onViewProfile(application.workerProfileId);
               }}
             >
-              View Full Profile
+              {t('jobs.applicants.viewFullProfile')}
             </Button>
           )}
         </div>
@@ -66,7 +69,9 @@ export const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
             {application.applicantAvatar ? (
               <Image
                 src={application.applicantAvatar}
-                alt={application.applicantName || "Candidate"}
+                alt={
+                  application.applicantName || t('jobs.applicants.candidate')
+                }
                 className="object-cover"
                 width={40}
                 height={40}
@@ -78,14 +83,20 @@ export const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
 
           <div className="min-w-0 flex-1">
             <h4 className="font-medium text-foreground text-sm truncate">
-              {application.applicantName || "Unknown Candidate"}
+              {application.applicantName ||
+                t('jobs.applicants.unknownCandidate')}
             </h4>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="truncate">{application.workerTitle || "Candidate"}</span>
+              <span dir="auto" className="truncate">
+                {application.workerTitle || t('jobs.applicants.candidate')}
+              </span>
               {application.createdAt && (
                 <>
                   <span>•</span>
-                  <span>Applied {formatDate(application.createdAt)}</span>
+                  <span>
+                    {t('jobs.applicants.applied')}{' '}
+                    {formatDate(application.createdAt, locale)}
+                  </span>
                 </>
               )}
             </div>
@@ -96,10 +107,13 @@ export const CoverLetterModal: React.FC<CoverLetterModalProps> = ({
         <div className="p-4 rounded-xl bg-card border border-border">
           <div className="flex items-center gap-2 mb-3 text-xs font-mono uppercase tracking-wider text-primary font-semibold">
             <FiFileText className="text-sm" />
-            Candidate Message
+            {t('jobs.applicants.candidateMessage')}
           </div>
-          <div className="text-sm text-foreground leading-relaxed whitespace-pre-wrap max-h-[50vh] overflow-y-auto custom-scrollbar">
-            {application.coverLetter || "No cover letter provided."}
+          <div
+            dir="auto"
+            className="text-sm text-foreground leading-relaxed whitespace-pre-wrap max-h-[50vh] overflow-y-auto custom-scrollbar"
+          >
+            {application.coverLetter || t('jobs.applicants.noCoverLetter')}
           </div>
         </div>
       </div>

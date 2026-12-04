@@ -1,11 +1,12 @@
-import React from "react";
-import { SlideOver } from "@/shared/components/ui/SlideOver";
-import { useQuery } from "@tanstack/react-query";
-import { getGetProfileByIdQueryOptions } from "@/shared/api/generated/worker-profiles/worker-profiles";
-import { WorkerProfilePreview } from "@/features/worker-profiles/components/WorkerProfilePreview";
-import { MdRefresh } from "react-icons/md";
-import { FiFileText } from "react-icons/fi";
-import { CollapsibleText } from "@/shared/components/ui/CollapsibleText";
+import { useTranslations } from 'next-intl';
+import React from 'react';
+import { SlideOver } from '@/shared/components/ui/SlideOver';
+import { useQuery } from '@tanstack/react-query';
+import { getGetProfileByIdQueryOptions } from '@/shared/api/generated/worker-profiles/worker-profiles';
+import { WorkerProfilePreview } from '@/features/worker-profiles/components/WorkerProfilePreview';
+import { MdRefresh } from 'react-icons/md';
+import { FiFileText } from 'react-icons/fi';
+import { CollapsibleText } from '@/shared/components/ui/CollapsibleText';
 
 interface WorkerProfileSlideOverProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const WorkerProfileSlideOver: React.FC<WorkerProfileSlideOverProps> = ({
   workerProfileId,
   coverLetter,
 }) => {
+  const t = useTranslations();
   const { data, isLoading, isError, refetch } = useQuery({
     ...getGetProfileByIdQueryOptions(workerProfileId!),
     enabled: !!workerProfileId && isOpen,
@@ -31,7 +33,7 @@ export const WorkerProfileSlideOver: React.FC<WorkerProfileSlideOverProps> = ({
     <SlideOver
       isOpen={isOpen}
       onClose={onClose}
-      title="Candidate Profile"
+      title={t('dashboard.workerPublicProfile.candidateProfile')}
       width="max-w-4xl"
     >
       <div className="h-full bg-background relative">
@@ -43,12 +45,14 @@ export const WorkerProfileSlideOver: React.FC<WorkerProfileSlideOverProps> = ({
 
         {isError && !isLoading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
-            <p className="text-red-500 mb-4">Failed to load profile.</p>
+            <p className="text-red-500 mb-4">
+              {t('dashboard.workerPublicProfile.failedToLoadProfile')}
+            </p>
             <button
               onClick={() => refetch()}
               className="flex items-center gap-2 text-primary hover:underline"
             >
-              <MdRefresh /> Try again
+              <MdRefresh /> {t('dashboard.workerPublicProfile.tryAgain')}
             </button>
           </div>
         )}
@@ -61,13 +65,12 @@ export const WorkerProfileSlideOver: React.FC<WorkerProfileSlideOverProps> = ({
             <div className="p-5 rounded-2xl border border-border bg-card shadow-xs">
               <div className="flex items-center gap-2 mb-2.5 text-xs font-mono uppercase tracking-wider text-primary font-semibold">
                 <FiFileText className="text-sm" />
-                Cover Letter
+                {t('dashboard.workerPublicProfile.coverLetter')}
               </div>
-              <CollapsibleText text={coverLetter || ""} />
+              <CollapsibleText text={coverLetter || ''} />
             </div>
           </div>
         )}
-
       </div>
     </SlideOver>
   );

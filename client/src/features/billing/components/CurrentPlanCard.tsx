@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import React from "react";
-import { CurrentSubscriptionDto } from "@/shared/api/generated/model";
-import { UsageMeter } from "./UsageMeter";
-import { Button } from "@/shared/components/ui/Button";
-import { useConfirm } from "@/shared/providers/confirm-provider";
-import { useCancelCompanySubscription } from "../api/useBilling";
+import React from 'react';
+import { CurrentSubscriptionDto } from '@/shared/api/generated/model';
+import { UsageMeter } from './UsageMeter';
+import { Button } from '@/shared/components/ui/Button';
+import { useConfirm } from '@/shared/providers/confirm-provider';
+import { useCancelCompanySubscription } from '../api/useBilling';
 import {
   MdWorkOutline,
   MdPostAdd,
@@ -13,8 +13,9 @@ import {
   MdWarning,
   MdCreditCard,
   MdCalendarToday,
-} from "react-icons/md";
-import { formatDate } from "@/shared/utils/date-utils";
+} from 'react-icons/md';
+import { formatDate } from '@/shared/utils/date-utils';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface CurrentPlanCardProps {
   subscription: CurrentSubscriptionDto;
@@ -27,6 +28,8 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
   isAdmin,
   onUpgradeClick,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   const { confirm } = useConfirm();
   const cancelMutation = useCancelCompanySubscription();
 
@@ -35,15 +38,16 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
   const isPaid = subscription.id !== null;
   const isCanceledAtEnd = subscription.cancelAtPeriodEnd;
 
-
-
   const handleCancel = async () => {
     const isConfirmed = await confirm({
-      title: "Cancel Subscription",
-      message: `Are you sure you want to cancel your ${plan?.name || "current"} subscription? Your paid features and allowances will remain active until ${formatDate(subscription.currentPeriodEnd)}, after which your account will return to the Free plan.`,
-      confirmText: "Yes, Cancel Subscription",
-      cancelText: "Keep Subscription",
-      variant: "danger",
+      title: t('billing.cancelConfirmTitle'),
+      message: t('billing.cancelConfirmMessage', {
+        plan: plan?.name || t('billing.free'),
+        date: formatDate(subscription.currentPeriodEnd, locale),
+      }),
+      confirmText: t('billing.cancelConfirm'),
+      cancelText: t('billing.keepSubscription'),
+      variant: 'danger',
     });
 
     if (isConfirmed) {
@@ -64,21 +68,25 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-headline font-semibold text-foreground tracking-tight">
-              {plan?.name || "Free"} Plan
+              {t('billing.planHeading', {
+                plan: plan?.name || t('billing.free'),
+              })}
             </h2>
             <span
               className={`px-2.5 py-0.5 text-xs font-semibold rounded-full uppercase tracking-wider ${
-                subscription.status === "ACTIVE"
-                  ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                  : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                subscription.status === 'ACTIVE'
+                  ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
+                  : 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
               }`}
             >
-              {subscription.status}
+              {t(`billing.status.${subscription.status}`)}
             </span>
 
             {isPaid && (
               <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-primary/10 text-primary border border-primary/20 capitalize">
-                {plan?.interval || "monthly"}
+                {plan?.interval
+                  ? t(`billing.interval.${plan.interval}`)
+                  : t('billing.interval.month')}
               </span>
             )}
           </div>
@@ -88,9 +96,12 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
               <div className="flex items-center gap-1.5">
                 <MdCalendarToday className="text-sm" />
                 <span>
-                  {isCanceledAtEnd ? "Access expires on" : "Renews on"}:{" "}
+                  {t(
+                    isCanceledAtEnd ? 'billing.expiresOn' : 'billing.renewsOn',
+                  )}
+                  :{' '}
                   <strong className="text-foreground font-mono">
-                    {formatDate(subscription.currentPeriodEnd)}
+                    {formatDate(subscription.currentPeriodEnd, locale)}
                   </strong>
                 </span>
               </div>
@@ -99,7 +110,7 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
             {isPaid && (
               <div className="flex items-center gap-1.5">
                 <MdCreditCard className="text-sm" />
-                <span>Standard Card Billing</span>
+                <span>{t('billing.standardCardBilling')}</span>
               </div>
             )}
           </div>
@@ -117,7 +128,9 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
                   disabled={cancelMutation.isPending}
                   className="text-muted-foreground hover:text-rose-500 hover:border-rose-500/30 text-xs"
                 >
-                  {cancelMutation.isPending ? "Canceling..." : "Cancel Plan"}
+                  {cancelMutation.isPending
+                    ? t('billing.canceling')
+                    : t('billing.cancelPlan')}
                 </Button>
               )}
 
@@ -128,31 +141,31 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
                   onClick={onUpgradeClick}
                   className="text-xs"
                 >
-                  {isPaid ? "Change Plan" : "Upgrade Plan"}
+                  {isPaid ? t('billing.changePlan') : t('billing.upgradePlan')}
                 </Button>
               )}
             </>
           ) : (
             <span className="text-xs text-muted-foreground italic">
-              Billing managed by Company Admins
+              {t('billing.billingManagedByAdmins')}
             </span>
           )}
         </div>
       </div>
-      
+
       {/* Scheduled Downgrade Banner */}
       {subscription.scheduledPlan && !isCanceledAtEnd && (
         <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500">
           <MdWarning className="text-xl shrink-0 mt-0.5" />
           <div className="text-xs leading-relaxed">
             <span className="font-semibold block text-sm">
-              Subscription Scheduled for Downgrade
+              {t('billing.scheduledDowngradeTitle')}
             </span>
-            Your subscription is scheduled to downgrade to the{" "}
-            <strong>{subscription.scheduledPlan.name}</strong> plan on{" "}
-            <strong>{formatDate(subscription.currentPeriodEnd)}</strong>. You
-            retain full access to your current {plan?.name} allowances and features
-            until that date.
+            {t('billing.scheduledDowngradeMessage', {
+              plan: subscription.scheduledPlan.name,
+              date: formatDate(subscription.currentPeriodEnd, locale),
+              currentPlan: plan?.name || t('billing.free'),
+            })}
           </div>
         </div>
       )}
@@ -163,11 +176,11 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
           <MdWarning className="text-xl shrink-0 mt-0.5" />
           <div className="text-xs leading-relaxed">
             <span className="font-semibold block text-sm">
-              Subscription Scheduled for Cancellation
+              {t('billing.scheduledCancellationTitle')}
             </span>
-            Your subscription has been canceled and will not renew. You retain
-            full access to your current allowances and features until{" "}
-            <strong>{formatDate(subscription.currentPeriodEnd)}</strong>.
+            {t('billing.scheduledCancellationMessage', {
+              date: formatDate(subscription.currentPeriodEnd, locale),
+            })}
           </div>
         </div>
       )}
@@ -176,40 +189,40 @@ export const CurrentPlanCard: React.FC<CurrentPlanCardProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider font-mono">
-            Plan Capacity & Utilization
+            {t('billing.capacityUtilization')}
           </h3>
           <span className="text-xs text-muted-foreground">
-            Current billing cycle
+            {t('billing.currentBillingCycle')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <UsageMeter
-            label="Active Published Jobs"
+            label={t('billing.activePublishedJobs')}
             used={usage?.activeJobs ?? 0}
             max={limits.maxActiveJobs}
-            unit="jobs"
-            description="Simultaneously published jobs visible to candidates."
+            unit={t('billing.jobsUnit')}
+            description={t('billing.activeJobsDescription')}
             icon={<MdWorkOutline />}
           />
 
           <UsageMeter
-            label="Posting Credits Consumed"
+            label={t('billing.postingCreditsConsumed')}
             used={usage?.jobPostingsUsed ?? 0}
             max={limits.maxJobPostings}
-            unit="posts"
-            description={`Posting allowance for this period. Resets on ${formatDate(
-              subscription.currentPeriodEnd,
-            )}.`}
+            unit={t('billing.postsUnit')}
+            description={t('billing.postingCreditsDescription', {
+              date: formatDate(subscription.currentPeriodEnd, locale),
+            })}
             icon={<MdPostAdd />}
           />
 
           <UsageMeter
-            label="Team Member Seats"
+            label={t('billing.teamMemberSeats')}
             used={usage?.teamMembersCount ?? 0}
             max={limits.maxUsers}
-            unit="seats"
-            description="Active team members plus pending email invitations."
+            unit={t('billing.seatsUnit')}
+            description={t('billing.teamSeatsDescription')}
             icon={<MdGroup />}
           />
         </div>

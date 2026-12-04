@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import { MdRefresh } from "react-icons/md";
-import { Button } from "@/shared/components/ui/Button";
-import { GetOverviewStatsRange } from "@/shared/api/generated/model";
+import { useTranslations } from 'next-intl';
+import { MdRefresh } from 'react-icons/md';
+import { Button } from '@/shared/components/ui/Button';
+import { GetOverviewStatsRange } from '@/shared/api/generated/model';
 
 interface AnalyticsTimeRangeSelectorProps {
   selectedRange: GetOverviewStatsRange;
@@ -11,12 +12,12 @@ interface AnalyticsTimeRangeSelectorProps {
   isRefreshing?: boolean;
 }
 
-const RANGE_OPTIONS: { label: string; value: GetOverviewStatsRange }[] = [
-  { label: "7 Days", value: GetOverviewStatsRange["7d"] },
-  { label: "30 Days", value: GetOverviewStatsRange["30d"] },
-  { label: "90 Days", value: GetOverviewStatsRange["90d"] },
-  { label: "12 Months", value: GetOverviewStatsRange["12m"] },
-  { label: "All Time", value: GetOverviewStatsRange.all },
+const RANGE_OPTIONS: { labelKey: string; value: GetOverviewStatsRange }[] = [
+  { labelKey: 'admin.ui.7Days', value: GetOverviewStatsRange['7d'] },
+  { labelKey: 'admin.ui.30Days', value: GetOverviewStatsRange['30d'] },
+  { labelKey: 'admin.ui.90Days', value: GetOverviewStatsRange['90d'] },
+  { labelKey: 'admin.ui.12Months', value: GetOverviewStatsRange['12m'] },
+  { labelKey: 'admin.ui.allTime', value: GetOverviewStatsRange.all },
 ];
 
 export function AnalyticsTimeRangeSelector({
@@ -25,6 +26,7 @@ export function AnalyticsTimeRangeSelector({
   onRefresh,
   isRefreshing = false,
 }: AnalyticsTimeRangeSelectorProps) {
+  const t = useTranslations();
   return (
     <div className="flex  items-center justify-between gap-3 whitespace-nowrap">
       <div className="inline-flex items-center p-1 rounded-xl bg-card border border-border shadow-xs">
@@ -37,11 +39,11 @@ export function AnalyticsTimeRangeSelector({
               onClick={() => onRangeChange(opt.value)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-card-hover"
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card-hover'
               }`}
             >
-              {opt.label}
+              {t(opt.labelKey)}
             </button>
           );
         })}
@@ -52,11 +54,11 @@ export function AnalyticsTimeRangeSelector({
         size="icon"
         onClick={onRefresh}
         disabled={isRefreshing}
-        title="Refresh Analytics Data"
+        title={t('admin.ui.refreshAnalyticsData')}
         className="flex items-center cursor-pointer p-2 group"
       >
         <MdRefresh
-          className={`text-base text-primary group-hover:rotate-90  ${isRefreshing ? "animate-spin" : ""}`}
+          className={`text-base text-primary group-hover:rotate-90  ${isRefreshing ? 'animate-spin' : ''}`}
         />
       </Button>
     </div>

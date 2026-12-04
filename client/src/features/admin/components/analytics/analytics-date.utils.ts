@@ -1,8 +1,8 @@
-import type { AdminUserGrowthResponseDtoGranularity } from "@/shared/api/generated/model";
+import type { AdminUserGrowthResponseDtoGranularity } from '@/shared/api/generated/model';
 
 export interface PeriodLabelResult {
   title: string;
-  badge: "Daily" | "Weekly" | "Monthly";
+  badge: 'daily' | 'weekly' | 'monthly';
 }
 
 /**
@@ -11,63 +11,35 @@ export interface PeriodLabelResult {
  */
 export function formatPeriodLabel(
   dateStr: string,
-  granularity?: AdminUserGrowthResponseDtoGranularity,
+  granularity: AdminUserGrowthResponseDtoGranularity | undefined,
+  locale: string,
 ): PeriodLabelResult {
-  if (!dateStr) return { title: "", badge: "Daily" };
-  const parts = dateStr.split("-").map(Number);
+  if (!dateStr) return { title: '', badge: 'daily' };
+  const parts = dateStr.split('-').map(Number);
 
-  if (granularity === "week" && parts.length >= 3) {
+  if (granularity === 'week' && parts.length >= 3) {
     const [year, month, day] = parts;
     const start = new Date(year, month - 1, day);
     const end = new Date(year, month - 1, day + 6);
 
-    const sameMonth = start.getMonth() === end.getMonth();
-    const sameYear = start.getFullYear() === end.getFullYear();
-
-    let startPart: string;
-    let endPart: string;
-
-    if (sameYear && sameMonth) {
-      startPart = start.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-      endPart = `${end.getDate()}, ${end.getFullYear()}`;
-    } else if (sameYear) {
-      startPart = start.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-      endPart = end.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    } else {
-      startPart = start.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-      endPart = end.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    }
+    const title = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).formatRange(start, end);
 
     return {
-      title: `${startPart} – ${endPart}`,
-      badge: "Weekly",
+      title,
+      badge: 'weekly',
     };
   }
 
-  if (granularity === "month") {
+  if (granularity === 'month') {
     const [year, month] = parts;
     const d = new Date(year, month - 1, 1);
     return {
-      title: d.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
-      badge: "Monthly",
+      title: d.toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
+      badge: 'monthly',
     };
   }
 
@@ -76,16 +48,16 @@ export function formatPeriodLabel(
     const [year, month, day] = parts;
     const d = new Date(year, month - 1, day);
     return {
-      title: d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
+      title: d.toLocaleDateString(locale, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
       }),
-      badge: "Daily",
+      badge: 'daily',
     };
   }
 
-  return { title: dateStr, badge: "Daily" };
+  return { title: dateStr, badge: 'daily' };
 }
 
 /**
@@ -93,18 +65,19 @@ export function formatPeriodLabel(
  */
 export function formatAxisTick(
   dateStr: string,
-  granularity?: AdminUserGrowthResponseDtoGranularity,
+  granularity: AdminUserGrowthResponseDtoGranularity | undefined,
+  locale: string,
 ): string {
-  if (!dateStr) return "";
-  const parts = dateStr.split("-").map(Number);
+  if (!dateStr) return '';
+  const parts = dateStr.split('-').map(Number);
   const [year, month, day = 1] = parts;
   const d = new Date(year, month - 1, day);
 
   // If granularity is monthly (or date string is YYYY-MM), show "Oct '26"
-  if (granularity === "month" || parts.length === 2) {
-    return d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+  if (granularity === 'month' || parts.length === 2) {
+    return d.toLocaleDateString(locale, { month: 'short', year: '2-digit' });
   }
 
   // for Daily and weekly intervals show "Oct 12"
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }

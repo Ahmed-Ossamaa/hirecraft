@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { MdDeleteOutline } from 'react-icons/md';
 import { formatTimeAgo } from '@/shared/utils/date-utils';
 import { MemberRoleIcon } from './MemberRoleIcon';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface MemberTableRowProps {
   member: CompanyMember;
@@ -46,8 +47,13 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
   onActivate,
   onRemove,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   const memberName = `${member.firstName} ${member.lastName}`;
   const isMe = member.userId === currentUserId;
+
+  const statusLabel =
+    t(`companies.status.${member.status.toLowerCase()}`) || member.status;
 
   return (
     <tr className="hover:bg-row-hover transition-colors">
@@ -56,7 +62,7 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
           {memberName}
           {isMe && (
             <span className="px-2 py-0.5 text-[10px] font-bold bg-primary/10 text-primary rounded-full uppercase tracking-wider">
-              You
+              {t('companies.members.table.youBadge')}
             </span>
           )}
         </div>
@@ -65,25 +71,33 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
         </div>
       </td>
       <td className="px-5 py-3.5 whitespace-nowrap text-muted-foreground">
-        <span title={new Date(member.joinedAt).toLocaleString()}>
-          {formatTimeAgo(member.joinedAt)}
+        <span title={new Date(member.joinedAt).toLocaleString(locale)}>
+          {formatTimeAgo(member.joinedAt, locale === 'ar' ? 'ar' : 'en')}
         </span>
       </td>
       {showDeactivated && (
         <td className="px-5 py-3.5 whitespace-nowrap text-muted-foreground">
           <span
-            title={new Date(member.deactivatedAt as string).toLocaleString()}
+            title={new Date(member.deactivatedAt as string).toLocaleString(
+              locale,
+            )}
           >
-            {formatTimeAgo(member.deactivatedAt)}
+            {formatTimeAgo(member.deactivatedAt, locale === 'ar' ? 'ar' : 'en')}
           </span>
         </td>
       )}
       <td className="px-5 py-3.5">
         <span
-          title= {member.status === 'DEACTIVATED' && member.deactivatedAt ? `Deactivated on ${new Date(member.deactivatedAt).toLocaleString()}` : ''}
+          title={
+            member.status === 'DEACTIVATED' && member.deactivatedAt
+              ? t('companies.members.table.deactivatedOn', {
+                  date: new Date(member.deactivatedAt).toLocaleString(locale),
+                })
+              : ''
+          }
           className={`inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-medium ${statusClasses[member.status]}`}
         >
-          {statusLabels[member.status]}
+          {statusLabel}
         </span>
       </td>
       <td className="px-5 py-3.5">
@@ -98,13 +112,13 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
             className="bg-transparent border-none outline-none cursor-pointer text-foreground font-medium disabled:cursor-not-allowed"
           >
             <option value="ADMIN" className="bg-card text-foreground">
-              Admin
+              {t('companies.roles.admin')}
             </option>
             <option value="HIRING_MANAGER" className="bg-card text-foreground">
-              Hiring Manager
+              {t('companies.roles.hiringManager')}
             </option>
             <option value="STAFF" className="bg-card text-foreground">
-              Staff
+              {t('companies.roles.staff')}
             </option>
           </select>
         </div>
@@ -118,7 +132,7 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
                 onClick={() => onSuspend(member.userId, memberName)}
                 className="text-xs px-2 py-1 h-8 rounded-lg"
               >
-                Suspend
+                {t('companies.members.confirm.suspendButton')}
               </Button>
             )}
             {!isMe &&
@@ -131,7 +145,9 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
                   }
                   className="text-xs px-2 py-1 h-8 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
                 >
-                  {member.status === 'DEACTIVATED' ? 'Reactivate' : 'Unsuspend'}
+                  {member.status === 'DEACTIVATED'
+                    ? t('companies.members.confirm.reactivateAction')
+                    : t('companies.members.confirm.unsuspendAction')}
                 </Button>
               )}
             {!isMe && (
@@ -141,8 +157,8 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
                 className="w-8 h-8 p-0 text-red-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg inline-flex items-center justify-center shrink-0"
                 title={
                   member.status === 'PENDING'
-                    ? 'Cancel Invite'
-                    : 'Remove Permanently'
+                    ? t('common.cancel')
+                    : t('companies.members.actions.remove')
                 }
               >
                 <MdDeleteOutline className="text-lg" />

@@ -1,22 +1,23 @@
-"use client";
+'use client';
 
-import React, { useCallback, useMemo } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import React, { useCallback, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
+import { toast } from 'sonner';
 import {
   useGetSavedJobs,
   useSaveJob as useOrvalSaveJob,
   useUnsaveJob as useOrvalUnsaveJob,
   getGetSavedJobsQueryKey,
-} from "@/shared/api/generated/saved-jobs/saved-jobs";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { getApiError } from "@/shared/utils/error";
+} from '@/shared/api/generated/saved-jobs/saved-jobs';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { getApiError } from '@/shared/utils/error';
 import type {
   GetSavedJobsParams,
   Job,
   SavedJobResponseDto,
-} from "@/shared/api/generated/model";
+} from '@/shared/api/generated/model';
+import { useTranslations, useLocale } from 'next-intl';
 
 export const useSavedJobs = (params?: GetSavedJobsParams) => {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -44,7 +45,7 @@ export const useSavedJobs = (params?: GetSavedJobsParams) => {
       if (!jobId) return false;
       return savedJobIdSet.has(jobId);
     },
-    [savedJobIdSet]
+    [savedJobIdSet],
   );
 
   return {
@@ -58,6 +59,7 @@ export const useSavedJobs = (params?: GetSavedJobsParams) => {
 };
 
 export const useToggleSaveJob = () => {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -71,8 +73,8 @@ export const useToggleSaveJob = () => {
   const unsaveJob = useCallback(
     async (jobId: string) => {
       if (!isAuthenticated) {
-        toast.error("Please log in to manage saved jobs");
-        router.push("/auth");
+        toast.error(t('jobs.public.loginToManageSaved'));
+        router.push('/auth');
         return;
       }
 
@@ -86,9 +88,12 @@ export const useToggleSaveJob = () => {
         if (!old) return old;
         if (old.data?.data && Array.isArray(old.data.data)) {
           const nextList = old.data.data.filter(
-            (item: SavedJobResponseDto) => item.jobId !== jobId
+            (item: SavedJobResponseDto) => item.jobId !== jobId,
           );
-          const nextTotal = Math.max(0, (old.data.total ?? old.data.data.length) - 1);
+          const nextTotal = Math.max(
+            0,
+            (old.data.total ?? old.data.data.length) - 1,
+          );
           const limit = old.data.limit || 10;
           return {
             ...old,
@@ -104,13 +109,15 @@ export const useToggleSaveJob = () => {
           return {
             ...old,
             data: old.data.filter(
-              (item: SavedJobResponseDto) => item.jobId !== jobId
+              (item: SavedJobResponseDto) => item.jobId !== jobId,
             ),
             total: Math.max(0, (old.total ?? old.data.length) - 1),
           };
         }
         if (Array.isArray(old)) {
-          return old.filter((item: SavedJobResponseDto) => item.jobId !== jobId);
+          return old.filter(
+            (item: SavedJobResponseDto) => item.jobId !== jobId,
+          );
         }
         return old;
       });
@@ -119,26 +126,26 @@ export const useToggleSaveJob = () => {
         { jobId },
         {
           onSuccess: () => {
-            toast.success("Job removed from saved");
+            toast.success(t('jobs.public.removedFromSaved'));
             queryClient.invalidateQueries({ queryKey });
           },
           onError: (err) => {
             previousSavedQueries.forEach(([key, oldData]) => {
               queryClient.setQueryData(key, oldData);
             });
-            toast.error(getApiError(err, "Failed to remove saved job"));
+            toast.error(getApiError(err, t('jobs.public.removeSavedFailed')));
           },
-        }
+        },
       );
     },
-    [isAuthenticated, queryClient, router, unsaveMutation]
+    [isAuthenticated, queryClient, router, unsaveMutation, t],
   );
 
   const toggleSave = useCallback(
     async (job: Job, currentlySaved: boolean) => {
       if (!isAuthenticated) {
-        toast.error("Please log in to save jobs");
-        router.push("/auth");
+        toast.error(t('jobs.public.loginToSave'));
+        router.push('/auth');
         return;
       }
 
@@ -154,7 +161,7 @@ export const useToggleSaveJob = () => {
       // Optimistic Save across cached queries
       const optimisticEntry: SavedJobResponseDto = {
         id: `temp-${Date.now()}`,
-        userId: user?.id || "",
+        userId: user?.id || '',
         jobId: job.id,
         createdAt: new Date().toISOString(),
         job,
@@ -177,19 +184,19 @@ export const useToggleSaveJob = () => {
         { jobId: job.id },
         {
           onSuccess: () => {
-            toast.success("Job saved for later");
+            toast.success(t('jobs.public.savedForLaterToast'));
             queryClient.invalidateQueries({ queryKey });
           },
           onError: (err) => {
             previousSavedQueries.forEach(([key, oldData]) => {
               queryClient.setQueryData(key, oldData);
             });
-            toast.error(getApiError(err, "Failed to save job"));
+            toast.error(getApiError(err, t('jobs.public.saveJobFailed')));
           },
-        }
+        },
       );
     },
-    [isAuthenticated, user, queryClient, router, saveMutation, unsaveJob]
+    [isAuthenticated, user, queryClient, router, saveMutation, unsaveJob, t],
   );
 
   return {

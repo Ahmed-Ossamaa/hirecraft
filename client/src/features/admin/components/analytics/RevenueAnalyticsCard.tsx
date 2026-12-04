@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import { MdWorkspacePremium, MdInfoOutline } from "react-icons/md";
-import { AdminRevenueAnalyticsResponseDto } from "@/shared/api/generated/model";
-import { Skeleton } from "@/shared/components/ui/Skeleton";
+import { useTranslations, useLocale } from 'next-intl';
+import { MdWorkspacePremium, MdInfoOutline } from 'react-icons/md';
+import { AdminRevenueAnalyticsResponseDto } from '@/shared/api/generated/model';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
 
 interface RevenueAnalyticsCardProps {
   data?: AdminRevenueAnalyticsResponseDto;
@@ -13,6 +14,8 @@ export function RevenueAnalyticsCard({
   data,
   isLoading,
 }: RevenueAnalyticsCardProps) {
+  const t = useTranslations();
+  const locale = useLocale();
   if (isLoading) {
     return (
       <div className="p-6 rounded-2xl border border-border bg-card shadow-xs space-y-6">
@@ -34,7 +37,7 @@ export function RevenueAnalyticsCard({
   }
 
   const plans = data?.planDistribution ?? [];
-  const currency = data?.currency ?? "EGP";
+  const currency = data?.currency ?? 'EGP';
 
   return (
     <div className="p-6 rounded-2xl border border-border bg-card shadow-xs space-y-6">
@@ -43,10 +46,10 @@ export function RevenueAnalyticsCard({
         <div>
           <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
             <MdWorkspacePremium className="text-purple-500 text-xl" />
-            Recurring Subscription Health
+            {t('admin.ui.recurringSubscriptionHealth')}
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Current subscription tiers and recurring MRR commitments.
+            {t('admin.ui.currentSubscriptionTiersAndRecurringMrrCommitments')}
           </p>
         </div>
       </div>
@@ -55,25 +58,26 @@ export function RevenueAnalyticsCard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="p-4 rounded-xl border border-border bg-muted/30 flex flex-col justify-between">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Monthly Recurring (MRR)
+            {t('admin.ui.monthlyRecurringMrr')}
           </span>
           <div className="mt-2 text-2xl font-bold text-foreground">
-            {currency} {(data?.currentMrr ?? 0).toLocaleString()}
+            {currency} {(data?.currentMrr ?? 0).toLocaleString(locale)}
           </div>
           <span className="text-xs text-muted-foreground mt-1">
-            Normalized monthly rate across active paid plans
+            {t('admin.ui.normalizedMonthlyRateAcrossActivePaidPlans')}
           </span>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-muted/30 flex flex-col justify-between">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Annual Run-Rate (ARR)
+            {t('admin.ui.annualRunRateArr')}
           </span>
           <div className="mt-2 text-2xl font-bold text-foreground">
-            {currency} {(data?.currentArr ?? 0).toLocaleString()}
+            {currency} {(data?.currentArr ?? 0).toLocaleString(locale)}
           </div>
           <span className="text-xs text-muted-foreground mt-1">
-            {data?.activePaidSubscriptions ?? 0} active paying subscriptions
+            {data?.activePaidSubscriptions ?? 0}{' '}
+            {t('admin.ui.activePayingSubscriptions')}
           </span>
         </div>
       </div>
@@ -81,12 +85,12 @@ export function RevenueAnalyticsCard({
       {/* Plan Distribution List */}
       <div className="space-y-3">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Plan Tier Breakdown
+          {t('admin.ui.planTierBreakdown')}
         </h3>
 
         {plans.length === 0 ? (
           <div className="p-4 rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground">
-            No active paying subscriptions currently registered.
+            {t('admin.ui.noActivePayingSubscriptionsCurrentlyRegistered')}
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -101,17 +105,20 @@ export function RevenueAnalyticsCard({
                       {plan.planName}
                     </span>
                     <span className="text-xs px-2 ml-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
-                      {plan.subscriberCount}{" "}
-                      {plan.subscriberCount === 1 ? "company" : "companies"}
+                      {plan.subscriberCount}{' '}
+                      {plan.subscriberCount === 1 ? 'company' : 'companies'}
                     </span>
                   </div>
 
                   <div className="text-right">
                     <span className="font-bold text-foreground">
-                      {currency}{" "}
-                      {plan.monthlyRevenueContribution.toLocaleString()}
+                      {currency}{' '}
+                      {plan.monthlyRevenueContribution.toLocaleString(locale)}
                     </span>
-                    <span className="text-muted-foreground text-xs"> / mo</span>
+                    <span className="text-muted-foreground text-xs">
+                      {' '}
+                      {t('admin.ui.mo')}
+                    </span>
                   </div>
                 </div>
 
@@ -133,8 +140,9 @@ export function RevenueAnalyticsCard({
       <div className="pt-2 text-xs text-muted-foreground/80 flex items-center gap-1.5">
         <MdInfoOutline className="text-xs shrink-0" />
         <span>
-          Excludes Free and Cancelled plans. Reflects subscription contractual
-          value rather than historical cash deposits.
+          {t(
+            'admin.ui.excludesFreeAndCancelledPlansReflectsSubscriptionContractualValueRatherThanHistoricalCashDeposits',
+          )}
         </span>
       </div>
     </div>

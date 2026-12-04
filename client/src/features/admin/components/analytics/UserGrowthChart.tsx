@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { useTranslations, useLocale } from 'next-intl';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -8,14 +9,14 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-} from "recharts";
+} from 'recharts';
 import {
   AdminUserGrowthResponseDto,
   AdminUserGrowthResponseDtoGranularity,
-} from "@/shared/api/generated/model";
-import { Skeleton } from "@/shared/components/ui/Skeleton";
-import { MdTrendingUp, MdPerson, MdBusiness } from "react-icons/md";
-import { formatPeriodLabel, formatAxisTick } from "./analytics-date.utils";
+} from '@/shared/api/generated/model';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { MdTrendingUp, MdPerson, MdBusiness } from 'react-icons/md';
+import { formatPeriodLabel, formatAxisTick } from './analytics-date.utils';
 
 interface UserGrowthChartProps {
   data?: AdminUserGrowthResponseDto;
@@ -39,8 +40,10 @@ function CustomTooltip({
   label,
   granularity,
 }: CustomTooltipProps) {
+  const t = useTranslations();
+  const locale = useLocale();
   if (active && payload && payload.length && label) {
-    const period = formatPeriodLabel(label, granularity);
+    const period = formatPeriodLabel(label, granularity, locale);
     const total = payload.reduce((acc, p) => acc + (p.value ?? 0), 0);
 
     return (
@@ -48,7 +51,7 @@ function CustomTooltip({
         <div className="border-b border-border/60 pb-1.5 flex items-center justify-between gap-2">
           <span className="font-semibold text-foreground">{period.title}</span>
           <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border/40">
-            {period.badge}
+            {t('admin.ui.' + period.badge)}
           </span>
         </div>
         <div className="space-y-1.5">
@@ -68,14 +71,16 @@ function CustomTooltip({
                 {entry.name}:
               </span>
               <span className="font-bold text-foreground">
-                {entry.value.toLocaleString()}
+                {entry.value.toLocaleString(locale)}
               </span>
             </div>
           ))}
         </div>
         <div className="border-t border-border/60 pt-1.5 flex items-center justify-between text-muted-foreground font-semibold">
-          <span>Total:</span>
-          <span className="text-foreground">{total.toLocaleString()}</span>
+          <span>{t('admin.ui.total')}</span>
+          <span className="text-foreground">
+            {total.toLocaleString(locale)}
+          </span>
         </div>
       </div>
     );
@@ -84,6 +89,8 @@ function CustomTooltip({
 }
 
 export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
+  const t = useTranslations();
+  const locale = useLocale();
   if (isLoading) {
     return (
       <div className="p-6 rounded-2xl border border-border bg-card shadow-xs space-y-4">
@@ -101,18 +108,18 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
   const granularity = data?.granularity;
 
   const granularityLabel =
-    granularity === "week"
-      ? "Weekly"
-      : granularity === "month"
-        ? "Monthly"
-        : "Daily";
+    granularity === 'week'
+      ? t('admin.ui.weekly')
+      : granularity === 'month'
+        ? t('admin.ui.monthly')
+        : t('admin.ui.daily');
 
   const subtitle =
-    granularity === "week"
-      ? "Weekly registration progression of Candidates and Employers joined over time."
-      : granularity === "month"
-        ? "Monthly registration progression of Candidates and Employers joined over time."
-        : "Daily registration progression of Candidates and Employers joined over time.";
+    granularity === 'week'
+      ? t('admin.ui.weeklyDescription')
+      : granularity === 'month'
+        ? t('admin.ui.monthlyDescription')
+        : t('admin.ui.dailyDescription');
 
   return (
     <div className="p-6 rounded-2xl border border-border bg-card shadow-xs flex flex-col justify-between space-y-6">
@@ -122,11 +129,11 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
           <div className="flex items-center gap-2.5">
             <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <MdTrendingUp className="text-primary text-xl" />
-              User Registration Velocity
+              {t('admin.ui.userRegistrationVelocity')}
             </h2>
             {granularity && (
               <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
-                {granularityLabel} View
+                {granularityLabel} {t('admin.ui.view')}
               </span>
             )}
           </div>
@@ -137,14 +144,16 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium">
             <MdPerson className="text-sm" />
             <span>
-              +{(summary?.candidatesNew ?? 0).toLocaleString()} Candidates
+              +{(summary?.candidatesNew ?? 0).toLocaleString(locale)}{' '}
+              {t('admin.ui.candidates')}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-medium">
             <MdBusiness className="text-sm" />
             <span>
-              +{(summary?.employersNew ?? 0).toLocaleString()} Employers
+              +{(summary?.employersNew ?? 0).toLocaleString(locale)}{' '}
+              {t('admin.ui.employers')}
             </span>
           </div>
         </div>
@@ -153,7 +162,7 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
       {/* Chart */}
       {points.length === 0 ? (
         <div className="h-72 sm:h-80 flex items-center justify-center text-sm text-muted-foreground border border-dashed border-border rounded-xl">
-          No registration activity recorded in this period.
+          {t('admin.ui.noRegistrationActivityRecordedInThisPeriod')}
         </div>
       ) : (
         <div className="h-72 sm:h-80 w-full">
@@ -190,8 +199,10 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
                 dataKey="date"
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(val) => formatAxisTick(val, granularity)}
-                tick={{ fontSize: 11, fill: "currentColor" }}
+                tickFormatter={(val) =>
+                  formatAxisTick(val, granularity, locale)
+                }
+                tick={{ fontSize: 11, fill: 'currentColor' }}
                 className="text-muted-foreground"
                 dy={8}
               />
@@ -200,7 +211,7 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "currentColor" }}
+                tick={{ fontSize: 11, fill: 'currentColor' }}
                 className="text-muted-foreground"
               />
 
@@ -209,7 +220,7 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
               <Area
                 type="monotone"
                 dataKey="candidates"
-                name="Candidates"
+                name={t('admin.ui.candidates')}
                 stroke="#10b981"
                 strokeWidth={2}
                 fillOpacity={1}
@@ -219,7 +230,7 @@ export function UserGrowthChart({ data, isLoading }: UserGrowthChartProps) {
               <Area
                 type="monotone"
                 dataKey="employers"
-                name="Employers"
+                name={t('admin.ui.employers')}
                 stroke="#3b82f6"
                 strokeWidth={2}
                 fillOpacity={1}

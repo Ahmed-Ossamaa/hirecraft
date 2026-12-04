@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { validationErrorMap } from '@/shared/i18n/validation';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,23 +15,35 @@ import { useAuthStore } from '@/shared/stores/auth-store';
 import { AvatarUpload } from './AvatarUpload';
 import { FormError } from '@/shared/components/ui/FormError';
 import { getApiError } from '@/shared/utils/error';
+import { useTranslations, useLocale } from 'next-intl';
 
-const basicInfoSchema = z.object({
-  firstName: z.string().min(2, 'First name is required').max(50),
-  lastName: z.string().min(2, 'Last name is required').max(50),
-  email: z.string().email(),
-  phoneNumber: z.string().max(20).optional().or(z.literal('')),
-  dob: z.string().optional().or(z.literal('')),
-  gender: z.string().optional().or(z.literal('')),
-});
+const createBasicInfoSchema = (t: (key: string) => string) =>
+  z.object({
+    firstName: z
+      .string()
+      .min(2, t('dashboard.profileForm.firstNameRequired'))
+      .max(50),
+    lastName: z
+      .string()
+      .min(2, t('dashboard.profileForm.lastNameRequired'))
+      .max(50),
+    email: z.string().email(t('dashboard.profileForm.invalidEmail')),
+    phoneNumber: z.string().max(20).optional().or(z.literal('')),
+    dob: z.string().optional().or(z.literal('')),
+    gender: z.string().optional().or(z.literal('')),
+  });
 
-type BasicInfoFormData = z.infer<typeof basicInfoSchema>;
+type BasicInfoFormData = z.infer<ReturnType<typeof createBasicInfoSchema>>;
 
 interface BasicInfoFormProps {
   user: User | null;
 }
 
 export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ user }) => {
+  const t = useTranslations();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? ('rtl' as const) : ('ltr' as const);
+  const basicInfoSchema = createBasicInfoSchema(t);
   const updateProfileMutation = useUpdateProfile();
   const setAuth = useAuthStore((s) => s.setAuth);
   const organizationId = useAuthStore((s) => s.organizationId);
@@ -43,13 +56,13 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ user }) => {
     setError,
     formState: { errors, isDirty },
   } = useForm<BasicInfoFormData>({
-    resolver: zodResolver(basicInfoSchema),
+    resolver: zodResolver(basicInfoSchema, { errorMap: validationErrorMap(t) }),
     defaultValues: {
       firstName: user?.firstName || '',
       lastName: user?.lastName || '',
       email: user?.email || '',
       phoneNumber: user?.phoneNumber || '',
-      dob: user?.dob ? user.dob.split('T')[0] : '', 
+      dob: user?.dob ? user.dob.split('T')[0] : '',
       gender: user?.gender || '',
     },
   });
@@ -78,28 +91,34 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ user }) => {
           gender: (data.gender as UserGender) || undefined,
         },
       });
-      
-      toast.success('Basic info updated successfully');
-      
+
+      toast.success(t('dashboard.profileForm.updated'));
+
       // Update the user in the global store
       if (response && response.data) {
         setAuth(response.data, organizationId, companyRole);
       }
-      
+
       reset(data);
     } catch (error) {
-      setError('root', { type: 'manual', message: getApiError(error, 'Failed to update basic info. Please try again.') });
+      setError('root', {
+        type: 'manual',
+        message: getApiError(error, t('dashboard.profileForm.updateFailed')),
+      });
     }
   };
 
   return (
-    <div className="bg-card p-6 rounded-2xl border border-border shadow-sm">
+    <div
+      dir={dir}
+      className="bg-card p-5 sm:p-6 rounded-2xl border border-border shadow-sm "
+    >
       <div className="mb-6">
         <h2 className="text-xl font-headline font-semibold text-foreground mb-1">
-          Basic Information
+          {t('dashboard.profileForm.basicInformation')}
         </h2>
         <p className="text-xs text-muted-foreground">
-          Update your name and contact details.
+          {t('dashboard.profileForm.personalDetailsDescription')}
         </p>
       </div>
 
@@ -107,52 +126,54 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ user }) => {
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormError message={errors.root?.message} className="mb-4" />
-        <div className="space-y-4 max-w-2xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-4 max-w-3xl mx-auto  ">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             <Input
-              label="First Name"
-              placeholder="e.g. Ahmed"
+              label={t('dashboard.profileForm.firstName')}
+              placeholder={t('dashboard.profileForm.firstNamePlaceholder')}
               {...register('firstName')}
               error={errors.firstName?.message}
             />
             <Input
-              label="Last Name"
-              placeholder="e.g. Ossama"
+              label={t('dashboard.profileForm.lastName')}
+              placeholder={t('dashboard.profileForm.lastNamePlaceholder')}
               {...register('lastName')}
               error={errors.lastName?.message}
             />
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+            <Input
+              label={t('dashboard.profileForm.emailAddress')}
+              type="email"
+              disabled
+              className="bg-input/50 text-muted-foreground cursor-not-allowed"
+              {...register('email')}
+              error={errors.email?.message}
+            />
 
-          <Input
-            label="Email Address"
-            type="email"
-            disabled
-            className="bg-input/50 text-muted-foreground cursor-not-allowed"
-            {...register('email')}
-            error={errors.email?.message}
-          />
+            <Input
+              dir={dir}
+              label={t('dashboard.profileForm.phoneNumber')}
+              type="tel"
+              placeholder={t('dashboard.profileForm.phonePlaceholder')}
+              {...register('phoneNumber')}
+              error={errors.phoneNumber?.message}
+            />
+          </div>
 
-          <Input
-            label="Phone Number"
-            type="tel"
-            placeholder="e.g. +1 (555) 000-0000"
-            {...register('phoneNumber')}
-            error={errors.phoneNumber?.message}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             <Select
-              label="Gender"
+              label={t('dashboard.profileForm.gender')}
               {...register('gender')}
               error={errors.gender?.message}
               options={[
-                { label: 'Select Gender', value: '' },
-                { label: 'Male', value: 'male' },
-                { label: 'Female', value: 'female' },
+                { label: t('dashboard.profileForm.selectGender'), value: '' },
+                { label: t('dashboard.profileForm.male'), value: 'male' },
+                { label: t('dashboard.profileForm.female'), value: 'female' },
               ]}
             />
             <Input
-              label="Date of Birth"
+              label={t('dashboard.profileForm.dateOfBirth')}
               type="date"
               {...register('dob')}
               error={errors.dob?.message}
@@ -165,7 +186,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ user }) => {
             type="submit"
             disabled={!isDirty || updateProfileMutation.isPending}
           >
-            Save Changes
+            {t('dashboard.profileForm.saveChanges')}
           </Button>
         </div>
       </form>

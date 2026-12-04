@@ -1,5 +1,7 @@
-"use client";
+'use client';
 
+import { validationErrorMap } from '@/shared/i18n/validation';
+import { useTranslations } from 'next-intl';
 import React, { useState, Suspense } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,22 +9,31 @@ import { z } from 'zod';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { useConfirmResetPassword } from '@/shared/api/generated/auth/auth';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import { MdCheckCircle } from 'react-icons/md';
 import { FormError } from '@/shared/components/ui/FormError';
 import { getApiError } from '@/shared/utils/error';
 
-const resetPasswordSchema = z.object({
-  newPassword: z.string().min(8, 'Password must be at least 8 characters'),
-  confirmPassword: z.string().min(8, 'Password must be at least 8 characters'),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
+const createResetPasswordSchema = (t: (key: string) => string) =>
+  z
+    .object({
+      newPassword: z.string().min(8, t('common.validation.passwordMinimum')),
+      confirmPassword: z
+        .string()
+        .min(8, t('common.validation.passwordMinimum')),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: t('common.validation.passwordMismatch'),
+      path: ['confirmPassword'],
+    });
 
-type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+type ResetPasswordFormData = z.infer<
+  ReturnType<typeof createResetPasswordSchema>
+>;
 
 const ResetPasswordFormInner: React.FC = () => {
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const router = useRouter();
@@ -35,13 +46,18 @@ const ResetPasswordFormInner: React.FC = () => {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormData>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(createResetPasswordSchema(t), {
+      errorMap: validationErrorMap(t),
+    }),
     mode: 'onBlur',
   });
 
   const onSubmit = async (data: ResetPasswordFormData) => {
     if (!token) {
-      setError('root', { type: 'manual', message: 'Missing reset token in URL.' });
+      setError('root', {
+        type: 'manual',
+        message: t('auth.extra.missingResetTokenInUrl'),
+      });
       return;
     }
 
@@ -59,7 +75,7 @@ const ResetPasswordFormInner: React.FC = () => {
     } catch (error) {
       setError('root', {
         type: 'manual',
-        message: getApiError(error, 'Failed to reset password. The link might be expired.'),
+        message: getApiError(error, t('auth.extra.resetFailed')),
       });
     }
   };
@@ -67,12 +83,16 @@ const ResetPasswordFormInner: React.FC = () => {
   if (!token && !success) {
     return (
       <div className="p-8 text-center bg-card rounded-2xl border border-border shadow-xl">
-        <h2 className="text-xl font-headline text-red-500 mb-2">Invalid Link</h2>
+        <h2 className="text-xl font-headline text-red-500 mb-2">
+          {t('auth.extra.invalidLink')}
+        </h2>
         <p className="text-sm text-muted-foreground mb-6">
-          The password reset link is invalid or missing. Please request a new one.
+          {t(
+            'auth.extra.thePasswordResetLinkIsInvalidOrMissingPleaseRequestANewOne',
+          )}
         </p>
         <Button onClick={() => router.push('/auth')} fullWidth>
-          Go to Login
+          {t('auth.extra.goToLogin')}
         </Button>
       </div>
     );
@@ -82,12 +102,20 @@ const ResetPasswordFormInner: React.FC = () => {
     return (
       <div className="p-8 text-center bg-card rounded-2xl border border-border shadow-xl">
         <MdCheckCircle className="text-5xl text-green-500 mx-auto mb-4" />
-        <h2 className="text-2xl font-headline text-foreground mb-2">Password Reset!</h2>
+        <h2 className="text-2xl font-headline text-foreground mb-2">
+          {t('auth.extra.passwordReset')}
+        </h2>
         <p className="text-sm text-muted-foreground mb-6">
-          Your password has been successfully updated. Redirecting you to login...
+          {t(
+            'auth.extra.yourPasswordHasBeenSuccessfullyUpdatedRedirectingYouToLogin',
+          )}
         </p>
-        <Button onClick={() => router.push('/auth')} fullWidth variant="secondary">
-          Go to Login Now
+        <Button
+          onClick={() => router.push('/auth')}
+          fullWidth
+          variant="secondary"
+        >
+          {t('auth.extra.goToLoginNow')}
         </Button>
       </div>
     );
@@ -95,37 +123,41 @@ const ResetPasswordFormInner: React.FC = () => {
 
   return (
     <div className="p-8 bg-card rounded-2xl border border-border shadow-xl max-w-md w-full">
-      <h2 className="text-2xl font-headline text-foreground mb-2">Create New Password</h2>
+      <h2 className="text-2xl font-headline text-foreground mb-2">
+        {t('auth.extra.createNewPassword')}
+      </h2>
       <p className="text-sm text-muted-foreground mb-6">
-        Please enter and confirm your new password below.
+        {t('auth.extra.pleaseEnterAndConfirmYourNewPasswordBelow')}
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
-          label="New Password"
+          label={t('auth.extra.newPassword')}
           type="password"
-          placeholder="Min 8 characters"
+          placeholder={t('auth.extra.min8Characters')}
           {...register('newPassword')}
           error={errors.newPassword?.message}
         />
 
         <Input
-          label="Confirm New Password"
+          label={t('auth.extra.confirmNewPassword')}
           type="password"
-          placeholder="Re-enter password"
+          placeholder={t('auth.extra.reEnterPassword')}
           {...register('confirmPassword')}
           error={errors.confirmPassword?.message}
         />
 
         <FormError message={errors.root?.message} className="mb-2" />
 
-        <Button 
-          type="submit" 
-          fullWidth 
-          className="mt-4" 
+        <Button
+          type="submit"
+          fullWidth
+          className="mt-4"
           disabled={isSubmitting}
         >
-          {isSubmitting ? 'Resetting...' : 'Reset Password'}
+          {isSubmitting
+            ? t('auth.extra.resetting')
+            : t('auth.extra.resetPassword')}
         </Button>
       </form>
     </div>
@@ -134,7 +166,11 @@ const ResetPasswordFormInner: React.FC = () => {
 
 export const ResetPasswordForm: React.FC = () => {
   return (
-    <Suspense fallback={<div className="animate-pulse bg-card p-8 rounded-2xl h-100 w-full max-w-md border border-border"></div>}>
+    <Suspense
+      fallback={
+        <div className="animate-pulse bg-card p-8 rounded-2xl h-100 w-full max-w-md border border-border"></div>
+      }
+    >
       <ResetPasswordFormInner />
     </Suspense>
   );

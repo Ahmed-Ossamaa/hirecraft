@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { validationErrorMap } from '@/shared/i18n/validation';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,13 +11,19 @@ import { Button } from '@/shared/components/ui/Button';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { FormError } from '@/shared/components/ui/FormError';
 import { getApiError } from '@/shared/utils/error';
-import { useApplyToJob } from "@/features/applications/api/useApplicationMutations";
+import { useApplyToJob } from '@/features/applications/api/useApplicationMutations';
+import { useTranslations, useLocale } from 'next-intl';
 
-const applySchema = z.object({
-  coverLetter: z.string().max(2000).optional().or(z.literal('')),
-});
+const createApplySchema = (translate: (key: string) => string) =>
+  z.object({
+    coverLetter: z
+      .string()
+      .max(2000, translate('jobs.public.coverLetterTooLong'))
+      .optional()
+      .or(z.literal('')),
+  });
 
-type ApplyFormData = z.infer<typeof applySchema>;
+type ApplyFormData = z.infer<ReturnType<typeof createApplySchema>>;
 
 interface ApplyModalProps {
   isOpen: boolean;
@@ -26,13 +33,15 @@ interface ApplyModalProps {
   companyName: string;
 }
 
-export const ApplyModal: React.FC<ApplyModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  jobId, 
-  jobTitle, 
-  companyName 
+export const ApplyModal: React.FC<ApplyModalProps> = ({
+  isOpen,
+  onClose,
+  jobId,
+  jobTitle,
+  companyName,
 }) => {
+  const t = useTranslations();
+  const applySchema = createApplySchema(t);
   const applyMutation = useApplyToJob();
 
   const {
@@ -42,7 +51,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ApplyFormData>({
-    resolver: zodResolver(applySchema),
+    resolver: zodResolver(applySchema, { errorMap: validationErrorMap(t) }),
     mode: 'onBlur',
     defaultValues: {
       coverLetter: '',
@@ -57,12 +66,15 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({
           coverLetter: data.coverLetter || undefined,
         },
       });
-      
-      toast.success("Application submitted successfully!");
-      
+
+      toast.success(t('jobs.public.applicationSubmitted'));
+
       handleClose();
     } catch (error) {
-      setError('root', { type: 'manual', message: getApiError(error, 'Failed to submit application. Please make sure your worker profile is complete.') });
+      setError('root', {
+        type: 'manual',
+        message: getApiError(error, t('jobs.public.applicationFailed')),
+      });
     }
   };
 
@@ -72,33 +84,44 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Submit Application">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={t('jobs.public.applyDialogTitle')}
+    >
       <div className="mb-6 p-4 bg-primary/5 border border-primary/20 rounded-lg">
-        <h3 className="text-sm font-medium text-foreground mb-1">{jobTitle}</h3>
-        <p className="text-xs text-muted-foreground">{companyName}</p>
+        <h3 dir="auto" className="text-sm font-medium text-foreground mb-1">
+          {jobTitle}
+        </h3>
+        <p dir="auto" className="text-xs text-muted-foreground">
+          {companyName}
+        </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <FormError message={errors.root?.message} className="mb-2" />
-        
+
         <Textarea
-          label="Cover Letter (Optional)"
-          placeholder="Briefly explain why you're a good fit for this role..."
+          label={t('jobs.public.coverLetterOptional')}
+          placeholder={t('jobs.public.coverLetterPlaceholder')}
+          dir="auto"
           {...register('coverLetter')}
           error={errors.coverLetter?.message}
           rows={5}
         />
-        
+
         <p className="text-[10px] text-muted-foreground">
-          By submitting this application, your full profile (including contact info and machine skills) will be shared with the employer.
+          {t('jobs.public.applicationDisclosure')}
         </p>
 
         <div className="pt-4 flex justify-end gap-3">
           <Button type="button" variant="ghost" onClick={handleClose}>
-            Cancel
+            {t('jobs.public.cancel')}
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting...' : 'Submit Application'}
+            {isSubmitting
+              ? t('jobs.public.submitting')
+              : t('jobs.public.submitApplication')}
           </Button>
         </div>
       </form>

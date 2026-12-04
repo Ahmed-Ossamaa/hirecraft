@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getApiError } from '@/shared/utils/error';
@@ -19,6 +20,7 @@ import type {
 import { getGetOverviewStatsQueryKey } from '@/shared/api/generated/admin-analytics/admin-analytics';
 
 export function useAdminMutations() {
+  const t = useTranslations();
   const queryClient = useQueryClient();
 
   const invalidateUsers = () =>
@@ -48,41 +50,39 @@ export function useAdminMutations() {
   const banUserMutation = useUpdateUserBanStatus({
     mutation: {
       onSuccess: async (_, variables) => {
-        const action = variables.data.isBanned ? 'banned' : 'unbanned';
-        toast.success(`User successfully ${action}`);
+        toast.success(
+          variables.data.isBanned
+            ? t('admin.ui.userBanned')
+            : t('admin.ui.userUnbanned'),
+        );
         await invalidateUsers();
       },
-      onError: (error) =>
-        handleError(error, 'Failed to update user ban status'),
+      onError: (error) => handleError(error, t('admin.ui.banFailed')),
     },
   });
 
   const updateJobStatusMutation = useOrvalUpdateJobStatus({
     mutation: {
       onSuccess: async () => {
-        toast.success('Job status updated successfully');
+        toast.success(t('admin.ui.jobStatusUpdatedSuccessfully'));
         await invalidateJobs();
       },
-      onError: (error) => handleError(error, 'Failed to update job status'),
+      onError: (error) => handleError(error, t('admin.ui.jobStatusFailed')),
     },
   });
 
   const deleteJobMutation = useOrvalDeleteJob({
     mutation: {
       onSuccess: async () => {
-        toast.success('Job deleted permanently');
+        toast.success(t('admin.ui.jobDeletedPermanently'));
         await invalidateJobs();
       },
-      onError: (error) => handleError(error, 'Failed to delete job'),
+      onError: (error) => handleError(error, t('admin.ui.jobDeleteFailed')),
     },
   });
 
   return {
-    banUser: (
-      id: string,
-      data: UpdateUserStatusDto,
-      onSuccess?: () => void,
-    ) =>
+    banUser: (id: string, data: UpdateUserStatusDto, onSuccess?: () => void) =>
       banUserMutation.mutate({ id, data }, { onSuccess }),
     isBanningUser: banUserMutation.isPending,
 

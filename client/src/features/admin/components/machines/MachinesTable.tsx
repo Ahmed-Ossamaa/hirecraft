@@ -1,30 +1,37 @@
-"use client";
+'use client';
 
-import { useMemo, useState } from "react";
-import { MdAdd, MdDelete, MdEdit, MdSearch } from "react-icons/md";
-import { useGetMachines } from "@/shared/api/generated/machines/machines";
-import { useGetMachineCategories } from "@/shared/api/generated/machine-categories/machine-categories";
-import type { Machine, MachineCategory } from "@/shared/api/generated/model";
+import { useMemo, useState } from 'react';
+import { MdAdd, MdDelete, MdEdit, MdSearch } from 'react-icons/md';
+import { useGetMachines } from '@/shared/api/generated/machines/machines';
+import { useGetMachineCategories } from '@/shared/api/generated/machine-categories/machine-categories';
+import type { Machine, MachineCategory } from '@/shared/api/generated/model';
 
-import { useMachineMutations } from "../../hooks/useMachineMutations";
-import { useDebounce } from "use-debounce";
-import { MachineFormDialog } from "./MachineFormDialog";
-import { Button } from "@/shared/components/ui/Button";
-import { useConfirm } from "@/shared/providers/confirm-provider";
-import { Select } from "@/shared/components/ui/Select";
-import { Input } from "@/shared/components/ui/Input";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { formatDateTimeTooltip } from "@/shared/utils/date-utils";
+import { useMachineMutations } from '../../hooks/useMachineMutations';
+import { useDebounce } from 'use-debounce';
+import { MachineFormDialog } from './MachineFormDialog';
+import { Button } from '@/shared/components/ui/Button';
+import { useConfirm } from '@/shared/providers/confirm-provider';
+import { Select } from '@/shared/components/ui/Select';
+import { Input } from '@/shared/components/ui/Input';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import {
+  formatLocalizedDate,
+  formatLocalizedDateTime,
+} from '@/shared/i18n/date-number-utils';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
 const PAGE_SIZE = 10;
 
 export function MachinesTable() {
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [search, setSearch] = useState('');
+  const [categoryId, setCategoryId] = useState('');
   const [selectedMachine, setSelectedMachine] = useState<Machine | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { confirm } = useConfirm();
+  const t = useTranslations();
+  const locale = useLocale();
 
   const [debouncedSearch] = useDebounce(search, 400);
   const { deleteMutation } = useMachineMutations();
@@ -76,11 +83,15 @@ export function MachinesTable() {
   };
 
   const handleDelete = async (machine: Machine) => {
+    const machineName =
+      getLocalizedField(machine, 'name', locale) || machine.nameEn;
     const isConfirmed = await confirm({
-      title: "Delete Machine",
-      message: `Are you sure you want to delete "${machine.nameEn}"?`,
-      confirmText: "delete",
-      variant: "danger",
+      title: t('machinery.machines.deleteConfirmationTitle'),
+      message: t('machinery.machines.deleteConfirmationMessage', {
+        name: machineName,
+      }),
+      confirmText: t('common.delete'),
+      variant: 'danger',
     });
     if (!isConfirmed) return;
     deleteMutation.mutate({ id: machine.id });
@@ -102,10 +113,10 @@ export function MachinesTable() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Search machines..."
-            className="w-full pl-9"
+            placeholder={t('machinery.machines.searchPlaceholder')}
+            className="w-full ps-9"
           />
-          <MdSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground" />
+          <MdSearch className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground" />
         </div>
 
         {/* Category */}
@@ -117,23 +128,24 @@ export function MachinesTable() {
               setPage(1);
             }}
             options={[
-              { value: "", label: "All categories" },
+              { value: '', label: t('machinery.machines.allCategories') },
               ...categories.map((category) => ({
                 value: category.id,
-                label: category.nameEn,
+                label:
+                  getLocalizedField(category, 'name', locale) ||
+                  category.nameEn,
               })),
             ]}
-            className="w-full"
           />
         </div>
 
-        {/* Add Machine */}
+        {/* Action btn */}
         <Button
           type="button"
           size="sm"
           variant="primary"
           onClick={openCreateDialog}
-          className="group shrink-0 whitespace-nowrap py-2 "
+          className="group col-span-2 shrink-0 whitespace-nowrap py-2 lg:col-span-1"
           leftIcon={
             <MdAdd
               size={18}
@@ -141,19 +153,28 @@ export function MachinesTable() {
             />
           }
         >
-          Add Machine
+          {t('machinery.machines.addMachine')}
         </Button>
       </div>
+
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs whitespace-nowrap">
+          <table className="w-full text-start text-xs whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
             <thead className="border-b border-border bg-muted/50 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-5 py-4">Machine En</th>
-                <th className="px-5 py-4">Machine Ar</th>
-                <th className="px-5 py-4">Category</th>
-                <th className="px-5 py-4">Created At</th>
-                <th className="px-5 py-4 text-right">Actions</th>
+                <th className="px-5 py-4">
+                  {t('machinery.machines.nameEnHeader')}
+                </th>
+                <th className="px-5 py-4">
+                  {t('machinery.machines.nameArHeader')}
+                </th>
+                <th className="px-5 py-4">
+                  {t('machinery.machines.categoryHeader')}
+                </th>
+                <th className="px-5 py-4">
+                  {t('machinery.machines.createdAtHeader')}
+                </th>
+                <th className="px-5 py-4 text-end">{t('common.actions')}</th>
               </tr>
             </thead>
 
@@ -164,7 +185,7 @@ export function MachinesTable() {
                     colSpan={5}
                     className="px-5 py-10 text-center text-muted-foreground"
                   >
-                    Loading machines...
+                    {t('machinery.machines.loadingMachines')}
                   </td>
                 </tr>
               ) : isError ? (
@@ -173,27 +194,32 @@ export function MachinesTable() {
                     colSpan={5}
                     className="px-5 py-10 text-center text-destructive"
                   >
-                    Failed to load machines.
+                    {t('errors.generic')}
                     <button
                       type="button"
                       onClick={() => refetch()}
-                      className="ml-2 underline"
+                      className="ms-2 underline cursor-pointer"
                     >
-                      Retry
+                      {t('common.retry')}
                     </button>
                   </td>
                 </tr>
               ) : machines.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="px-5 py-12 text-center text-muted-foreground"
                   >
-                    No machines found.
+                    {t('machinery.machines.noMachinesFound')}
                   </td>
                 </tr>
               ) : (
                 machines.map((machine) => {
+                  const cat = categoriesMap.get(machine.categoryId);
+                  const categoryName = cat
+                    ? getLocalizedField(cat, 'name', locale) || cat.nameEn
+                    : '—';
+
                   return (
                     <tr
                       key={machine.id}
@@ -202,17 +228,20 @@ export function MachinesTable() {
                       <td className="px-5 py-4 font-semibold">
                         {machine.nameEn}
                       </td>
-                      <td className="px-5 py-4 text-muted-foreground">
+                      <td className="px-5 py-4 text-muted-foreground font-semibold">
                         {machine.nameAr}
                       </td>
                       <td className="px-5 py-4 text-muted-foreground">
-                        {categoriesMap.get(machine.categoryId)?.nameEn ?? "—"}
+                        {categoryName}
                       </td>
                       <td
                         className="px-5 py-4 text-muted-foreground"
-                        title={formatDateTimeTooltip(machine.createdAt)}
+                        title={formatLocalizedDateTime(
+                          machine.createdAt,
+                          locale,
+                        )}
                       >
-                        {new Date(machine.createdAt).toLocaleDateString()}
+                        {formatLocalizedDate(machine.createdAt, locale)}
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-2">
@@ -220,8 +249,8 @@ export function MachinesTable() {
                             type="button"
                             variant="ghost"
                             onClick={() => openEditDialog(machine)}
-                            aria-label="Edit machine"
-                            title="Edit machine"
+                            aria-label={t('common.edit')}
+                            title={t('common.edit')}
                             className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-foreground"
                           >
                             <MdEdit size={17} />
@@ -232,8 +261,8 @@ export function MachinesTable() {
                             variant="ghost"
                             onClick={() => handleDelete(machine)}
                             disabled={deleteMutation.isPending}
-                            aria-label="Delete machine"
-                            title="Delete machine"
+                            aria-label={t('common.delete')}
+                            title={t('common.delete')}
                             className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                           >
                             <MdDelete size={17} />
