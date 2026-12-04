@@ -1,0 +1,63 @@
+{
+  "machinery": {
+    "title": "دليل الماكينات والمعدات",
+    "subtitle": "إدارة تصنيفات وماكينات التشغيل المستخدمة في إعلانات الوظائف وملفات مهارات الفنيين.",
+    "tabs": {
+      "categories": "تصنيفات الماكينات",
+      "machines": "الماكينات"
+    },
+    "categories": {
+      "title": "التصنيفات",
+      "addCategory": "إضافة تصنيف",
+      "editCategory": "تعديل التصنيف",
+      "deleteCategory": "حذف التصنيف",
+      "searchPlaceholder": "ابحث في التصنيفات...",
+      "nameEnHeader": "التصنيف (بالإنجليزية)",
+      "nameArHeader": "التصنيف (بالعربية)",
+      "createdAtHeader": "تاريخ الإنشاء",
+      "noCategoriesFound": "لم يتم العثور على أي تصنيفات.",
+      "loadingCategories": "جارٍ تحميل التصنيفات...",
+      "deleteConfirmationTitle": "حذف التصنيف",
+      "deleteConfirmationMessage": "هل أنت متأكد من رغبتك في حذف \"{name}\"؟",
+      "createSuccess": "تم إنشاء التصنيف بنجاح",
+      "updateSuccess": "تم تحديث التصنيف بنجاح",
+      "deleteSuccess": "تم حذف التصنيف بنجاح"
+    },
+    "machines": {
+      "title": "الماكينات",
+      "addMachine": "إضافة ماكينة",
+      "editMachine": "تعديل الماكينة",
+      "deleteMachine": "حذف الماكينة",
+      "searchPlaceholder": "ابحث في الماكينات...",
+      "filterByCategory": "تصفية حسب التصنيف",
+      "allCategories": "جميع التصنيفات",
+      "nameEnHeader": "الماكينة (بالإنجليزية)",
+      "nameArHeader": "الماكينة (بالعربية)",
+      "categoryHeader": "التصنيف",
+      "createdAtHeader": "تاريخ الإنشاء",
+      "noMachinesFound": "لم يتم العثور على أي ماكينات.",
+      "loadingMachines": "جارٍ تحميل الماكينات...",
+      "deleteConfirmationTitle": "حذف الماكينة",
+      "deleteConfirmationMessage": "هل أنت متأكد من رغبتك في حذف \"{name}\"؟",
+      "createSuccess": "تم إنشاء الماكينة بنجاح",
+      "updateSuccess": "تم تحديث الماكينة بنجاح",
+      "deleteSuccess": "تم حذف الماكينة بنجاح"
+    },
+    "dialog": {
+      "categoryNameEn": "اسم التصنيف (بالإنجليزية)",
+      "categoryNameAr": "اسم التصنيف (بالعربية)",
+      "machineNameEn": "اسم الماكينة (بالإنجليزية)",
+      "machineNameAr": "اسم الماكينة (بالعربية)",
+      "selectCategory": "اختر التصنيف",
+      "categoryPlaceholder": "اختر تصنيفاً",
+      "nameEnPlaceholder": "مثال: Offset Printing",
+      "nameArPlaceholder": "مثال: طباعة أوفست",
+      "saveChanges": "حفظ التغييرات",
+      "create": "إنشاء",
+      "updateMachineFailed": "تعذر تحديث الآلة",
+      "createMachineFailed": "تعذر إنشاء الآلة",
+      "updateCategoryFailed": "تعذر تحديث الفئة",
+      "createCategoryFailed": "تعذر إنشاء الفئة"
+    }
+  }
+}

@@ -1,9 +1,15 @@
-"use client";
+'use client';
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  ReactNode,
+} from 'react';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 
-interface ConfirmOptions {
+export interface ConfirmOptions {
   title: string;
   message: string;
   confirmText?: string;
@@ -25,14 +31,18 @@ export const useConfirm = () => {
   return context;
 };
 
-export const ConfirmProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const ConfirmProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ConfirmOptions>({
     title: '',
     message: '',
   });
-  
-  const [resolver, setResolver] = useState<(value: boolean) => void>(() => () => {});
+
+  const [resolver, setResolver] = useState<(value: boolean) => void>(
+    () => () => {},
+  );
 
   const confirm = useCallback((opts: ConfirmOptions) => {
     setOptions(opts);

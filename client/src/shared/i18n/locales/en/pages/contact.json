@@ -1,0 +1,49 @@
+{
+  "pages": {
+    "contact": {
+      "badge": "Get in touch",
+      "title": "Contact the Technically team",
+      "description": "Have questions about candidate profiles, posting manufacturing jobs, or platform subscriptions? We are ready to help.",
+      "channels": "Direct channels",
+      "reachTitle": "Reach the right department",
+      "reachDescription": "Choose the direct contact address for faster attention to your request.",
+      "plantsTitle": "Manufacturing plants and hiring",
+      "plantsDescription": "Job postings, employer subscriptions, and corporate plans",
+      "operatorsTitle": "Machine operators and candidates",
+      "operatorsDescription": "Profiles, machine skills, and application assistance",
+      "legalTitle": "Legal inquiries",
+      "legalDescription": "Partnerships, press, and privacy",
+      "quickTitle": "Looking for immediate answers?",
+      "quickDescription": "Most common inquiries regarding job credits, machine profiles, and cancellations are answered in our",
+      "faq": "FAQ page",
+      "form": {
+        "prepared": "Message prepared!",
+        "thanks": "Thank you,",
+        "dispatch": "If you want to send this directly from your email client, click below:",
+        "openMail": "Open in mail app",
+        "another": "Send another note",
+        "title": "Send us a message",
+        "name": "Your name",
+        "namePlaceholder": "John Miller",
+        "email": "Email address",
+        "topic": "Inquiry category",
+        "general": "General question",
+        "operator": "Operator and candidate support",
+        "employer": "Manufacturing plant and job posting",
+        "billing": "Pricing and subscriptions",
+        "feedback": "Product feedback and suggestions",
+        "complaints": "Complaints",
+        "message": "Message",
+        "messagePlaceholder": "How can we help you?",
+        "submit": "Submit message",
+        "copy": "Copy",
+        "copied": "Copied!",
+        "copyEmail": "Copy email address"
+      },
+      "metadata": {
+        "title": "Contact Us | Technically",
+        "description": "Contact Technically for help with accounts, hiring, and billing."
+      }
+    }
+  }
+}

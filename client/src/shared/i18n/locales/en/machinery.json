@@ -1,0 +1,63 @@
+{
+  "machinery": {
+    "title": "Machinery Catalog",
+    "subtitle": "Manage machine categories and specific machine models used across job postings and candidate skill profiles.",
+    "tabs": {
+      "categories": "Machine Categories",
+      "machines": "Machines"
+    },
+    "categories": {
+      "title": "Categories",
+      "addCategory": "Add Category",
+      "editCategory": "Edit Category",
+      "deleteCategory": "Delete Category",
+      "searchPlaceholder": "Search categories...",
+      "nameEnHeader": "Category (EN)",
+      "nameArHeader": "Category (AR)",
+      "createdAtHeader": "Created At",
+      "noCategoriesFound": "No categories found.",
+      "loadingCategories": "Loading categories...",
+      "deleteConfirmationTitle": "Delete Category",
+      "deleteConfirmationMessage": "Are you sure you want to delete \"{name}\"?",
+      "createSuccess": "Category created successfully",
+      "updateSuccess": "Category updated successfully",
+      "deleteSuccess": "Category deleted successfully"
+    },
+    "machines": {
+      "title": "Machines",
+      "addMachine": "Add Machine",
+      "editMachine": "Edit Machine",
+      "deleteMachine": "Delete Machine",
+      "searchPlaceholder": "Search machines...",
+      "filterByCategory": "Filter by Category",
+      "allCategories": "All Categories",
+      "nameEnHeader": "Machine (EN)",
+      "nameArHeader": "Machine (AR)",
+      "categoryHeader": "Category",
+      "createdAtHeader": "Created At",
+      "noMachinesFound": "No machines found.",
+      "loadingMachines": "Loading machines...",
+      "deleteConfirmationTitle": "Delete Machine",
+      "deleteConfirmationMessage": "Are you sure you want to delete \"{name}\"?",
+      "createSuccess": "Machine created successfully",
+      "updateSuccess": "Machine updated successfully",
+      "deleteSuccess": "Machine deleted successfully"
+    },
+    "dialog": {
+      "categoryNameEn": "Category Name (English)",
+      "categoryNameAr": "Category Name (Arabic)",
+      "machineNameEn": "Machine Name (English)",
+      "machineNameAr": "Machine Name (Arabic)",
+      "selectCategory": "Select Category",
+      "categoryPlaceholder": "Choose a category",
+      "nameEnPlaceholder": "e.g., Offset Printing",
+      "nameArPlaceholder": "مثال: طباعة أوفست",
+      "saveChanges": "Save Changes",
+      "create": "Create",
+      "updateMachineFailed": "Failed to update machine",
+      "createMachineFailed": "Failed to create machine",
+      "updateCategoryFailed": "Failed to update category",
+      "createCategoryFailed": "Failed to create category"
+    }
+  }
+}

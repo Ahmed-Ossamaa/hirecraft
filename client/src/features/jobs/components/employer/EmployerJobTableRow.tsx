@@ -1,15 +1,17 @@
-import React from "react";
-import Link from "next/link";
-import { JobWithStatsDto } from "@/shared/api/generated/model";
-import { Button } from "@/shared/components/ui/Button";
-import { JobStatusBadge } from "@/shared/components/ui/JobStatusBadge";
-import { MdOpenInNew, MdPeopleOutline, MdPersonSearch } from "react-icons/md";
+import React from 'react';
+import Link from '@/shared/i18n/LocalizedLink';
+import { JobWithStatsDto } from '@/shared/api/generated/model';
+import { Button } from '@/shared/components/ui/Button';
+import { JobStatusBadge } from '@/shared/components/ui/JobStatusBadge';
+import { MdOpenInNew, MdPeopleOutline, MdPersonSearch } from 'react-icons/md';
 import {
   formatTimeAgo,
   formatDateTimeTooltip,
   getIsoString,
-} from "@/shared/utils/date-utils";
-import { JobActionMenu } from "./JobActionMenu";
+} from '@/shared/utils/date-utils';
+import { JobActionMenu } from './JobActionMenu';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
 interface EmployerJobTableRowProps {
   job: JobWithStatsDto;
@@ -22,20 +24,33 @@ export const EmployerJobTableRow: React.FC<EmployerJobTableRowProps> = ({
   onSelect,
   hasCandidateSearchAccess,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
+  const machineName =
+    getLocalizedField(job, 'machineName', locale) ||
+    job.machineNameEn ||
+    t('jobs.generalMachine');
+
+  const publishTooltip = job.publishedAt
+    ? t('jobs.table.firstPublish', {
+        date: formatDateTimeTooltip(job.publishedAt) || '',
+      })
+    : t('jobs.table.notPublished');
+
   return (
     <tr className="hover:bg-row-hover transition-colors group">
       {/* Job Title & Machine */}
       <td className="px-5 py-3.5 align-middle ">
         <button
           onClick={() => onSelect(job)}
-          className="font-medium text-foreground hover:text-primary transition-colors text-[15px] text-left inline-flex items-center gap-1 group max-w-60 sm:max-w-70 cursor-pointer"
+          className="font-medium text-foreground hover:text-primary transition-colors text-[15px] text-start inline-flex items-center gap-1 group max-w-60 sm:max-w-70 cursor-pointer"
           title={job.title}
         >
           <span className="truncate">{job.title}</span>
           <MdOpenInNew className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
         </button>
         <div className="text-muted-foreground text-xs mt-0.5">
-          {job.machineNameEn || "General Machine"}
+          {machineName}
         </div>
       </td>
 
@@ -43,7 +58,7 @@ export const EmployerJobTableRow: React.FC<EmployerJobTableRowProps> = ({
       <td className="px-5 py-3.5 align-middle">
         <span
           className="cursor-help"
-          title={`First publish: ${job.publishedAt ? formatDateTimeTooltip(job.publishedAt) : "Not published"}`}
+          title={publishTooltip}
           suppressHydrationWarning
         >
           <JobStatusBadge status={job.status} />
@@ -52,9 +67,13 @@ export const EmployerJobTableRow: React.FC<EmployerJobTableRowProps> = ({
 
       {/* Type & Experience */}
       <td className="px-5 py-3.5 align-middle text-sm text-foreground">
-        <div className="text-foreground">{job.jobType}</div>
+        <div className="text-foreground">
+          {job.jobType ? t(`enums.jobType.${job.jobType}`) : ''}
+        </div>
         <div className="text-muted-foreground text-xs mt-0.5">
-          {job.experienceLevel}
+          {job.experienceLevel
+            ? t(`enums.experienceLevel.${job.experienceLevel}`)
+            : ''}
         </div>
       </td>
 
@@ -63,7 +82,7 @@ export const EmployerJobTableRow: React.FC<EmployerJobTableRowProps> = ({
         <Link
           href={`/dashboard/company/jobs/${job.id}/applicants`}
           className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline hover:text-primary/80 transition-colors"
-          title="View Applicants"
+          title={t('jobs.actions.viewApplicants')}
         >
           <span className="text-base">{job.applicationCount || 0}</span>
         </Link>
@@ -77,16 +96,16 @@ export const EmployerJobTableRow: React.FC<EmployerJobTableRowProps> = ({
           title={formatDateTimeTooltip(job.createdAt)}
           suppressHydrationWarning
         >
-          {formatTimeAgo(job.createdAt)}
+          {formatTimeAgo(job.createdAt, locale)}
         </time>
       </td>
 
       {/* Actions */}
-      <td className="px-5 py-3.5 align-middle text-right">
+      <td className="px-5 py-3.5 align-middle text-end">
         <div className="flex items-center justify-end gap-2">
           <Link
             href={`/dashboard/company/jobs/${job.id}/applicants`}
-            title="View Applicants"
+            title={t('jobs.actions.viewApplicants')}
           >
             <Button size="sm" className="p-1.5">
               <MdPeopleOutline />
@@ -95,7 +114,7 @@ export const EmployerJobTableRow: React.FC<EmployerJobTableRowProps> = ({
           {hasCandidateSearchAccess && (
             <Link
               href={`/dashboard/company/candidates?jobId=${encodeURIComponent(job.id)}`}
-              title="View matching candidates"
+              title={t('jobs.actions.viewMatchingCandidates')}
             >
               <Button size="sm" variant="outline" className="p-1.5">
                 <MdPersonSearch />

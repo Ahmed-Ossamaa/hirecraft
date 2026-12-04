@@ -1,20 +1,33 @@
-"use client";
+'use client';
 
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { MdLocationOn, MdBusiness, MdArrowForward } from "react-icons/md";
-import { CompanyListItemDto } from "@/shared/api/generated/model";
-import { Button } from "@/shared/components/ui/Button";
+import { useTranslations } from 'next-intl';
+import React from 'react';
+import Image from 'next/image';
+import Link from '@/shared/i18n/LocalizedLink';
+import { MdLocationOn, MdBusiness, MdArrowForward } from 'react-icons/md';
+import { CompanyListItemDto } from '@/shared/api/generated/model';
+import { Button } from '@/shared/components/ui/Button';
 
 interface CompanyCardProps {
   company: CompanyListItemDto;
 }
 
 export const CompanyCard: React.FC<CompanyCardProps> = ({ company }) => {
-  const locationText = [company.city, company.country]
+  const t = useTranslations();
+  const getLocationLabel = (type: 'countries' | 'cities', value?: string) => {
+    if (!value) return '';
+    const key = `locations.${type}.${value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '')}`;
+    return t.has(key) ? t(key) : value;
+  };
+  const locationText = [
+    getLocationLabel('cities', company.city),
+    getLocationLabel('countries', company.country),
+  ]
     .filter(Boolean)
-    .join(", ");
+    .join(', ');
 
   return (
     <div className="group flex flex-col h-full bg-card rounded-2xl border border-border/70 hover:border-primary/50 shadow-sm hover:shadow-lg hover:shadow-black/20 transition-all duration-300 overflow-hidden">
@@ -66,11 +79,13 @@ export const CompanyCard: React.FC<CompanyCardProps> = ({ company }) => {
           <div className="min-h-6">
             {company.industry ? (
               <span className="text-[12px] text-muted-foreground">
-                {company.industry}
+                {t.has('companies.options.industries.' + company.industry)
+                  ? t('companies.options.industries.' + company.industry)
+                  : company.industry}
               </span>
             ) : (
               <span className="text-[11px] text-muted-foreground italic">
-                General Manufacturing
+                {t('companies.public.generalManufacturing')}
               </span>
             )}
           </div>
@@ -78,8 +93,8 @@ export const CompanyCard: React.FC<CompanyCardProps> = ({ company }) => {
           {/* Location */}
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-3">
             <MdLocationOn className="text-primary/80 shrink-0 text-sm" />
-            <span className="truncate">
-              {locationText || "Location not specified"}
+            <span dir="auto" className="truncate">
+              {locationText || t('companies.public.locationMissing')}
             </span>
           </div>
         </div>
@@ -91,10 +106,12 @@ export const CompanyCard: React.FC<CompanyCardProps> = ({ company }) => {
               variant="outline"
               size="sm"
               fullWidth
-              rightIcon={<MdArrowForward className="text-sm transition-transform group-hover:translate-x-0.5" />}
+              rightIcon={
+                <MdArrowForward className="text-sm transition-transform group-hover:translate-x-0.5" />
+              }
               className="font-medium hover:bg-primary hover:text-background hover:border-primary transition-all duration-200"
             >
-              View Profile
+              {t('companies.public.viewProfile')}
             </Button>
           </Link>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { validationErrorMap } from '@/shared/i18n/validation';
 import React, { useEffect, useRef } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,71 +17,83 @@ import { useGetMachines } from '@/shared/api/generated/machines/machines';
 import { useGetMachineCategories } from '@/shared/api/generated/machine-categories/machine-categories';
 import { Machine, MachineCategory, Job } from '@/shared/api/generated/model';
 import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import { MdAdd, MdDeleteOutline } from 'react-icons/md';
 import { FormError } from '@/shared/components/ui/FormError';
 import { getApiError } from '@/shared/utils/error';
 import { CountryCitySelect } from '@/shared/components/ui/CountryCitySelect';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
-const jobSchema = z
-  .object({
-    title: z.string().min(3, 'Title must be at least 3 characters').max(255),
-    description: z
-      .string()
-      .min(10, 'Description must be at least 10 characters'),
-    categoryId: z.string().min(1, 'Machine category is required'),
-    machineId: z.string().min(1, 'Machine selection is required'),
-    experienceLevel: z.enum(['ENTRY_LEVEL', 'SKILLED', 'SENIOR', 'EXPERT']),
-    jobType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT']),
-    country: z.string().min(1, 'Country is required').max(100),
-    city: z.string().min(1, 'City is required').max(100),
-    yearsOfExperience: z.coerce.number().min(0).max(50).optional(),
-    minimumSalary: z.preprocess(
-      (value) =>
-        value === '' || value === undefined ? undefined : Number(value),
-      z.number().finite().min(0).optional(),
-    ),
-    maximumSalary: z.preprocess(
-      (value) =>
-        value === '' || value === undefined ? undefined : Number(value),
-      z.number().finite().min(0).optional(),
-    ),
-    currency: z.string().trim().max(5).optional().or(z.literal('')),
-    requirements: z
-      .array(
-        z.object({ value: z.string().min(1, 'Requirement cannot be empty') }),
-      )
-      .optional(),
-  })
-  .superRefine((data, ctx) => {
-    if (
-      (data.minimumSalary === undefined) !==
-      (data.maximumSalary === undefined)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path:
-          data.minimumSalary === undefined
-            ? ['minimumSalary']
-            : ['maximumSalary'],
-        message: 'Enter both minimum and maximum salary.',
-      });
-    }
+const createJobSchema = (t: (key: string) => string) =>
+  z
+    .object({
+      title: z.string().min(3, t('common.validation.titleMinimum')).max(255),
+      description: z
+        .string()
+        .min(10, t('common.validation.descriptionMinimum')),
+      categoryId: z
+        .string()
+        .min(1, t('common.validation.machineCategoryRequired')),
+      machineId: z.string().min(1, t('common.validation.machineRequired')),
+      experienceLevel: z.enum(['ENTRY_LEVEL', 'SKILLED', 'SENIOR', 'EXPERT']),
+      jobType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT']),
+      country: z
+        .string()
+        .min(1, t('common.validation.countryRequired'))
+        .max(100),
+      city: z.string().min(1, t('common.validation.cityRequired')).max(100),
+      yearsOfExperience: z.coerce.number().min(0).max(50).optional(),
+      minimumSalary: z.preprocess(
+        (value) =>
+          value === '' || value === undefined ? undefined : Number(value),
+        z.number().finite().min(0).optional(),
+      ),
+      maximumSalary: z.preprocess(
+        (value) =>
+          value === '' || value === undefined ? undefined : Number(value),
+        z.number().finite().min(0).optional(),
+      ),
+      currency: z.string().trim().max(5).optional().or(z.literal('')),
+      requirements: z
+        .array(
+          z.object({
+            value: z
+              .string()
+              .min(1, t('common.validation.requirementRequired')),
+          }),
+        )
+        .optional(),
+    })
+    .superRefine((data, ctx) => {
+      if (
+        (data.minimumSalary === undefined) !==
+        (data.maximumSalary === undefined)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path:
+            data.minimumSalary === undefined
+              ? ['minimumSalary']
+              : ['maximumSalary'],
+          message: t('jobs.extra.enterBothMinimumAndMaximumSalary'),
+        });
+      }
 
-    if (
-      data.minimumSalary !== undefined &&
-      data.maximumSalary !== undefined &&
-      data.maximumSalary < data.minimumSalary
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['maximumSalary'],
-        message: 'Maximum salary must be at least the minimum salary.',
-      });
-    }
-  });
+      if (
+        data.minimumSalary !== undefined &&
+        data.maximumSalary !== undefined &&
+        data.maximumSalary < data.minimumSalary
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['maximumSalary'],
+          message: t('jobs.extra.maximumSalaryMustBeAtLeastTheMinimumSalary'),
+        });
+      }
+    });
 
-type JobFormData = z.infer<typeof jobSchema>;
+type JobFormData = z.infer<ReturnType<typeof createJobSchema>>;
 
 const parseSalaryRange = (salaryRange?: string) => {
   const match = salaryRange?.match(
@@ -102,6 +115,8 @@ export interface JobFormProps {
 export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
   const isEdit = Boolean(initialJob);
   const router = useRouter();
+  const t = useTranslations();
+  const locale = useLocale();
   const createMutation = useCreateJob();
   const updateMutation = useUpdateJob();
   const initialSalary = parseSalaryRange(initialJob?.salaryRange);
@@ -125,7 +140,9 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<JobFormData>({
-    resolver: zodResolver(jobSchema),
+    resolver: zodResolver(createJobSchema(t), {
+      errorMap: validationErrorMap(t),
+    }),
     defaultValues: {
       title: initialJob?.title || '',
       description: initialJob?.description || '',
@@ -185,7 +202,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
       // Find category ID based on selected machine
       const selectedMachine = machines.find((m) => m.id === data.machineId);
       if (!selectedMachine) {
-        toast.error('Invalid machine selected');
+        toast.error(t('jobs.extra.invalidMachineSelected'));
         return;
       }
 
@@ -217,10 +234,10 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
           id: initialJob.id,
           data: payload,
         });
-        toast.success('Job updated successfully!');
+        toast.success(t('jobs.toasts.updateSuccess'));
       } else {
         await createMutation.mutateAsync({ data: payload });
-        toast.success('Job posted successfully!');
+        toast.success(t('jobs.toasts.createSuccess'));
       }
 
       router.push('/dashboard/company/jobs');
@@ -229,7 +246,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
         type: 'manual',
         message: getApiError(
           error,
-          isEdit ? 'Failed to update job.' : 'Failed to post job.',
+          isEdit ? t('jobs.extra.updateFailed') : t('jobs.extra.createFailed'),
         ),
       });
     }
@@ -243,12 +260,12 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
         <div className="space-y-4 border-b border-border/60 pb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="font-headline text-lg font-semibold">
-              Basic Details
+              {t('jobs.form.basicDetailsLabel')}
             </h3>
             {isEdit && initialJob && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground font-medium">
-                  Status:
+                  {t('common.status')}:
                 </span>
                 <span
                   className={`px-2.5 py-0.5 text-[11px] font-semibold rounded-md border tracking-wide ${
@@ -259,7 +276,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
                         : 'bg-slate-500/10 text-slate-500 border-slate-500/20'
                   }`}
                 >
-                  {initialJob.status}
+                  {t('enums.jobStatus.' + initialJob.status)}
                 </span>
               </div>
             )}
@@ -267,18 +284,17 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
           {isEdit && (
             <p className="text-xs text-muted-foreground bg-muted/30 border border-border/40 rounded-xl p-3">
-              Job status transitions (Publish, Close, Archive) are handled
-              through the Actions menu on the Jobs list.
+              {t('jobs.editPage.statusTransitions')}
             </p>
           )}
 
           <div className="space-y-1">
             <label className="text-sm font-medium text-foreground">
-              Job Title *
+              {t('jobs.form.titleLabel')}
             </label>
             <Input
               {...register('title')}
-              placeholder="e.g. Senior CNC Operator"
+              placeholder={t('jobs.form.titlePlaceholder')}
               className={errors.title ? 'border-red-500' : ''}
             />
             {errors.title && (
@@ -290,11 +306,11 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
           <div className="space-y-1">
             <label className="text-sm font-medium text-foreground">
-              Job Description *
+              {t('jobs.form.descriptionLabel')}
             </label>
             <Textarea
               {...register('description')}
-              placeholder="Describe the role and responsibilities..."
+              placeholder={t('jobs.form.descriptionPlaceholder')}
               rows={4}
               className={errors.description ? 'border-red-500' : ''}
             />
@@ -308,40 +324,40 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
         <div className="space-y-4 border-b border-border/60 pb-6">
           <h3 className="font-headline text-lg font-semibold">
-            Machine & Experience
+            {t('jobs.details.experience')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
-              label="Machine Category *"
+              label={t('jobs.form.categoryLabel')}
               {...register('categoryId')}
               error={errors.categoryId?.message}
               options={
                 isLoadingCategories
-                  ? [{ value: '', label: 'Loading...' }]
+                  ? [{ value: '', label: t('common.loading') }]
                   : [
-                      { value: '', label: 'Select category...' },
+                      { value: '', label: t('jobs.form.categoryPlaceholder') },
                       ...categories.map((c) => ({
                         value: c.id,
-                        label: c.nameEn,
+                        label: getLocalizedField(c, 'name', locale) || c.nameEn,
                       })),
                     ]
               }
             />
 
             <Select
-              label="Primary Machine *"
+              label={t('jobs.form.machineLabel')}
               {...register('machineId')}
               error={errors.machineId?.message}
               disabled={!selectedCategoryId}
               options={
                 isLoadingMachines
-                  ? [{ value: '', label: 'Loading...' }]
+                  ? [{ value: '', label: t('common.loading') }]
                   : [
-                      { value: '', label: 'Select machine...' },
+                      { value: '', label: t('jobs.form.machinePlaceholder') },
                       ...filteredMachines.map((m) => ({
                         value: m.id,
-                        label: m.nameEn,
+                        label: getLocalizedField(m, 'name', locale) || m.nameEn,
                       })),
                     ]
               }
@@ -350,37 +366,41 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
-              label="Experience Level *"
+              label={t('jobs.form.experienceLabel')}
               {...register('experienceLevel')}
               error={errors.experienceLevel?.message}
               options={[
-                { value: 'ENTRY_LEVEL', label: 'Entry Level (0-2 years)' },
-                { value: 'SKILLED', label: 'Skilled (3-5 years)' },
-                { value: 'SENIOR', label: 'Senior (6+ years)' },
-                { value: 'EXPERT', label: 'Expert (10+ years)' },
+                {
+                  value: 'ENTRY_LEVEL',
+                  label: t('enums.experienceLevel.ENTRY_LEVEL'),
+                },
+                { value: 'SKILLED', label: t('enums.experienceLevel.SKILLED') },
+                { value: 'SENIOR', label: t('enums.experienceLevel.SENIOR') },
+                { value: 'EXPERT', label: t('enums.experienceLevel.EXPERT') },
               ]}
             />
 
             <Select
-              label="Job Type *"
+              label={t('jobs.form.jobTypeLabel')}
               {...register('jobType')}
               error={errors.jobType?.message}
               options={[
-                { value: 'FULL_TIME', label: 'Full Time' },
-                { value: 'PART_TIME', label: 'Part Time' },
-                { value: 'CONTRACT', label: 'Contract' },
+                { value: 'FULL_TIME', label: t('enums.jobType.FULL_TIME') },
+                { value: 'PART_TIME', label: t('enums.jobType.PART_TIME') },
+                { value: 'CONTRACT', label: t('enums.jobType.CONTRACT') },
               ]}
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-sm font-medium text-foreground">
-              Minimum Years of Experience
+              {t('jobs.form.yearsExpLabel')}
             </label>
             <Input
               {...register('yearsOfExperience')}
               type="number"
               min="0"
+              placeholder={t('jobs.form.yearsExpPlaceholder')}
               className={errors.yearsOfExperience ? 'border-red-500' : ''}
             />
             {errors.yearsOfExperience && (
@@ -393,7 +413,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
         <div className="space-y-4 border-b border-border/60 pb-6">
           <h3 className="font-headline text-lg font-semibold">
-            Location & Compensation
+            {t('jobs.form.locationCompensationLabel')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -407,10 +427,10 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
               onCityChange={(val) =>
                 setValue('city', val, { shouldValidate: true })
               }
-              countryLabel="Country *"
-              cityLabel="City *"
-              allCountriesOptionLabel="Select a country..."
-              allCitiesOptionLabel="Select a city..."
+              countryLabel={t('jobs.form.countryLabel')}
+              cityLabel={t('jobs.form.cityLabel')}
+              allCountriesOptionLabel={t('common.allCountries')}
+              allCitiesOptionLabel={t('common.allCities')}
               countryError={errors.country?.message}
               cityError={errors.city?.message}
             />
@@ -419,14 +439,14 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="text-sm font-medium text-foreground">
-                Minimum Salary (Optional)
+                {t('jobs.form.minSalaryLabel')}
               </label>
               <Input
                 {...register('minimumSalary')}
                 type="number"
                 min="0"
                 step="any"
-                placeholder="e.g. 18000"
+                placeholder={t('jobs.form.minSalaryPlaceholder')}
                 className={errors.minimumSalary ? 'border-red-500' : ''}
               />
               {errors.minimumSalary && (
@@ -438,14 +458,14 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
             <div className="space-y-1">
               <label className="text-sm font-medium text-foreground">
-                Maximum Salary (Optional)
+                {t('jobs.form.maxSalaryLabel')}
               </label>
               <Input
                 {...register('maximumSalary')}
                 type="number"
                 min="0"
                 step="any"
-                placeholder="e.g. 25000"
+                placeholder={t('jobs.form.maxSalaryPlaceholder')}
                 className={errors.maximumSalary ? 'border-red-500' : ''}
               />
               {errors.maximumSalary && (
@@ -457,12 +477,12 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
             <div className="space-y-1">
               <label className="text-sm font-medium text-foreground">
-                Currency
+                {t('jobs.form.currencyLabel')}
               </label>
               <Input
                 {...register('currency')}
                 maxLength={5}
-                placeholder="e.g. EGP"
+                placeholder={t('jobs.form.currencyPlaceholder')}
                 className={errors.currency ? 'border-red-500' : ''}
               />
               {errors.currency && (
@@ -475,8 +495,9 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
           {initialJob?.salaryRange &&
             initialSalary.minimumSalary === undefined && (
               <p className="text-xs text-muted-foreground">
-                The existing salary range could not be split into numeric
-                values. Enter both bounds to replace it.
+                {t(
+                  'jobs.extra.theExistingSalaryRangeCouldNotBeSplitIntoNumericValuesEnterBothBoundsToReplaceIt',
+                )}
               </p>
             )}
         </div>
@@ -484,7 +505,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
         <div className="space-y-4 pb-4">
           <div className="flex items-center justify-between">
             <h3 className="font-headline text-lg font-semibold">
-              Requirements / Bullet Points
+              {t('jobs.form.requirementsTitle')}
             </h3>
             <Button
               type="button"
@@ -494,7 +515,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
               className="gap-1.5"
               leftIcon={<MdAdd />}
             >
-              Add Requirement
+              {t('jobs.form.addRequirement')}
             </Button>
           </div>
 
@@ -504,7 +525,7 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
                 <div className="flex-1 space-y-1">
                   <Input
                     {...register(`requirements.${index}.value` as const)}
-                    placeholder="e.g. Must know G-Code..."
+                    placeholder={t('jobs.form.requirementPlaceholder')}
                     className={
                       errors.requirements?.[index]?.value
                         ? 'border-red-500'
@@ -519,7 +540,8 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
                 </div>
                 <button
                   type="button"
-                  title="Remove"
+                  title={t('jobs.form.deleteRequirement')}
+                  aria-label={t('jobs.form.deleteRequirement')}
                   onClick={() => remove(index)}
                   className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                 >
@@ -532,16 +554,16 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
 
         <div className="pt-4 flex justify-end gap-3 border-t border-border/60">
           <Button type="button" variant="outline" onClick={() => router.back()}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting
               ? isEdit
-                ? 'Saving...'
-                : 'Posting...'
+                ? t('jobs.form.savingButton')
+                : t('jobs.form.savingButton')
               : isEdit
-                ? 'Save Changes'
-                : 'Post Job'}
+                ? t('common.save')
+                : t('jobs.form.publishButton')}
           </Button>
         </div>
       </form>

@@ -1,35 +1,38 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState, useCallback, useTransition } from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useDebouncedCallback } from "use-debounce";
-import { Input } from "@/shared/components/ui/Input";
-import { Select } from "@/shared/components/ui/Select";
-import { CountryCitySelect } from "@/shared/components/ui/CountryCitySelect";
-import { Button } from "@/shared/components/ui/Button";
+import React, { useEffect, useState, useCallback, useTransition } from 'react';
+import { useSearchParams, usePathname } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
+import { useDebouncedCallback } from 'use-debounce';
+import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
+import { CountryCitySelect } from '@/shared/components/ui/CountryCitySelect';
+import { Button } from '@/shared/components/ui/Button';
 import {
   FindAllExperienceLevel,
   FindAllJobType,
-} from "@/shared/api/generated/model";
-import { FiSearch, FiX, FiFilter, FiPlus, FiMinus, } from "react-icons/fi";
+} from '@/shared/api/generated/model';
+import { FiSearch, FiX, FiFilter, FiPlus, FiMinus } from 'react-icons/fi';
+import { useTranslations, useLocale } from 'next-intl';
 
 export const JobsFilter: React.FC = () => {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
   // states
-  const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [country, setCountry] = useState(searchParams.get("country") || "");
-  const [city, setCity] = useState(searchParams.get("city") || "");
+  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [country, setCountry] = useState(searchParams.get('country') || '');
+  const [city, setCity] = useState(searchParams.get('city') || '');
   const [expLevel, setExpLevel] = useState(
-    searchParams.get("experienceLevel") || "",
+    searchParams.get('experienceLevel') || '',
   );
   const [yearsOfExp, setYearsOfExp] = useState(
-    searchParams.get("yearsOfExperience") || "",
+    searchParams.get('yearsOfExperience') || '',
   );
-  const [jobType, setJobType] = useState(searchParams.get("jobType") || "");
+  const [jobType, setJobType] = useState(searchParams.get('jobType') || '');
 
   const activeFilterCount = [
     country,
@@ -59,10 +62,10 @@ export const JobsFilter: React.FC = () => {
       });
 
       // reset page to 1 when filters change
-      current.delete("page");
+      current.delete('page');
 
       const search = current.toString();
-      const query = search ? `?${search}` : "";
+      const query = search ? `?${search}` : '';
 
       startTransition(() => {
         router.push(`${pathname}${query}`, { scroll: false });
@@ -72,15 +75,15 @@ export const JobsFilter: React.FC = () => {
   );
 
   useEffect(() => {
-    const currentSearch = searchParams.get("search") || "";
+    const currentSearch = searchParams.get('search') || '';
     setSearch(currentSearch);
     debouncedUpdateSearch.cancel();
 
-    const newCountry = searchParams.get("country") || "";
-    const newCity = searchParams.get("city") || "";
-    const newExp = searchParams.get("experienceLevel") || "";
-    const newYears = searchParams.get("yearsOfExperience") || "";
-    const newJobType = searchParams.get("jobType") || "";
+    const newCountry = searchParams.get('country') || '';
+    const newCity = searchParams.get('city') || '';
+    const newExp = searchParams.get('experienceLevel') || '';
+    const newYears = searchParams.get('yearsOfExperience') || '';
+    const newJobType = searchParams.get('jobType') || '';
 
     setCountry(newCountry);
     setCity(newCity);
@@ -100,13 +103,13 @@ export const JobsFilter: React.FC = () => {
   };
 
   const handleClearSearch = () => {
-    setSearch("");
+    setSearch('');
     updateQueryParams({ search: undefined });
   };
 
   const handleCountryChange = (val: string) => {
     setCountry(val);
-    setCity("");
+    setCity('');
     updateQueryParams({ country: val, city: undefined });
   };
 
@@ -134,12 +137,12 @@ export const JobsFilter: React.FC = () => {
   };
 
   const handleClearFilters = () => {
-    setSearch("");
-    setCountry("");
-    setCity("");
-    setExpLevel("");
-    setYearsOfExp("");
-    setJobType("");
+    setSearch('');
+    setCountry('');
+    setCity('');
+    setExpLevel('');
+    setYearsOfExp('');
+    setJobType('');
     startTransition(() => {
       router.push(pathname, { scroll: false });
     });
@@ -150,28 +153,38 @@ export const JobsFilter: React.FC = () => {
   );
 
   const expLevelOptions = [
-    { label: "All Experience Levels", value: "" },
-    { label: "Entry Level", value: FindAllExperienceLevel.ENTRY_LEVEL },
-    { label: "Skilled", value: FindAllExperienceLevel.SKILLED },
-    { label: "Senior", value: FindAllExperienceLevel.SENIOR },
-    { label: "Expert", value: FindAllExperienceLevel.EXPERT },
+    { label: t('jobs.public.allExperienceLevels'), value: '' },
+    {
+      label: t('enums.experienceLevel.ENTRY_LEVEL'),
+      value: FindAllExperienceLevel.ENTRY_LEVEL,
+    },
+    {
+      label: t('enums.experienceLevel.SKILLED'),
+      value: FindAllExperienceLevel.SKILLED,
+    },
+    {
+      label: t('enums.experienceLevel.SENIOR'),
+      value: FindAllExperienceLevel.SENIOR,
+    },
+    {
+      label: t('enums.experienceLevel.EXPERT'),
+      value: FindAllExperienceLevel.EXPERT,
+    },
   ];
 
   const yearsOfExpOptions = [
-    { label: "All Experience Years", value: "" },
-    { label: "1+ Years Exp", value: "1" },
-    { label: "2+ Years Exp", value: "2" },
-    { label: "3+ Years Exp", value: "3" },
-    { label: "5+ Years Exp", value: "5" },
-    { label: "8+ Years Exp", value: "8" },
-    { label: "10+ Years Exp", value: "10" },
+    { label: t('jobs.public.allExperienceYears'), value: '' },
+    ...[1, 2, 3, 5, 8, 10].map((years) => ({
+      label: t('jobs.public.yearsExperienceOption', { years }),
+      value: String(years),
+    })),
   ];
 
   const jobTypeOptions = [
-    { label: "All Job Types", value: "" },
-    { label: "Full Time", value: FindAllJobType.FULL_TIME },
-    { label: "Part Time", value: FindAllJobType.PART_TIME },
-    { label: "Contract", value: FindAllJobType.CONTRACT },
+    { label: t('jobs.public.allJobTypes'), value: '' },
+    { label: t('enums.jobType.FULL_TIME'), value: FindAllJobType.FULL_TIME },
+    { label: t('enums.jobType.PART_TIME'), value: FindAllJobType.PART_TIME },
+    { label: t('enums.jobType.CONTRACT'), value: FindAllJobType.CONTRACT },
   ];
 
   return (
@@ -180,18 +193,20 @@ export const JobsFilter: React.FC = () => {
       <div className="flex items-center gap-2.5">
         <div className="relative flex-1">
           <Input
-            placeholder="Search jobs, machines..."
+            aria-label={t('jobs.public.searchLabel')}
+            placeholder={t('jobs.searchPlaceholder')}
             value={search}
             onChange={handleSearchChange}
-            className="pl-9"
-            />
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none" />
+            className="ps-9 pe-9"
+          />
+          <FiSearch className="absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none" />
           {search && (
             <button
               type="button"
               onClick={handleClearSearch}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-sm cursor-pointer p-1"
-              aria-label="Clear search"
+              className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-sm cursor-pointer p-1"
+              aria-label={t('jobs.public.clearSearch')}
+              title={t('jobs.public.clearSearch')}
             >
               <FiX />
             </button>
@@ -200,17 +215,28 @@ export const JobsFilter: React.FC = () => {
 
         <Button
           type="button"
-          variant={isExpanded ? "secondary" : "outline"}
+          variant={isExpanded ? 'secondary' : 'outline'}
           size="md"
           onClick={() => setIsExpanded((prev) => !prev)}
           className="relative flex items-center justify-center gap-1 shrink-0 h-9 px-2 rounded-xl transition-all"
           aria-expanded={isExpanded}
-          aria-label={isExpanded ? "Collapse filters" : "Expand filters"}
-          title={isExpanded ? "Collapse filters" : "Expand filters"}
+          aria-label={t(
+            isExpanded
+              ? 'jobs.public.collapseFilters'
+              : 'jobs.public.expandFilters',
+          )}
+          title={t(
+            isExpanded
+              ? 'jobs.public.collapseFilters'
+              : 'jobs.public.expandFilters',
+          )}
         >
           <FiFilter className="text-primary w-4 h-4 shrink-0" />
+          <span className="text-xs font-medium">
+            {t('jobs.public.filters')}
+          </span>
           {activeFilterCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shadow-sm ring-2 ring-card z-10 pointer-events-none">
+            <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shadow-sm ring-2 ring-card z-10 pointer-events-none">
               {activeFilterCount}
             </span>
           )}
@@ -232,14 +258,15 @@ export const JobsFilter: React.FC = () => {
             <CountryCitySelect
               country={country}
               city={city}
+              countryLabel={t('jobs.form.countryLabel').replace(' *', '')}
+              cityLabel={t('jobs.form.cityLabel').replace(' *', '')}
               onCountryChange={handleCountryChange}
               onCityChange={handleCityChange}
-              allCountriesOptionLabel="All Countries"
-              allCitiesOptionLabel="All Cities"
             />
 
             {/* Experience Level */}
             <Select
+              label={t('jobs.form.experienceLabel').replace(' *', '')}
               value={expLevel}
               options={expLevelOptions}
               onChange={handleExpLevelChange}
@@ -247,6 +274,7 @@ export const JobsFilter: React.FC = () => {
 
             {/* Years of Experience */}
             <Select
+              label={t('jobs.form.yearsExpLabel')}
               value={yearsOfExp}
               options={yearsOfExpOptions}
               onChange={handleYearsOfExpChange}
@@ -254,6 +282,7 @@ export const JobsFilter: React.FC = () => {
 
             {/* Job Type */}
             <Select
+              label={t('jobs.form.jobTypeLabel').replace(' *', '')}
               value={jobType}
               options={jobTypeOptions}
               onChange={handleJobTypeChange}
@@ -270,7 +299,7 @@ export const JobsFilter: React.FC = () => {
                 leftIcon={<FiX className="text-xs" />}
                 className="text-muted-foreground hover:text-primary h-7 px-2"
               >
-                Clear all filters
+                {t('jobs.public.clearAllFilters')}
               </Button>
             </div>
           )}
@@ -280,7 +309,9 @@ export const JobsFilter: React.FC = () => {
       {/* Pending indicator */}
       {isPending && (
         <div className="text-xs text-muted-foreground flex items-center justify-end">
-          <span className="animate-pulse">Updating results...</span>
+          <span className="animate-pulse">
+            {t('jobs.public.updatingResults')}
+          </span>
         </div>
       )}
     </div>

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import { useDebouncedCallback } from "use-debounce";
-import { JobWithStatsDto } from "@/shared/api/generated/model";
-import { useGetCompanyJobs } from "@/shared/api/generated/jobs/jobs";
+import React, { useState, useEffect } from 'react';
+import { useDebouncedCallback } from 'use-debounce';
+import { JobWithStatsDto } from '@/shared/api/generated/model';
+import { useGetCompanyJobs } from '@/shared/api/generated/jobs/jobs';
 import {
   MdWork,
   MdAdd,
@@ -13,42 +13,45 @@ import {
   MdArrowUpward,
   MdArrowDownward,
   MdUnfoldMore,
-} from "react-icons/md";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { JobDetailsModal } from "./JobDetailsModal";
-import { EmployerJobTableRow } from "./EmployerJobTableRow";
-import { Button } from "@/shared/components/ui/Button";
-import { EmptyState } from "@/shared/components/ui/EmptyState";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { Tabs } from "@/shared/components/ui/Tabs";
-import { TableSkeleton } from "@/shared/components/ui/TableSkeleton";
-import { useCompanySubscription } from "@/features/billing/api/useBilling";
-import { CurrentSubscriptionDtoPlanId } from "@/shared/api/generated/model";
+} from 'react-icons/md';
+import Link from '@/shared/i18n/LocalizedLink';
+import { useSearchParams } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
+import { JobDetailsModal } from './JobDetailsModal';
+import { EmployerJobTableRow } from './EmployerJobTableRow';
+import { Button } from '@/shared/components/ui/Button';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { Tabs } from '@/shared/components/ui/Tabs';
+import { TableSkeleton } from '@/shared/components/ui/TableSkeleton';
+import { useCompanySubscription } from '@/features/billing/api/useBilling';
+import { CurrentSubscriptionDtoPlanId } from '@/shared/api/generated/model';
+import { useTranslations } from 'next-intl';
 
 const candidateSearchPlanIds = new Set<string>([
-  CurrentSubscriptionDtoPlanId["professional-monthly"],
-  CurrentSubscriptionDtoPlanId["professional-yearly"],
-  CurrentSubscriptionDtoPlanId["enterprise-monthly"],
-  CurrentSubscriptionDtoPlanId["enterprise-yearly"],
+  CurrentSubscriptionDtoPlanId['professional-monthly'],
+  CurrentSubscriptionDtoPlanId['professional-yearly'],
+  CurrentSubscriptionDtoPlanId['enterprise-monthly'],
+  CurrentSubscriptionDtoPlanId['enterprise-yearly'],
 ]);
 
 export const EmployerJobsList: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { subscription } = useCompanySubscription();
+  const t = useTranslations();
 
-  const currentStatus = searchParams.get("status") || "ALL";
-  const currentSearch = searchParams.get("search") || "";
-  const currentSortBy = searchParams.get("sortBy") || "date";
-  const currentSortOrder = searchParams.get("order") || "DESC";
+  const currentStatus = searchParams.get('status') || 'ALL';
+  const currentSearch = searchParams.get('search') || '';
+  const currentSortBy = searchParams.get('sortBy') || 'date';
+  const currentSortOrder = searchParams.get('order') || 'DESC';
 
-  const currentPage = Number(searchParams.get("page")) || 1;
+  const currentPage = Number(searchParams.get('page')) || 1;
 
   const { data: jobsRes, isLoading } = useGetCompanyJobs({
     page: currentPage,
     limit: 10,
-    status: currentStatus !== "ALL" ? (currentStatus as any) : undefined,
+    status: currentStatus !== 'ALL' ? (currentStatus as any) : undefined,
     search: currentSearch || undefined,
     sortBy: currentSortBy || undefined,
     order: (currentSortOrder as any) || undefined,
@@ -56,7 +59,7 @@ export const EmployerJobsList: React.FC = () => {
 
   const jobs = (jobsRes?.data?.data || []) as JobWithStatsDto[];
   const hasCandidateSearchAccess = candidateSearchPlanIds.has(
-    subscription?.planId ?? "",
+    subscription?.planId ?? '',
   );
   const meta = {
     totalPages: jobsRes?.data?.totalPages || 1,
@@ -86,44 +89,44 @@ export const EmployerJobsList: React.FC = () => {
     const params = new URLSearchParams(searchParams.toString());
 
     if (updates.status !== undefined) {
-      if (updates.status === "ALL") {
-        params.delete("status");
+      if (updates.status === 'ALL') {
+        params.delete('status');
       } else {
-        params.set("status", updates.status);
+        params.set('status', updates.status);
       }
-      params.delete("page"); // Reset page on status change
+      params.delete('page'); // Reset page on status change
     }
 
     if (updates.search !== undefined) {
       if (updates.search) {
-        params.set("search", updates.search);
+        params.set('search', updates.search);
       } else {
-        params.delete("search");
+        params.delete('search');
       }
-      params.delete("page"); // Reset page on search change
+      params.delete('page'); // Reset page on search change
     }
 
     if (updates.page !== undefined) {
       if (updates.page > 1) {
-        params.set("page", updates.page.toString());
+        params.set('page', updates.page.toString());
       } else {
-        params.delete("page");
+        params.delete('page');
       }
     }
 
     if (updates.sortBy !== undefined) {
       if (updates.sortBy) {
-        params.set("sortBy", updates.sortBy);
+        params.set('sortBy', updates.sortBy);
       } else {
-        params.delete("sortBy");
+        params.delete('sortBy');
       }
     }
 
     if (updates.sortOrder !== undefined) {
       if (updates.sortOrder) {
-        params.set("order", updates.sortOrder);
+        params.set('order', updates.sortOrder);
       } else {
-        params.delete("order");
+        params.delete('order');
       }
     }
 
@@ -133,26 +136,26 @@ export const EmployerJobsList: React.FC = () => {
   const handleSort = (field: string) => {
     if (currentSortBy === field) {
       // Toggle order
-      if (currentSortOrder === "ASC") {
-        updateFilters({ sortBy: field, sortOrder: "DESC", page: 1 });
+      if (currentSortOrder === 'ASC') {
+        updateFilters({ sortBy: field, sortOrder: 'DESC', page: 1 });
       } else {
-        updateFilters({ sortBy: field, sortOrder: "ASC", page: 1 });
+        updateFilters({ sortBy: field, sortOrder: 'ASC', page: 1 });
       }
     } else {
-      updateFilters({ sortBy: field, sortOrder: "ASC", page: 1 });
+      updateFilters({ sortBy: field, sortOrder: 'ASC', page: 1 });
     }
   };
 
   const SortIcon = ({ field }: { field: string }) => {
     if (currentSortBy !== field) {
       return (
-        <MdUnfoldMore className="inline-block ml-1 text-sm text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
+        <MdUnfoldMore className="inline-block ms-1 text-sm text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
       );
     }
-    return currentSortOrder === "ASC" ? (
-      <MdArrowUpward className="inline-block ml-1 text-sm text-primary" />
+    return currentSortOrder === 'ASC' ? (
+      <MdArrowUpward className="inline-block ms-1 text-sm text-primary" />
     ) : (
-      <MdArrowDownward className="inline-block ml-1 text-sm text-primary" />
+      <MdArrowDownward className="inline-block ms-1 text-sm text-primary" />
     );
   };
 
@@ -166,18 +169,18 @@ export const EmployerJobsList: React.FC = () => {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-headline font-semibold text-foreground tracking-tight">
-              Job Management
+              {t('jobs.managementTitle')}
             </h1>
             {isLoading ? (
               <span className="w-14 h-5 bg-muted/60 animate-pulse rounded-full inline-block align-middle" />
             ) : (
-              <span className="text-xs  text-muted-foreground font-medium">
-                ({meta.total} {meta.total === 1 ? "job" : "jobs"})
+              <span className="text-xs text-muted-foreground font-medium">
+                ({t('jobs.jobCount', { count: meta.total })})
               </span>
             )}
           </div>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Create, edit, and manage your job postings and applicants.
+            {t('jobs.managementSubtitle')}
           </p>
         </div>
       </div>
@@ -187,20 +190,20 @@ export const EmployerJobsList: React.FC = () => {
         <div className="flex items-center justify-between">
           <Tabs
             tabs={[
-              { id: "ALL", label: "All Jobs" },
-              { id: "PUBLISHED", label: "Published" },
-              { id: "DRAFT", label: "Draft" },
-              { id: "CLOSED", label: "Closed" },
+              { id: 'ALL', label: t('jobs.tabs.all') },
+              { id: 'PUBLISHED', label: t('jobs.tabs.published') },
+              { id: 'DRAFT', label: t('jobs.tabs.draft') },
+              { id: 'CLOSED', label: t('jobs.tabs.closed') },
             ]}
             activeTab={currentStatus}
             onTabChange={(id) => updateFilters({ status: id })}
           />
           <Link
             href="/dashboard/company/jobs/create"
-            className="shrink-0 mb-2 ml-4"
+            className="shrink-0 mb-2 ms-4"
           >
             <Button size="sm" leftIcon={<MdAdd className="text-lg" />}>
-              Post New Job
+              {t('jobs.postNewJob')}
             </Button>
           </Link>
         </div>
@@ -211,7 +214,7 @@ export const EmployerJobsList: React.FC = () => {
             <MdSearch className="text-muted-foreground text-xl" />
             <input
               type="text"
-              placeholder="Search jobs by title or machine name"
+              placeholder={t('jobs.searchPlaceholder')}
               className="bg-transparent border-none outline-none text-sm w-full py-1.5 text-foreground placeholder:text-muted-foreground"
               value={searchValue}
               onChange={(e) => {
@@ -222,9 +225,9 @@ export const EmployerJobsList: React.FC = () => {
             {searchValue && (
               <button
                 onClick={() => {
-                  setSearchValue("");
+                  setSearchValue('');
                   debouncedUpdateSearch.cancel();
-                  updateFilters({ search: "", page: 1 });
+                  updateFilters({ search: '', page: 1 });
                 }}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -242,26 +245,34 @@ export const EmployerJobsList: React.FC = () => {
         <div className="bg-card rounded-xl border border-border/40 p-10 shadow-sm">
           <EmptyState
             icon={<MdWorkOutline className="text-3xl" />}
-            title={currentSearch ? "No matching jobs found" : "No jobs found"}
+            title={
+              currentSearch
+                ? t('jobs.empty.noMatchingTitle')
+                : t('jobs.empty.noJobsTitle')
+            }
             description={
               currentSearch
-                ? `No jobs match "${currentSearch}". Try adjusting your search or filters.`
-                : currentStatus === "ALL"
-                  ? "You haven't posted any jobs yet."
-                  : `You don't have any ${currentStatus.toLowerCase()} jobs.`
+                ? t('jobs.empty.noMatchingDescription', {
+                    search: currentSearch,
+                  })
+                : currentStatus === 'ALL'
+                  ? t('jobs.empty.noJobsDescription')
+                  : t('jobs.empty.noStatusJobsDescription', {
+                      status: currentStatus.toLowerCase(),
+                    })
             }
             actionText={
-              currentStatus === "ALL" && !currentSearch
-                ? "Post your first job"
-                : "Clear filters"
+              currentStatus === 'ALL' && !currentSearch
+                ? t('jobs.empty.postFirstJob')
+                : t('jobs.empty.clearFilters')
             }
             onAction={
-              currentStatus === "ALL" && !currentSearch
-                ? () => router.push("/dashboard/company/jobs/create")
+              currentStatus === 'ALL' && !currentSearch
+                ? () => router.push('/dashboard/company/jobs/create')
                 : () => {
-                    setSearchValue("");
+                    setSearchValue('');
                     debouncedUpdateSearch.cancel();
-                    updateFilters({ search: "", status: "ALL" });
+                    updateFilters({ search: '', status: 'ALL' });
                   }
             }
           />
@@ -271,36 +282,43 @@ export const EmployerJobsList: React.FC = () => {
           className={`bg-card rounded-xl border border-border/40 shadow-sm transition-opacity opacity-100`}
         >
           <div className="overflow-x-auto pb-2">
-            <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-muted/30 border-b border-border/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-widest [&>tr>th:first-child]:rounded-tl-xl [&>tr>th:last-child]:rounded-tr-xl">
+            <table className="w-full text-start text-sm whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
+              <thead className="bg-muted/30 border-b border-border/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-widest [&>tr>th:first-child]:rounded-s-xl [&>tr>th:last-child]:rounded-e-xl">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Job Title</th>
+                  <th className="px-5 py-3 font-medium">
+                    {t('jobs.table.title')}
+                  </th>
                   <th
                     className="px-5 py-3 font-medium cursor-pointer group hover:text-foreground transition-colors select-none"
-                    onClick={() => handleSort("status")}
+                    onClick={() => handleSort('status')}
                   >
                     <span className="inline-flex items-center">
-                      Status <SortIcon field="status" />
+                      {t('jobs.table.status')} <SortIcon field="status" />
                     </span>
                   </th>
-                  <th className="px-5 py-3 font-medium">Type & Experience</th>
+                  <th className="px-5 py-3 font-medium">
+                    {t('jobs.table.type')}
+                  </th>
                   <th
                     className="px-5 py-3 font-medium text-center cursor-pointer group hover:text-foreground transition-colors select-none"
-                    onClick={() => handleSort("applicants")}
+                    onClick={() => handleSort('applicants')}
                   >
                     <span className="inline-flex items-center justify-center">
-                      Applicants <SortIcon field="applicants" />
+                      {t('jobs.table.applicants')}{' '}
+                      <SortIcon field="applicants" />
                     </span>
                   </th>
                   <th
                     className="px-5 py-3 font-medium cursor-pointer group hover:text-foreground transition-colors select-none"
-                    onClick={() => handleSort("date")}
+                    onClick={() => handleSort('date')}
                   >
                     <span className="inline-flex items-center">
-                      Created <SortIcon field="date" />
+                      {t('jobs.table.posted')} <SortIcon field="date" />
                     </span>
                   </th>
-                  <th className="px-5 py-3 font-medium text-center">Actions</th>
+                  <th className="px-5 py-3 font-medium text-center">
+                    {t('jobs.table.actions')}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">

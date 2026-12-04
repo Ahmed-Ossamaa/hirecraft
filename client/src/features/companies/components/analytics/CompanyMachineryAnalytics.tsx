@@ -1,27 +1,29 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import type { ReactNode } from "react";
-import Link from "next/link";
-import { MdWorkspacePremium } from "react-icons/md";
-import { useCompanySubscription } from "@/features/billing/api/useBilling";
-import { Button } from "@/shared/components/ui/Button";
-import { MachineryAnalyticsFilters } from "@/shared/components/analytics/MachineryAnalyticsFilters";
-import { MachineryDemandChart } from "@/shared/components/analytics/MachineryDemandChart";
-import { useMachineryCatalog } from "@/shared/api/use-machinery-catalog";
-import { CurrentSubscriptionDtoPlanId } from "@/shared/api/generated/model";
-import { useGetCompanyMachineryMetrics } from "@/shared/api/generated/company-analytics/company-analytics";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { getApiError } from "@/shared/utils/error";
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import Link from '@/shared/i18n/LocalizedLink';
+import { MdWorkspacePremium } from 'react-icons/md';
+import { useCompanySubscription } from '@/features/billing/api/useBilling';
+import { Button } from '@/shared/components/ui/Button';
+import { MachineryAnalyticsFilters } from '@/shared/components/analytics/MachineryAnalyticsFilters';
+import { MachineryDemandChart } from '@/shared/components/analytics/MachineryDemandChart';
+import { useMachineryCatalog } from '@/shared/api/use-machinery-catalog';
+import { CurrentSubscriptionDtoPlanId } from '@/shared/api/generated/model';
+import { useGetCompanyMachineryMetrics } from '@/shared/api/generated/company-analytics/company-analytics';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { getApiError } from '@/shared/utils/error';
+import { useTranslations } from 'next-intl';
 
 const analyticsPlanIds: ReadonlySet<string> = new Set([
-  CurrentSubscriptionDtoPlanId["professional-monthly"],
-  CurrentSubscriptionDtoPlanId["professional-yearly"],
-  CurrentSubscriptionDtoPlanId["enterprise-monthly"],
-  CurrentSubscriptionDtoPlanId["enterprise-yearly"],
+  CurrentSubscriptionDtoPlanId['professional-monthly'],
+  CurrentSubscriptionDtoPlanId['professional-yearly'],
+  CurrentSubscriptionDtoPlanId['enterprise-monthly'],
+  CurrentSubscriptionDtoPlanId['enterprise-yearly'],
 ]);
 
 export function CompanyMachineryAnalytics() {
+  const t = useTranslations();
   const companyId = useAuthStore((state) => state.organizationId);
   const {
     subscription,
@@ -30,10 +32,10 @@ export function CompanyMachineryAnalytics() {
     error: subscriptionError,
     refetch: refetchSubscription,
   } = useCompanySubscription();
-  const [categoryId, setCategoryId] = useState("");
-  const [machineId, setMachineId] = useState("");
+  const [categoryId, setCategoryId] = useState('');
+  const [machineId, setMachineId] = useState('');
 
-  const hasAnalyticsAccess = analyticsPlanIds.has(subscription?.planId ?? "");
+  const hasAnalyticsAccess = analyticsPlanIds.has(subscription?.planId ?? '');
   const catalogQuery = useMachineryCatalog(
     Boolean(companyId) && hasAnalyticsAccess,
   );
@@ -43,7 +45,7 @@ export function CompanyMachineryAnalytics() {
   );
 
   if (!companyId) {
-    return <Notice message="Your account is not associated with a company." />;
+    return <Notice message={t('companies.analytics.companyRequired')} />;
   }
 
   if (isSubscriptionLoading) {
@@ -55,11 +57,11 @@ export function CompanyMachineryAnalytics() {
       <Notice
         message={getApiError(
           subscriptionError,
-          "Unable to load your company's plan.",
+          t('companies.analytics.subscriptionError'),
         )}
         action={
           <Button variant="outline" onClick={() => refetchSubscription()}>
-            Try again
+            {t('companies.analytics.tryAgain')}
           </Button>
         }
       />
@@ -70,14 +72,14 @@ export function CompanyMachineryAnalytics() {
     return (
       <Notice
         icon={<MdWorkspacePremium className="text-2xl text-primary" />}
-        title="Machine market analytics"
-        message="This feature is available with Professional and Enterprise plans."
+        title={t('companies.analytics.accessTitle')}
+        message={t('companies.analytics.accessMessage')}
         action={
           <Link
             href="/dashboard/company/billing"
             className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
           >
-            View plans
+            {t('companies.analytics.viewPlans')}
           </Link>
         }
       />
@@ -88,28 +90,27 @@ export function CompanyMachineryAnalytics() {
     <div className="mx-auto mb-8 flex w-full max-w-5xl flex-col gap-6 py-2">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Machine market analytics
+          {t('companies.analytics.title')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Explore platform-wide machinery job demand and skilled worker supply.
+          {t('companies.analytics.subtitle')}
         </p>
       </header>
 
       <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
         <div className="rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
-          These figures are platform-wide market benchmarks, not activity or
-          workforce counts for your company.
+          {t('companies.analytics.benchmarkNotice')}
         </div>
 
         {catalogQuery.isError ? (
           <Notice
             message={getApiError(
               catalogQuery.error,
-              "Unable to load machine options.",
+              t('companies.analytics.machineOptionsError'),
             )}
             action={
               <Button variant="outline" onClick={() => catalogQuery.refetch()}>
-                Try again
+                {t('companies.analytics.tryAgain')}
               </Button>
             }
           />
@@ -122,7 +123,7 @@ export function CompanyMachineryAnalytics() {
             selectedMachineId={machineId}
             onCategoryChange={(nextCategoryId) => {
               setCategoryId(nextCategoryId);
-              setMachineId("");
+              setMachineId('');
             }}
             onMachineChange={setMachineId}
           />
@@ -132,11 +133,11 @@ export function CompanyMachineryAnalytics() {
           <Notice
             message={getApiError(
               metricsQuery.error,
-              "Unable to load machinery statistics.",
+              t('companies.analytics.statisticsError'),
             )}
             action={
               <Button variant="outline" onClick={() => metricsQuery.refetch()}>
-                Try again
+                {t('companies.analytics.tryAgain')}
               </Button>
             }
           />

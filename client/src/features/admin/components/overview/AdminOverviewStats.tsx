@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+import { useTranslations, useLocale } from 'next-intl';
+import Link from '@/shared/i18n/LocalizedLink';
 import {
   MdGroup,
   MdWorkOutline,
@@ -16,6 +17,8 @@ import { AdminKpiGridSkeleton } from '../shared/AdminKpiCard-skeleton';
 import { AdminKpiCard } from '../shared/AdminKpiCard';
 
 export function AdminOverviewStats() {
+  const t = useTranslations();
+  const locale = useLocale();
   const { data, isLoading, isError, refetch, isRefetching } =
     useGetOverviewStats(undefined, {
       query: {
@@ -27,50 +30,55 @@ export function AdminOverviewStats() {
 
   const statCards = [
     {
-      title: 'Current MRR',
-      value: `${stats?.currency ?? 'EGP'} ${(stats?.currentMrr ?? 0).toLocaleString()}`,
+      title: t('admin.ui.currentMrr'),
+      value: `${stats?.currency ?? 'EGP'} ${(stats?.currentMrr ?? 0).toLocaleString(locale)}`,
       icon: <MdAttachMoney className="text-xl" />,
       iconClassName: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500',
       href: '/dashboard/admin/billing',
       footer: (
         <span className="text-muted-foreground line-clamp-1">
-          {stats?.activePaidSubscriptions ?? 0} active paying subscriptions
+          {stats?.activePaidSubscriptions ?? 0}{' '}
+          {t('admin.ui.activePayingSubscriptions')}
         </span>
       ),
     },
     {
-      title: 'Total Users',
-      value: (stats?.totalUsers ?? 0).toLocaleString(),
+      title: t('admin.ui.totalUsers'),
+      value: (stats?.totalUsers ?? 0).toLocaleString(locale),
       delta: stats?.usersPeriodDelta,
       icon: <MdGroup className="text-xl" />,
       iconClassName: 'bg-blue-500/10 border-blue-500/20 text-blue-500',
       href: '/dashboard/admin/users',
       footer: (
-        <span className="text-muted-foreground">Registered platform users</span>
+        <span className="text-muted-foreground">
+          {t('admin.ui.registeredPlatformUsers')}
+        </span>
       ),
     },
     {
-      title: 'Active Jobs',
-      value: (stats?.activeJobs ?? 0).toLocaleString(),
+      title: t('admin.ui.activeJobs'),
+      value: (stats?.activeJobs ?? 0).toLocaleString(locale),
       delta: stats?.jobsPeriodDelta,
       icon: <MdWorkOutline className="text-xl" />,
       iconClassName: 'bg-amber-500/10 border-amber-500/20 text-amber-500',
       href: '/dashboard/admin/jobs',
       footer: (
         <span className="text-muted-foreground">
-          Live published job postings
+          {t('admin.ui.livePublishedJobPostings')}
         </span>
       ),
     },
     {
-      title: 'Hires Placed',
-      value: (stats?.placementsInPeriod ?? 0).toLocaleString(),
+      title: t('admin.ui.hiresPlaced'),
+      value: (stats?.placementsInPeriod ?? 0).toLocaleString(locale),
       delta: stats?.placementsPeriodDelta,
       icon: <MdCheckCircle className="text-xl" />,
       iconClassName: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500',
       href: '/dashboard/admin/analytics',
       footer: (
-        <span className="text-muted-foreground">Offers accepted in period</span>
+        <span className="text-muted-foreground">
+          {t('admin.ui.offersAcceptedInPeriod')}
+        </span>
       ),
     },
   ];
@@ -80,10 +88,12 @@ export function AdminOverviewStats() {
       <div className="flex flex-row justify-between ">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Platform Overview
+            {t('admin.ui.platformOverview')}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Real-time aggregate platform statistics and management shortcuts.
+            {t(
+              'admin.ui.realTimeAggregatePlatformStatisticsAndManagementShortcuts',
+            )}
           </p>
         </div>
 
@@ -93,7 +103,7 @@ export function AdminOverviewStats() {
             size="icon"
             onClick={() => refetch()}
             disabled={isRefetching}
-            title="Refresh Data"
+            title={t('admin.ui.refreshData')}
             className="p-2 group max-h-8"
           >
             <MdRefresh
@@ -105,7 +115,9 @@ export function AdminOverviewStats() {
 
       {isError && (
         <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-          Failed to load overview metrics. Please click refresh to try again.
+          {t(
+            'admin.ui.failedToLoadOverviewMetricsPleaseClickRefreshToTryAgain',
+          )}
         </div>
       )}
 

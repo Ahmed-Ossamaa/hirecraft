@@ -1,27 +1,34 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import type { MachineCategory } from "@/shared/api/generated/model";
-import { useDebounce } from "use-debounce";
-import { useGetMachineCategories } from "@/shared/api/generated/machine-categories/machine-categories";
-import { useMachineCategoryMutations } from "../../hooks/useMachineMutations";
-import { MdAdd, MdDelete, MdEdit, MdSearch } from "react-icons/md";
-import { MachineCategoryFormDialog } from "./MachineCategoryFormDialog";
-import { Button } from "@/shared/components/ui/Button";
-import { Input } from "@/shared/components/ui/Input";
-import { useConfirm } from "@/shared/providers/confirm-provider";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { formatDateTimeTooltip } from "@/shared/utils/date-utils";
+import { useState } from 'react';
+import type { MachineCategory } from '@/shared/api/generated/model';
+import { useDebounce } from 'use-debounce';
+import { useGetMachineCategories } from '@/shared/api/generated/machine-categories/machine-categories';
+import { useMachineCategoryMutations } from '../../hooks/useMachineMutations';
+import { MdAdd, MdDelete, MdEdit, MdSearch } from 'react-icons/md';
+import { MachineCategoryFormDialog } from './MachineCategoryFormDialog';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { useConfirm } from '@/shared/providers/confirm-provider';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import {
+  formatLocalizedDate,
+  formatLocalizedDateTime,
+} from '@/shared/i18n/date-number-utils';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
 const PAGE_SIZE = 10;
 
 export function CategoriesTable() {
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] =
     useState<MachineCategory | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  const t = useTranslations();
+  const locale = useLocale();
   const [debouncedSearch] = useDebounce(search, 400);
   const { deleteMutation } = useMachineCategoryMutations();
 
@@ -47,15 +54,20 @@ export function CategoriesTable() {
   };
 
   const handleDelete = async (category: MachineCategory) => {
+    const categoryName =
+      getLocalizedField(category, 'name', locale) || category.nameEn;
     const isConfirmed = await confirm({
-      title: "Delete Category",
-      message: `Are you sure you want to delete "${category.nameEn}"?`,
-      confirmText: "delete",
-      variant: "danger",
+      title: t('machinery.categories.deleteConfirmationTitle'),
+      message: t('machinery.categories.deleteConfirmationMessage', {
+        name: categoryName,
+      }),
+      confirmText: t('common.delete'),
+      variant: 'danger',
     });
     if (!isConfirmed) return;
     deleteMutation.mutate({ id: category.id });
   };
+
   const closeDialog = () => {
     setIsDialogOpen(false);
     setSelectedCategory(null);
@@ -71,10 +83,10 @@ export function CategoriesTable() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Search categories..."
-            className="w-full pl-9"
+            placeholder={t('machinery.categories.searchPlaceholder')}
+            className="w-full ps-9"
           />
-          <MdSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground" />
+          <MdSearch className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground" />
         </div>
 
         <Button
@@ -90,19 +102,25 @@ export function CategoriesTable() {
             />
           }
         >
-          Add Category
+          {t('machinery.categories.addCategory')}
         </Button>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs whitespace-nowrap">
+          <table className="w-full text-start text-xs whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
             <thead className="border-b border-border bg-muted/50 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-5 py-4">Category En</th>
-                <th className="px-5 py-4">Category Ar</th>
-                <th className="px-5 py-4">Created At</th>
-                <th className="px-5 py-4 text-right">Actions</th>
+                <th className="px-5 py-4">
+                  {t('machinery.categories.nameEnHeader')}
+                </th>
+                <th className="px-5 py-4">
+                  {t('machinery.categories.nameArHeader')}
+                </th>
+                <th className="px-5 py-4">
+                  {t('machinery.categories.createdAtHeader')}
+                </th>
+                <th className="px-5 py-4 text-end">{t('common.actions')}</th>
               </tr>
             </thead>
 
@@ -113,7 +131,7 @@ export function CategoriesTable() {
                     colSpan={4}
                     className="px-5 py-10 text-center text-muted-foreground"
                   >
-                    Loading categories...
+                    {t('machinery.categories.loadingCategories')}
                   </td>
                 </tr>
               ) : isError ? (
@@ -122,13 +140,13 @@ export function CategoriesTable() {
                     colSpan={4}
                     className="px-5 py-10 text-center text-destructive"
                   >
-                    Failed to load categories.
+                    {t('errors.generic')}
                     <button
                       type="button"
                       onClick={() => refetch()}
-                      className="ml-2 underline"
+                      className="ms-2 underline cursor-pointer"
                     >
-                      Retry
+                      {t('common.retry')}
                     </button>
                   </td>
                 </tr>
@@ -138,7 +156,7 @@ export function CategoriesTable() {
                     colSpan={4}
                     className="px-5 py-12 text-center text-muted-foreground"
                   >
-                    No categories found.
+                    {t('machinery.categories.noCategoriesFound')}
                   </td>
                 </tr>
               ) : (
@@ -150,7 +168,7 @@ export function CategoriesTable() {
                     <td className="px-5 py-4">
                       <div className="flex flex-col justify-center gap-1">
                         <div className="font-semibold">{category.nameEn}</div>
-                        <div className="text-muted-foreground text-[10px]">
+                        <div className="text-muted-foreground text-[10px] font-mono">
                           {category.id}
                         </div>
                       </div>
@@ -160,9 +178,12 @@ export function CategoriesTable() {
                     </td>
                     <td
                       className="px-5 py-4 text-muted-foreground"
-                      title={formatDateTimeTooltip(category.createdAt)}
+                      title={formatLocalizedDateTime(
+                        category.createdAt,
+                        locale,
+                      )}
                     >
-                      {new Date(category.createdAt).toLocaleDateString()}
+                      {formatLocalizedDate(category.createdAt, locale)}
                     </td>
                     {/* Action btns */}
                     <td className="px-5 py-4">
@@ -171,8 +192,8 @@ export function CategoriesTable() {
                           type="button"
                           variant="ghost"
                           onClick={() => openEditDialog(category)}
-                          aria-label="Edit category"
-                          title="Edit category"
+                          aria-label={t('common.edit')}
+                          title={t('common.edit')}
                           className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-foreground"
                         >
                           <MdEdit size={17} />
@@ -183,8 +204,8 @@ export function CategoriesTable() {
                           variant="ghost"
                           onClick={() => handleDelete(category)}
                           disabled={deleteMutation.isPending}
-                          aria-label="Delete category"
-                          title="Delete category"
+                          aria-label={t('common.delete')}
+                          title={t('common.delete')}
                           className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                         >
                           <MdDelete size={17} />

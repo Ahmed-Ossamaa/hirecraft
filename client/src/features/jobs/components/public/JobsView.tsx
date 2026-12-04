@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import { useFindAll } from '@/shared/api/generated/jobs/jobs';
 import { FindAll200, FindAllParams, Job } from '@/shared/api/generated/model';
 import { Pagination } from '@/shared/components/ui/Pagination';
@@ -10,12 +11,15 @@ import { SlideOver } from '@/shared/components/ui/SlideOver';
 import { CompactJobCard } from './CompactJobCard';
 import { JobDetail } from './JobDetail';
 import { JobsFilter } from './JobsFilter';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface JobsViewProps {
   initialData: FindAll200;
 }
 
 export const JobsView: React.FC<JobsViewProps> = ({ initialData }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const jobIdParam = searchParams.get('jobId');
@@ -33,38 +37,46 @@ export const JobsView: React.FC<JobsViewProps> = ({ initialData }) => {
   }, [jobIdParam]);
 
   const apiParams = useMemo(() => {
-    const allowedStringKeys = ['search', 'experienceLevel', 'jobType', 'country', 'city', 'companyId', 'order'] as const;
+    const allowedStringKeys = [
+      'search',
+      'experienceLevel',
+      'jobType',
+      'country',
+      'city',
+      'companyId',
+      'order',
+    ] as const;
     const params: Record<string, any> = {};
-    
+
     allowedStringKeys.forEach((key) => {
       const val = searchParams.get(key);
       if (val) params[key] = val;
     });
-    
+
     const page = searchParams.get('page');
     if (page) params.page = Number(page);
-    
+
     const limit = searchParams.get('limit');
     if (limit) params.limit = Number(limit);
 
     const yearsOfExperience = searchParams.get('yearsOfExperience');
     if (yearsOfExperience) params.yearsOfExperience = Number(yearsOfExperience);
-    
+
     return params as FindAllParams;
   }, [searchParams]);
 
   //pass apiParams so React Query re-fetches when query params change
-  const { data, isLoading } = useFindAll(
-    apiParams,
-    { query: { initialData } }
-  );
+  const { data, isLoading } = useFindAll(apiParams, { query: { initialData } });
 
   const res = data?.data;
   const jobs = res?.data || [];
   const currentPage = res?.page || 1;
   const totalPages = res?.totalPages || 1;
   const totalJobs = res?.total ?? jobs.length;
-  
+  const positionCountLabel = t('jobs.public.openPositions', {
+    count: totalJobs,
+  });
+
   // Find the currently selected job
   const selectedJob = useMemo(() => {
     if (selectedJobId) {
@@ -81,7 +93,11 @@ export const JobsView: React.FC<JobsViewProps> = ({ initialData }) => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       params.set('jobId', id);
-      window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}?${params.toString()}`,
+      );
 
       if (window.innerWidth < 1024) {
         setIsMobileSlideOverOpen(true);
@@ -95,7 +111,9 @@ export const JobsView: React.FC<JobsViewProps> = ({ initialData }) => {
       const params = new URLSearchParams(window.location.search);
       params.delete('jobId');
       const newQuery = params.toString();
-      const newUrl = newQuery ? `${window.location.pathname}?${newQuery}` : window.location.pathname;
+      const newUrl = newQuery
+        ? `${window.location.pathname}?${newQuery}`
+        : window.location.pathname;
       window.history.replaceState(null, '', newUrl);
     }
   };
@@ -119,20 +137,21 @@ export const JobsView: React.FC<JobsViewProps> = ({ initialData }) => {
     <>
       <JobsFilter />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-120px-100px)] min-h-150">
-        
         {/* Left Pane: Job List */}
         <div className="col-span-12 lg:col-span-4 flex flex-col h-[calc(100vh-280px)] min-h-125 lg:h-full bg-background/50 rounded-2xl overflow-hidden border border-border">
           <div className="p-4 border-b border-border bg-card-hover shrink-0">
-            <h1 className="font-headline text-xl text-foreground">Active Roles</h1>
+            <h1 className="font-headline text-xl text-foreground">
+              {t('jobs.public.activeRoles')}
+            </h1>
             <p className="text-xs text-muted-foreground mt-1">
-              {totalJobs} open position{totalJobs === 1 ? '' : 's'}
+              {positionCountLabel}
             </p>
           </div>
-          
+
           <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
             {jobs.length === 0 ? (
               <div className="text-center p-8 text-muted-foreground text-sm">
-                No active jobs found.
+                {t('jobs.public.noActiveJobs')}
               </div>
             ) : (
               jobs.map((job: Job) => (
@@ -167,7 +186,7 @@ export const JobsView: React.FC<JobsViewProps> = ({ initialData }) => {
       <SlideOver
         isOpen={isMobileSlideOverOpen && !!selectedJob}
         onClose={handleCloseSlideOver}
-        title={selectedJob?.title || "Job Details"}
+        title={selectedJob?.title || t('jobs.public.jobDetails')}
         width="max-w-4xl"
       >
         <div className="h-full bg-card">

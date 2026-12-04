@@ -1,54 +1,55 @@
-"use client";
+'use client';
 
-import { type SubmitEvent, useEffect, useRef, useState } from "react";
-import { isAxiosError } from "axios";
-import { MdPerson, MdPersonSearch, MdRefresh, MdSearch } from "react-icons/md";
+import { type SubmitEvent, useEffect, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
+import { MdPerson, MdPersonSearch, MdRefresh, MdSearch } from 'react-icons/md';
 import type {
   Machine,
   MachineCategory,
   SearchByMachineIdParams,
   SearchByMachineIdExperienceLevel,
   WorkerProfileSearchResultDto,
-} from "@/shared/api/generated/model";
-import { useGetMatchingCriteria } from "@/shared/api/generated/jobs/jobs";
-import { CandidateCard } from "./CandidateCard";
-import { useGetMachineCategories } from "@/shared/api/generated/machine-categories/machine-categories";
-import { useGetMachines } from "@/shared/api/generated/machines/machines";
-import { useSearchByMachineId } from "@/shared/api/generated/worker-profiles/worker-profiles";
-import { CountryCitySelect } from "@/shared/components/ui/CountryCitySelect";
-import { Button } from "@/shared/components/ui/Button";
-import { EmptyState } from "@/shared/components/ui/EmptyState";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { Select } from "@/shared/components/ui/Select";
-import { WorkerProfileSlideOver } from "@/features/worker-profiles/components/WorkerProfileSlideOver";
-import { getApiError } from "@/shared/utils/error";
+} from '@/shared/api/generated/model';
+import { useGetMatchingCriteria } from '@/shared/api/generated/jobs/jobs';
+import { CandidateCard } from './CandidateCard';
+import { useGetMachineCategories } from '@/shared/api/generated/machine-categories/machine-categories';
+import { useGetMachines } from '@/shared/api/generated/machines/machines';
+import { useSearchByMachineId } from '@/shared/api/generated/worker-profiles/worker-profiles';
+import { CountryCitySelect } from '@/shared/components/ui/CountryCitySelect';
+import { Button } from '@/shared/components/ui/Button';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { Select } from '@/shared/components/ui/Select';
+import { WorkerProfileSlideOver } from '@/features/worker-profiles/components/WorkerProfileSlideOver';
+import { getApiError } from '@/shared/utils/error';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
 const PAGE_SIZE = 10;
 
-const EXPERIENCE_LEVEL_OPTIONS: {
-  label: string;
-  value: SearchByMachineIdExperienceLevel;
-}[] = [
-  { value: "ENTRY_LEVEL", label: "Entry level" },
-  { value: "SKILLED", label: "Skilled" },
-  { value: "SENIOR", label: "Senior" },
-  { value: "EXPERT", label: "Expert" },
+const EXPERIENCE_LEVEL_OPTIONS: SearchByMachineIdExperienceLevel[] = [
+  'ENTRY_LEVEL',
+  'SKILLED',
+  'SENIOR',
+  'EXPERT',
 ];
 
-type SearchFilters = Omit<SearchByMachineIdParams, "page" | "limit">;
+type SearchFilters = Omit<SearchByMachineIdParams, 'page' | 'limit'>;
 
 interface CandidateSearchViewProps {
   jobId?: string;
 }
 
 export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
-  const [machineCategoryId, setMachineCategoryId] = useState("");
-  const [machineId, setMachineId] = useState("");
+  const t = useTranslations();
+  const locale = useLocale();
+  const [machineCategoryId, setMachineCategoryId] = useState('');
+  const [machineId, setMachineId] = useState('');
   const [experienceLevel, setExperienceLevel] = useState<
-    SearchByMachineIdExperienceLevel | ""
-  >("");
-  const [country, setCountry] = useState("");
-  const [city, setCity] = useState("");
+    SearchByMachineIdExperienceLevel | ''
+  >('');
+  const [country, setCountry] = useState('');
+  const [city, setCity] = useState('');
   const [appliedFilters, setAppliedFilters] = useState<SearchFilters | null>(
     null,
   );
@@ -66,7 +67,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
     isError: isMatchingCriteriaError,
     error: matchingCriteriaError,
     refetch: refetchMatchingCriteria,
-  } = useGetMatchingCriteria(jobId ?? "", {
+  } = useGetMatchingCriteria(jobId ?? '', {
     query: { enabled: Boolean(jobId) },
   });
   const matchingCriteria = matchingCriteriaResponse?.data;
@@ -176,15 +177,15 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
 
   const handleCountryChange = (nextCountry: string) => {
     setCountry(nextCountry);
-    setCity("");
+    setCity('');
   };
 
   const clearFilters = () => {
-    setMachineCategoryId("");
-    setMachineId("");
-    setExperienceLevel("");
-    setCountry("");
-    setCity("");
+    setMachineCategoryId('');
+    setMachineId('');
+    setExperienceLevel('');
+    setCountry('');
+    setCity('');
     setAppliedFilters(null);
     setPage(1);
   };
@@ -197,10 +198,10 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         </div>
         <div>
           <h1 className="text-2xl font-headline font-semibold tracking-tight text-foreground">
-            Find Candidates
+            {t('companies.candidateSearch.title')}
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Discover workers by machine experience and location.
+            {t('companies.candidateSearch.subtitle')}
           </p>
         </div>
       </header>
@@ -211,57 +212,66 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Select
-            label="Machine category"
+            label={t('jobs.form.categoryLabel').replace(' *', '')}
             value={machineCategoryId}
             disabled={isLoadingCategories || isApplyingJobCriteria}
             onChange={(event) => {
               setMachineCategoryId(event.target.value);
-              setMachineId("");
+              setMachineId('');
             }}
             options={[
-              { label: "All categories", value: "" },
+              {
+                label: t('companies.candidateSearch.allCategories'),
+                value: '',
+              },
               ...categories.map((category) => ({
-                label: category.nameEn,
+                label: getLocalizedField(category, 'name', locale),
                 value: category.id,
               })),
             ]}
           />
           <Select
-            label="Machine"
+            label={t('jobs.form.machineLabel').replace(' *', '')}
             value={machineId}
             disabled={isLoadingMachines || isApplyingJobCriteria}
             onChange={(event) => setMachineId(event.target.value)}
             options={[
               {
                 label: machineCategoryId
-                  ? "Any machine in this category"
-                  : "Select a machine",
-                value: "",
+                  ? t('companies.candidateSearch.anyMachineInCategory')
+                  : t('companies.candidateSearch.selectMachine'),
+                value: '',
               },
               ...filteredMachines.map((machine) => ({
-                label: machine.nameEn,
+                label: getLocalizedField(machine, 'name', locale),
                 value: machine.id,
               })),
             ]}
           />
           <Select
-            label="Minimum experience"
+            label={t('jobs.form.experienceLabel').replace(' *', '')}
             value={experienceLevel}
             disabled={isApplyingJobCriteria}
             onChange={(event) =>
               setExperienceLevel(
-                event.target.value as SearchByMachineIdExperienceLevel | "",
+                event.target.value as SearchByMachineIdExperienceLevel | '',
               )
             }
             options={[
-              { label: "Any experience level", value: "" },
-              ...EXPERIENCE_LEVEL_OPTIONS,
+              {
+                label: t('companies.candidateSearch.anyExperienceLevel'),
+                value: '',
+              },
+              ...EXPERIENCE_LEVEL_OPTIONS.map((value) => ({
+                value,
+                label: t(`enums.experienceLevel.${value}`),
+              })),
             ]}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <CountryCitySelect
-              countryLabel="Country"
-              cityLabel="City"
+              countryLabel={t('jobs.form.countryLabel').replace(' *', '')}
+              cityLabel={t('jobs.form.cityLabel').replace(' *', '')}
               country={country}
               city={city}
               onCountryChange={handleCountryChange}
@@ -276,7 +286,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
             role="alert"
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
           >
-            <span>Failed to load machine filters.</span>
+            <span>{t('companies.candidateSearch.failedToLoadFilters')}</span>
             <Button
               type="button"
               variant="outline"
@@ -286,14 +296,14 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
                 if (isMachinesError) void refetchMachines();
               }}
             >
-              Try again
+              {t('companies.candidateSearch.tryAgain')}
             </Button>
           </div>
         )}
 
         <div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            Select a machine category or a machine to start searching.
+            {t('companies.candidateSearch.selectCriteria')}
           </p>
           <div className="flex gap-2">
             <Button
@@ -310,7 +320,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
                   !appliedFilters)
               }
             >
-              Clear
+              {t('companies.candidateSearch.clear')}
             </Button>
             <Button
               type="submit"
@@ -323,7 +333,9 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
                 isLoadingMachines
               }
             >
-              {isSearching ? "Searching..." : "Search candidates"}
+              {isSearching
+                ? t('companies.candidateSearch.searching')
+                : t('companies.candidateSearch.searchCandidates')}
             </Button>
           </div>
         </div>
@@ -332,7 +344,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       {jobId && isLoadingMatchingCriteria ? (
         <div
           className="space-y-3"
-          aria-label="Loading job matching criteria"
+          aria-label={t('companies.candidateSearch.loadingMatchingCriteria')}
           aria-busy
         >
           <div className="h-20 animate-pulse rounded-xl border border-border/60 bg-card" />
@@ -342,12 +354,12 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         matchingCriteriaAccessDenied ? (
           <EmptyState
             icon={<MdPerson className="text-3xl" />}
-            title="Job matching requires a Pro or Enterprise plan"
+            title={t('companies.candidateSearch.jobMatchingPlanTitle')}
             description={getApiError(
               matchingCriteriaError,
-              "Your company's plan does not include job matching.",
+              t('companies.candidateSearch.jobMatchingPlanDescription'),
             )}
-            actionText="View plans"
+            actionText={t('companies.candidateSearch.viewPlans')}
             actionHref="/dashboard/company/billing"
           />
         ) : (
@@ -358,7 +370,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
             <p className="mb-3 font-medium text-destructive">
               {getApiError(
                 matchingCriteriaError,
-                "Failed to load job matching criteria.",
+                t('companies.candidateSearch.failedLoadMatching'),
               )}
             </p>
             <Button
@@ -367,14 +379,14 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
               leftIcon={<MdRefresh />}
               onClick={() => void refetchMatchingCriteria()}
             >
-              Try again
+              {t('companies.candidateSearch.tryAgain')}
             </Button>
           </div>
         )
       ) : jobId && matchingCriteria && appliedJobId !== jobId ? (
         <div
           className="space-y-3"
-          aria-label="Applying job matching criteria"
+          aria-label={t('companies.candidateSearch.applyingMatchingCriteria')}
           aria-busy
         >
           <div className="h-20 animate-pulse rounded-xl border border-border/60 bg-card" />
@@ -383,12 +395,18 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       ) : appliedFilters === null ? (
         <EmptyState
           icon={<MdPersonSearch className="text-3xl" />}
-          title="Search for candidates"
-          description="Choose a machine category or machine, add optional filters, and search to see matching worker profiles."
+          title={t('companies.candidateSearch.searchForCandidates')}
+          description={t(
+            'companies.candidateSearch.searchForCandidatesDescription',
+          )}
           className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card p-10 text-center shadow-sm md:p-14"
         />
       ) : isSearching ? (
-        <div className="space-y-3" aria-label="Loading candidates" aria-busy>
+        <div
+          className="space-y-3"
+          aria-label={t('companies.candidateSearch.loadingCandidates')}
+          aria-busy
+        >
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
@@ -406,12 +424,12 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         accessDenied ? (
           <EmptyState
             icon={<MdPerson className="text-3xl" />}
-            title="Candidate search requires a Pro or Enterprise plan"
+            title={t('companies.candidateSearch.candidateSearchPlanTitle')}
             description={getApiError(
               searchError,
-              "Your company's plan does not include candidate search.",
+              t('companies.candidateSearch.candidateSearchPlanDescription'),
             )}
-            actionText="View plans"
+            actionText={t('companies.candidateSearch.viewPlans')}
             actionHref="/dashboard/company/billing"
           />
         ) : (
@@ -420,7 +438,10 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
             className="rounded-2xl border border-destructive/20 bg-card p-8 text-center shadow-sm"
           >
             <p className="mb-3 font-medium text-destructive">
-              {getApiError(searchError, "Failed to search candidates.")}
+              {getApiError(
+                searchError,
+                t('companies.candidateSearch.failedSearchCandidates'),
+              )}
             </p>
             <Button
               type="button"
@@ -428,16 +449,18 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
               leftIcon={<MdRefresh />}
               onClick={() => void refetchSearch()}
             >
-              Try again
+              {t('companies.candidateSearch.tryAgain')}
             </Button>
           </div>
         )
       ) : candidates.length === 0 ? (
         <EmptyState
           icon={<MdPerson className="text-3xl" />}
-          title="No matching candidates found"
-          description="Try broadening your criteria or choosing a different machine or location."
-          actionText="Clear filters"
+          title={t('companies.candidateSearch.noMatchingCandidates')}
+          description={t(
+            'companies.candidateSearch.noMatchingCandidatesDescription',
+          )}
+          actionText={t('companies.candidateSearch.clearFilters')}
           onAction={clearFilters}
         />
       ) : (

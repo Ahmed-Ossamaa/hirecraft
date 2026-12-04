@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/shared/i18n/LocalizedLink';
 import Image from 'next/image';
 import {
   MdBookmark,
@@ -22,8 +22,12 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { formatTimeAgo } from '@/shared/utils/date-utils';
 import type { SavedJobResponseDto } from '@/shared/api/generated/model';
 import { getApiError } from '@/shared/utils/error';
+import { useTranslations, useLocale } from 'next-intl';
 
 export const SavedJobsList: React.FC = () => {
+  const t = useTranslations();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? ('rtl' as const) : ('ltr' as const);
   const [page, setPage] = useState(1);
   const limit = 10;
 
@@ -75,12 +79,15 @@ export const SavedJobsList: React.FC = () => {
 
   if (isError) {
     return (
-      <div className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center">
+      <div
+        dir={dir}
+        className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center"
+      >
         <p className="text-red-500 font-medium mb-1">
-          Failed to load saved jobs.
+          {t('dashboard.savedJobsList.loadFailed')}
         </p>
         <p className="text-sm text-muted-foreground">
-          {getApiError(error, 'Please try again later.')}
+          {getApiError(error, t('dashboard.savedJobsList.tryAgain'))}
         </p>
       </div>
     );
@@ -91,20 +98,19 @@ export const SavedJobsList: React.FC = () => {
       <EmptyState
         icon={<MdBookmark className="text-3xl text-primary" />}
         iconWrapperClassName="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4"
-        title="No Saved Jobs Yet"
-        description="Keep track of roles you're interested in. Save jobs from the browse jobs page to quickly review and apply later."
-        actionText="Browse Jobs"
+        title={t('dashboard.savedJobsList.emptyTitle')}
+        description={t('dashboard.savedJobsList.emptyDescription')}
+        actionText={t('dashboard.savedJobsList.browseJobs')}
         actionHref="/jobs"
       />
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div dir={dir} className="space-y-6">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-muted-foreground">
-          Showing <span className="text-foreground font-semibold">{total}</span>{' '}
-          saved {total === 1 ? 'role' : 'roles'}
+          {t('dashboard.savedJobsList.count', { count: total })}
         </p>
       </div>
 
@@ -127,7 +133,10 @@ export const SavedJobsList: React.FC = () => {
                       <div className="w-11 h-11 rounded-xl overflow-hidden border border-border bg-input shrink-0 mt-0.5">
                         <Image
                           src={job.companyLogo}
-                          alt={job.companyName || 'Company Logo'}
+                          alt={
+                            job.companyName ||
+                            t('dashboard.savedJobsList.unknownCompany')
+                          }
                           width={44}
                           height={44}
                           className="w-full h-full object-cover"
@@ -141,13 +150,17 @@ export const SavedJobsList: React.FC = () => {
 
                     <div className="min-w-0 flex-1">
                       <h3 className="font-headline font-semibold text-base sm:text-lg text-foreground group-hover:text-primary transition-colors truncate">
-                        <Link href={`/jobs?jobId=${item.jobId}`}>
-                          {job?.title || 'Job Opportunity'}
+                        <Link href={`/jobs?jobId=${item.jobId}`} dir="auto">
+                          {job?.title ||
+                            t('dashboard.savedJobsList.jobOpportunity')}
                         </Link>
                       </h3>
 
                       <div className="flex items-center text-xs sm:text-sm text-muted-foreground font-medium flex-wrap gap-x-2 gap-y-1 mt-0.5">
-                        <span>{job?.companyName || 'Unknown Company'}</span>
+                        <span dir="auto">
+                          {job?.companyName ||
+                            t('dashboard.savedJobsList.unknownCompany')}
+                        </span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
                           <MdLocationOn className="shrink-0 text-muted-foreground" />
@@ -155,25 +168,33 @@ export const SavedJobsList: React.FC = () => {
                         </span>
                         <span>•</span>
                         <span className="text-xs text-muted-foreground/80 font-mono">
-                          Saved {formatTimeAgo(item.createdAt)}
+                          {t('dashboard.savedJobsList.saved', {
+                            time: formatTimeAgo(item.createdAt, locale),
+                          })}
                         </span>
                       </div>
                     </div>
                   </div>
 
                   {/* Badges */}
-                  <div className="flex flex-wrap gap-2 pt-1 pl-0 sm:pl-14">
+                  <div className="flex flex-wrap gap-2 pt-1 ps-0 sm:ps-14">
                     {job?.jobType && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-input border border-border text-[11px] font-mono text-foreground uppercase">
                         <MdWorkOutline className="text-primary text-xs" />
-                        {job.jobType}
+                        {t(`enums.jobType.${job.jobType}`)}
                       </span>
                     )}
 
-                    {job?.machineNameEn && (
+                    {(job?.machineNameEn || job?.machineNameAr) && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-card-hover border border-border text-[11px] font-mono text-foreground uppercase">
                         <MdPrecisionManufacturing className="text-primary text-xs" />
-                        {job.machineNameEn}
+                        <span dir="auto">
+                          {(locale === 'ar'
+                            ? job.machineNameAr
+                            : job.machineNameEn) ||
+                            job.machineNameEn ||
+                            job.machineNameAr}
+                        </span>
                       </span>
                     )}
 
@@ -194,8 +215,9 @@ export const SavedJobsList: React.FC = () => {
                     className="p-0 m-0"
                     onClick={(e) => handleUnsave(item.jobId, e)}
                     disabled={isPending || isRemoving}
-                    title="Remove from saved jobs"
-                    aria-label="Remove from saved jobs"
+                    title={t('dashboard.savedJobsList.remove')}
+                    aria-label={t('dashboard.savedJobsList.remove')}
+                    aria-busy={isRemoving}
                   >
                     <MdBookmark className="text-lg text-primary  hover:text-red-500 p-0" />
                   </Button>
@@ -208,9 +230,11 @@ export const SavedJobsList: React.FC = () => {
                       variant="primary"
                       size="sm"
                       className="w-full sm:w-auto"
-                      rightIcon={<MdArrowForward className="text-sm" />}
+                      rightIcon={
+                        <MdArrowForward className="text-sm rtl:rotate-180" />
+                      }
                     >
-                      View & Apply
+                      {t('dashboard.savedJobsList.viewApply')}
                     </Button>
                   </Link>
                 </div>

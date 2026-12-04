@@ -1,23 +1,23 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import { useDebounce } from "use-debounce";
-import { useGetUsers } from "@/shared/api/generated/admin-manage-users/admin-manage-users";
+import { useState } from 'react';
+import Image from 'next/image';
+import { useDebounce } from 'use-debounce';
+import { useGetUsers } from '@/shared/api/generated/admin-manage-users/admin-manage-users';
 import {
   AdminUserResponseDto,
   GetUsersUserType,
-} from "@/shared/api/generated/model";
-import { TableSkeleton } from "@/shared/components/ui/TableSkeleton";
-import { EmptyState } from "@/shared/components/ui/EmptyState";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { Button } from "@/shared/components/ui/Button";
-import { Tabs } from "@/shared/components/ui/Tabs";
-import { AdminUserFilters } from "./AdminUserFilters";
-import { AdminBanUserModal } from "./AdminBanUserModal";
-import { AdminUserDetailsModal } from "./AdminUserDetailsModal";
-import { WorkerProfileSlideOver } from "@/features/worker-profiles/components/WorkerProfileSlideOver";
-import { useAdminMutations } from "../../hooks/useAdminMutations";
+} from '@/shared/api/generated/model';
+import { TableSkeleton } from '@/shared/components/ui/TableSkeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { Button } from '@/shared/components/ui/Button';
+import { Tabs } from '@/shared/components/ui/Tabs';
+import { AdminUserFilters } from './AdminUserFilters';
+import { AdminBanUserModal } from './AdminBanUserModal';
+import { AdminUserDetailsModal } from './AdminUserDetailsModal';
+import { WorkerProfileSlideOver } from '@/features/worker-profiles/components/WorkerProfileSlideOver';
+import { useAdminMutations } from '../../hooks/useAdminMutations';
 import {
   MdLock,
   MdLockOpen,
@@ -25,33 +25,40 @@ import {
   MdVerified,
   MdDangerous,
   MdGroup,
-} from "react-icons/md";
+} from 'react-icons/md';
+import { useTranslations, useLocale } from 'next-intl';
 
 export function AdminUsersTable() {
+  const t = useTranslations();
+  const locale = useLocale();
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounce(search, 400);
-  const [userType, setUserType] = useState("ALL");
-  const [banStatus, setBanStatus] = useState("ALL");
-  const [emailVerified, setEmailVerified] = useState("ALL");
+  const [userType, setUserType] = useState('ALL');
+  const [banStatus, setBanStatus] = useState('ALL');
+  const [emailVerified, setEmailVerified] = useState('ALL');
 
-  const [selectedUser, setSelectedUser] = useState<AdminUserResponseDto | null>(null);
-  const [selectedWorkerProfileId, setSelectedWorkerProfileId] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<AdminUserResponseDto | null>(
+    null,
+  );
+  const [selectedWorkerProfileId, setSelectedWorkerProfileId] = useState<
+    string | null
+  >(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isBanModalOpen, setIsBanModalOpen] = useState(false);
 
   const { banUser, isBanningUser } = useAdminMutations();
 
   const isBannedParam =
-    banStatus === "BANNED" ? true : banStatus === "ACTIVE" ? false : undefined;
+    banStatus === 'BANNED' ? true : banStatus === 'ACTIVE' ? false : undefined;
   const isEmailVerifiedParam =
-    emailVerified === "VERIFIED"
+    emailVerified === 'VERIFIED'
       ? true
-      : emailVerified === "UNVERIFIED"
-      ? false
-      : undefined;
+      : emailVerified === 'UNVERIFIED'
+        ? false
+        : undefined;
   const userTypeParam =
-    userType !== "ALL" ? (userType as GetUsersUserType) : undefined;
+    userType !== 'ALL' ? (userType as GetUsersUserType) : undefined;
   const isEmployerTab = userType === GetUsersUserType.EMPLOYER;
 
   const { data, isLoading, isError } = useGetUsers(
@@ -67,7 +74,7 @@ export function AdminUsersTable() {
       query: {
         staleTime: 60 * 1000,
       },
-    }
+    },
   );
 
   const users = (data?.data?.data as AdminUserResponseDto[]) || [];
@@ -75,9 +82,9 @@ export function AdminUsersTable() {
   const totalPages = data?.data?.totalPages || 1;
 
   const handleResetFilters = () => {
-    setSearch("");
-    setBanStatus("ALL");
-    setEmailVerified("ALL");
+    setSearch('');
+    setBanStatus('ALL');
+    setEmailVerified('ALL');
     setPage(1);
   };
 
@@ -94,9 +101,7 @@ export function AdminUsersTable() {
   const handleConfirmBan = (willBan: boolean) => {
     if (!selectedUser) return;
     banUser(selectedUser.id, { isBanned: willBan }, () => {
-      setSelectedUser((prev) =>
-        prev ? { ...prev, isBanned: willBan } : null,
-      );
+      setSelectedUser((prev) => (prev ? { ...prev, isBanned: willBan } : null));
       setIsBanModalOpen(false);
     });
   };
@@ -105,10 +110,10 @@ export function AdminUsersTable() {
     <div className="space-y-4">
       <Tabs
         tabs={[
-          { id: "ALL", label: "All Users" },
-          { id: GetUsersUserType.EMPLOYER, label: "Employers" },
-          { id: GetUsersUserType.CANDIDATE, label: "Candidates" },
-          { id: GetUsersUserType.PLATFORM_ADMIN, label: "Admins" },
+          { id: 'ALL', label: t('dashboard.allUsers') },
+          { id: GetUsersUserType.EMPLOYER, label: t('dashboard.employers') },
+          { id: GetUsersUserType.CANDIDATE, label: t('dashboard.candidates') },
+          { id: GetUsersUserType.PLATFORM_ADMIN, label: t('dashboard.admins') },
         ]}
         activeTab={userType}
         onTabChange={(id) => {
@@ -140,30 +145,36 @@ export function AdminUsersTable() {
         <TableSkeleton rows={8} />
       ) : isError ? (
         <div className="p-8 text-center rounded-2xl border border-destructive/20 bg-destructive/10 text-destructive text-sm">
-          Failed to load users list. Please refresh or try again.
+          {t('admin.ui.failedToLoadUsersListPleaseRefreshOrTryAgain')}
         </div>
       ) : users.length === 0 ? (
         <EmptyState
           icon={<MdGroup className="text-3xl text-muted-foreground" />}
-          title="No users found"
-          description="Try adjusting your search criteria or resetting filters."
+          title={t('admin.ui.noUsersFound')}
+          description={t('admin.ui.adjustUserFilters')}
         />
       ) : (
         <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs whitespace-nowrap">
+            <table className="w-full text-start text-xs whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase tracking-wider font-mono text-[10px]">
                 <tr>
-                  <th className="px-5 py-3.5">User</th>
-                  <th className="px-5 py-3.5">Role</th>
-                  {isEmployerTab && <th className="px-5 py-3.5">Company</th>}
-                  <th className="px-5 py-3.5">Email Status</th>
-                  <th className="px-5 py-3.5">Account Status</th>
-                  <th className="px-5 py-3.5">Registered</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
+                  <th className="px-8 py-3.5">{t('dashboard.user')}</th>
+                  <th className="px-5 py-3.5">{t('dashboard.role')}</th>
+                  {isEmployerTab && (
+                    <th className="px-5 py-3.5">{t('dashboard.company')}</th>
+                  )}
+                  <th className="px-5 py-3.5">{t('dashboard.emailStatus')}</th>
+                  <th className="px-5 py-3.5">
+                    {t('dashboard.accountStatus')}
+                  </th>
+                  <th className="px-5 py-3.5">{t('dashboard.registered')}</th>
+                  <th className="px-5 py-3.5 text-end">
+                    {t('dashboard.actions')}
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border/60 text-start">
                 {users.map((user) => (
                   <tr
                     key={user.id}
@@ -191,23 +202,27 @@ export function AdminUsersTable() {
                           {user.workerProfileId ? (
                             <button
                               type="button"
-                              onClick={() => setSelectedWorkerProfileId(user.workerProfileId ?? null)}
-                              className="font-semibold text-foreground hover:text-primary hover:underline text-left cursor-pointer inline-flex items-center gap-1.5 group"
-                              title="View Public Worker Profile"
+                              onClick={() =>
+                                setSelectedWorkerProfileId(
+                                  user.workerProfileId ?? null,
+                                )
+                              }
+                              className="font-semibold text-foreground hover:text-primary hover:underline text-start cursor-pointer inline-flex items-start gap-1.5 group"
+                              title={t('admin.ui.viewPublicWorkerProfile')}
                             >
-                              <span>
+                              <span className="flex items-start">
                                 {user.firstName} {user.lastName}
                               </span>
                               <span className="text-[10px] font-normal px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 opacity-0 group-hover:opacity-100 transition-opacity">
-                                Profile
+                                {t('admin.ui.profile')}
                               </span>
                             </button>
                           ) : (
-                            <div className="font-semibold text-foreground">
+                            <div className="flex items-start font-semibold text-foreground">
                               {user.firstName} {user.lastName}
                             </div>
                           )}
-                          <div className="text-muted-foreground text-[11px]">
+                          <div className="flex items-start text-muted-foreground text-[11px]">
                             {user.email}
                           </div>
                         </div>
@@ -216,7 +231,7 @@ export function AdminUsersTable() {
 
                     <td className="px-5 py-3.5">
                       <span className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-muted-foreground border border-border">
-                        {user.userType}
+                        {t(`userMenu.roles.${user.userType}`)}
                       </span>
                     </td>
 
@@ -229,7 +244,7 @@ export function AdminUsersTable() {
                             </span>
                             {user.companyRole && (
                               <span className="text-[10px] text-muted-foreground font-mono">
-                                {user.companyRole}
+                                {t(`userMenu.roles.${user.companyRole}`)}
                               </span>
                             )}
                           </div>
@@ -242,11 +257,12 @@ export function AdminUsersTable() {
                     <td className="px-5 py-3.5">
                       {user.isEmailVerified ? (
                         <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                          <MdVerified className="text-xs" /> Verified
+                          <MdVerified className="text-xs" />{' '}
+                          {t('dashboard.verified')}
                         </span>
                       ) : (
                         <span className="text-[11px] text-amber-500 font-medium">
-                          Unverified
+                          {t('dashboard.unverified')}
                         </span>
                       )}
                     </td>
@@ -254,40 +270,45 @@ export function AdminUsersTable() {
                     <td className="px-5 py-3.5">
                       {user.isBanned ? (
                         <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20 font-medium">
-                          <MdDangerous className="text-xs" /> Banned
+                          <MdDangerous className="text-xs" />{' '}
+                          {t('dashboard.banned')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium">
-                          Active
+                          {t('admin.ui.active')}
                         </span>
                       )}
                     </td>
 
                     <td className="px-5 py-3.5 text-muted-foreground text-[11px]">
-                      {new Date(user.createdAt).toLocaleDateString()}
+                      {new Date(user.createdAt).toLocaleDateString(locale)}
                     </td>
 
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-5 py-3.5 text-end">
                       <div className="inline-flex items-center gap-2">
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleOpenDetails(user)}
                           className="h-8 px-2 text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                          title="View Details"
+                          title={t('admin.ui.viewDetails')}
                         >
                           <MdVisibility className="text-sm" />
                         </Button>
                         <Button
-                          variant='ghost'
+                          variant="ghost"
                           size="icon"
                           onClick={() => handleOpenBanModal(user)}
                           className="px-2 text-xs flex items-center"
-                          title={user.isBanned ? "Unban User" : "Ban User"}
+                          title={
+                            user.isBanned
+                              ? t('admin.ui.unbanUser')
+                              : t('admin.ui.banUser')
+                          }
                         >
                           {user.isBanned ? (
                             <>
-                              <MdLockOpen className="text-sm" /> 
+                              <MdLockOpen className="text-sm" />
                             </>
                           ) : (
                             <>
@@ -305,7 +326,8 @@ export function AdminUsersTable() {
 
           <div className="px-5 py-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
             <div>
-              Showing {users.length} of {total} registered users
+              {t('admin.ui.showing')} {users.length} {t('admin.ui.of')} {total}{' '}
+              {t('admin.ui.registeredUsers')}
             </div>
             <Pagination
               currentPage={page}
@@ -333,7 +355,9 @@ export function AdminUsersTable() {
           setIsDetailsOpen(false);
           setIsBanModalOpen(true);
         }}
-        onViewWorkerProfile={(profileId) => setSelectedWorkerProfileId(profileId)}
+        onViewWorkerProfile={(profileId) =>
+          setSelectedWorkerProfileId(profileId)
+        }
       />
 
       <WorkerProfileSlideOver

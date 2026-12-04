@@ -1,19 +1,23 @@
-"use client";
+'use client';
 
-import React, { useRef } from "react";
-import Image from "next/image";
-import { MdPerson, MdUpload, MdDelete } from "react-icons/md";
+import React, { useRef } from 'react';
+import Image from 'next/image';
+import { MdPerson, MdUpload, MdDelete } from 'react-icons/md';
 import {
   useUploadAvatar,
   useRemoveAvatar,
   useGetProfile,
-} from "@/shared/api/generated/users/users";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { toast } from "sonner";
-import { Button } from "@/shared/components/ui/Button";
-import { getApiError } from "@/shared/utils/error";
+} from '@/shared/api/generated/users/users';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { toast } from 'sonner';
+import { Button } from '@/shared/components/ui/Button';
+import { getApiError } from '@/shared/utils/error';
+import { useTranslations, useLocale } from 'next-intl';
 
 export const AvatarUpload: React.FC = () => {
+  const t = useTranslations();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? ('rtl' as const) : ('ltr' as const);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const uploadAvatarMutation = useUploadAvatar();
@@ -29,13 +33,13 @@ export const AvatarUpload: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+    if (!file.type.startsWith('image/')) {
+      toast.error(t('dashboard.avatar.invalidFile'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be less than 5MB");
+      toast.error(t('dashboard.avatar.tooLarge'));
       return;
     }
 
@@ -43,7 +47,7 @@ export const AvatarUpload: React.FC = () => {
       await uploadAvatarMutation.mutateAsync({
         data: { image: file as any },
       });
-      toast.success("Avatar uploaded successfully");
+      toast.success(t('dashboard.avatar.uploaded'));
 
       // Refetch profile to get the new avatar URL
       const res = await refetch();
@@ -51,33 +55,37 @@ export const AvatarUpload: React.FC = () => {
         setAuth(res.data.data as any, organizationId, companyRole);
       }
     } catch (error) {
-      toast.error(getApiError(error, "Failed to upload avatar"));
+      toast.error(getApiError(error, t('dashboard.avatar.uploadFailed')));
     }
   };
 
   const handleRemove = async () => {
     try {
       await removeAvatarMutation.mutateAsync();
-      toast.success("Avatar removed successfully");
+      toast.success(t('dashboard.avatar.removed'));
 
       const res = await refetch();
       if (res.data?.data) {
         setAuth(res.data.data as any, organizationId, companyRole);
       }
     } catch (error) {
-      toast.error(getApiError(error, "Failed to remove avatar"));
+      toast.error(getApiError(error, t('dashboard.avatar.removeFailed')));
     }
   };
 
   return (
-    <div className="flex items-center gap-6 mb-8 pb-8 border-b border-border/50">
+    <div
+      dir={dir}
+      className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-8 pb-8 border-b border-border/50"
+    >
       <div className="relative group">
         <div className="w-24 h-24 rounded-full bg-input border-2 border-border overflow-hidden flex items-center justify-center text-muted-foreground shrink-0 relative">
           {user?.avatarURL ? (
             <Image
               src={user.avatarURL}
-              alt="Avatar"
+              alt={t('dashboard.avatar.title')}
               className="w-full h-full object-cover"
+              priority
               width={128}
               height={128}
             />
@@ -99,8 +107,9 @@ export const AvatarUpload: React.FC = () => {
             type="button"
             onClick={handleRemove}
             disabled={removeAvatarMutation.isPending}
-            className="absolute -top-1 -right-1 w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-md transition-colors"
-            title="Remove avatar"
+            className="absolute -top-1 -end-1 w-7 h-7 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-md transition-colors"
+            title={t('dashboard.avatar.remove')}
+            aria-label={t('dashboard.avatar.remove')}
           >
             <MdDelete className="text-sm" />
           </button>
@@ -109,10 +118,10 @@ export const AvatarUpload: React.FC = () => {
 
       <div>
         <h3 className="font-semibold text-foreground text-sm">
-          Profile Picture
+          {t('dashboard.avatar.title')}
         </h3>
         <p className="text-xs text-muted-foreground mt-1 mb-3">
-          JPG or PNG. Max size of 5MB.
+          {t('dashboard.avatar.requirements')}
         </p>
         <input
           type="file"
@@ -123,13 +132,14 @@ export const AvatarUpload: React.FC = () => {
         />
         <div className="flex gap-3">
           <Button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadAvatarMutation.isPending}
             variant="outline"
           >
             {uploadAvatarMutation.isPending
-              ? "Uploading..."
-              : "Upload new photo"}
+              ? t('dashboard.avatar.uploading')
+              : t('dashboard.avatar.upload')}
           </Button>
         </div>
       </div>

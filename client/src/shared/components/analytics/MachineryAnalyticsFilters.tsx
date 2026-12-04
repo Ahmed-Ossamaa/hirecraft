@@ -1,7 +1,9 @@
-"use client";
+'use client';
 
-import type { Machine, MachineCategory } from "@/shared/api/generated/model";
-import { Select } from "@/shared/components/ui/Select";
+import type { Machine, MachineCategory } from '@/shared/api/generated/model';
+import { Select } from '@/shared/components/ui/Select';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
 interface MachineryAnalyticsFiltersProps {
   categories: MachineCategory[];
@@ -22,6 +24,8 @@ export function MachineryAnalyticsFilters({
   onCategoryChange,
   onMachineChange,
 }: MachineryAnalyticsFiltersProps) {
+  const t = useTranslations();
+  const locale = useLocale();
   const filteredMachines = selectedCategoryId
     ? machines.filter((machine) => machine.categoryId === selectedCategoryId)
     : machines;
@@ -29,27 +33,27 @@ export function MachineryAnalyticsFilters({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Select
-        label="Category"
+        label={t('marketAnalytics.filters.category')}
         value={selectedCategoryId}
         onChange={(event) => onCategoryChange(event.target.value)}
         disabled={isLoading}
         options={[
-          { label: "All categories", value: "" },
+          { label: t('marketAnalytics.filters.allCategories'), value: '' },
           ...categories.map((category) => ({
-            label: `${category.nameEn} / ${category.nameAr}`,
+            label: getLocalizedField(category, 'name', locale),
             value: category.id,
           })),
         ]}
       />
       <Select
-        label="Machine"
+        label={t('marketAnalytics.filters.machine')}
         value={selectedMachineId}
         onChange={(event) => onMachineChange(event.target.value)}
         disabled={isLoading || filteredMachines.length === 0}
         options={[
-          { label: "Top 10 machines", value: "" },
+          { label: t('marketAnalytics.filters.topMachines'), value: '' },
           ...filteredMachines.map((machine) => ({
-            label: `${machine.nameEn} / ${machine.nameAr}`,
+            label: getLocalizedField(machine, 'name', locale),
             value: machine.id,
           })),
         ]}

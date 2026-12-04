@@ -1,11 +1,11 @@
-import React from "react";
-import { Skeleton } from "./Skeleton";
+import React from 'react';
+import { Skeleton } from './Skeleton';
 
 export const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden animate-in fade-in duration-300">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm whitespace-nowrap">
+        <table className="w-full text-start text-sm whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
           <thead className="bg-muted/50 border-b border-border/60">
             <tr>
               <th className="px-6 py-4 font-medium text-muted-foreground w-1/3">
@@ -17,8 +17,8 @@ export const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
               <th className="px-6 py-4 font-medium text-muted-foreground w-1/4">
                 <Skeleton className="h-4 w-20" />
               </th>
-              <th className="px-6 py-4 font-medium text-muted-foreground text-right">
-                <Skeleton className="h-4 w-12 ml-auto" />
+              <th className="px-6 py-4 font-medium text-muted-foreground text-end">
+                <Skeleton className="h-4 w-12 ms-auto" />
               </th>
             </tr>
           </thead>
@@ -43,8 +43,8 @@ export const TableSkeleton = ({ rows = 5 }: { rows?: number }) => {
                 <td className="px-6 py-4">
                   <Skeleton className="h-6 w-20 rounded-full" />
                 </td>
-                <td className="px-6 py-4 text-right">
-                  <Skeleton className="h-8 w-8 rounded-lg ml-auto" />
+                <td className="px-6 py-4 text-end">
+                  <Skeleton className="h-8 w-8 rounded-lg ms-auto" />
                 </td>
               </tr>
             ))}

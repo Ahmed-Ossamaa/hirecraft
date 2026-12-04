@@ -1,13 +1,14 @@
-"use client";
+'use client';
 
-import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { MdSettings } from "react-icons/md";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { UserUserType } from "@/shared/api/generated/model";
-import { SidebarProfileMenu } from "./SidebarProfileMenu";
+import React, { useState, useRef, useEffect } from 'react';
+import Link from '@/shared/i18n/LocalizedLink';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { MdSettings } from 'react-icons/md';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { UserUserType } from '@/shared/api/generated/model';
+import { SidebarProfileMenu } from './SidebarProfileMenu';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface SidebarFooterProps {
   collapsed: boolean;
@@ -16,6 +17,7 @@ interface SidebarFooterProps {
 export function SidebarFooter({ collapsed }: SidebarFooterProps) {
   const pathname = usePathname();
   const { user, companyRole } = useAuthStore();
+  const t = useTranslations();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
@@ -29,8 +31,8 @@ export function SidebarFooter({ collapsed }: SidebarFooterProps) {
         setIsProfileMenuOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // Close profile menu on route change
@@ -39,18 +41,20 @@ export function SidebarFooter({ collapsed }: SidebarFooterProps) {
   }, [pathname]);
 
   const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "?";
+    ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase()
+    : '?';
 
-  const fullName = user ? `${user.firstName} ${user.lastName}` : "User";
+  const fullName = user
+    ? `${user.firstName} ${user.lastName}`
+    : t('userMenu.user');
 
   const roleDisplay = companyRole
-    ? companyRole.replace(/_/g, " ").toLocaleLowerCase()
+    ? t('userMenu.roles.' + companyRole)
     : user?.userType === UserUserType.EMPLOYER
-      ? "Employer"
+      ? t('userMenu.roles.EMPLOYER')
       : user?.userType === UserUserType.PLATFORM_ADMIN
-        ? "Super Admin"
-        : "Candidate";
+        ? t('userMenu.roles.PLATFORM_ADMIN')
+        : t('userMenu.roles.CANDIDATE');
 
   return (
     <div
@@ -73,8 +77,8 @@ export function SidebarFooter({ collapsed }: SidebarFooterProps) {
           <Link
             href="/dashboard/account-settings"
             className="w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card-hover transition-colors"
-            title="Account Settings"
-            aria-label="Account Settings"
+            title={t('dashboard.accountSettings')}
+            aria-label={t('dashboard.accountSettings')}
           >
             <MdSettings className="text-lg" />
           </Link>
@@ -83,14 +87,14 @@ export function SidebarFooter({ collapsed }: SidebarFooterProps) {
             onClick={() => setIsProfileMenuOpen((prev) => !prev)}
             className="cursor-pointer group focus:outline-none truncate"
             type="button"
-            aria-label="User account menu"
+            aria-label={t('userMenu.label')}
             title={fullName}
           >
             {user?.avatarURL ? (
               <div className="w-9 h-9 rounded-full overflow-hidden border border-border group-hover:border-primary transition-all shadow-sm">
                 <Image
                   src={user.avatarURL}
-                  alt="Profile"
+                  alt={t('userMenu.profileImage')}
                   className="w-full h-full object-cover"
                   width={36}
                   height={36}
@@ -108,15 +112,15 @@ export function SidebarFooter({ collapsed }: SidebarFooterProps) {
         <div className="flex items-center justify-between gap-1 p-1 rounded-lg hover:bg-card-hover transition-colors">
           <button
             onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-            className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer group"
+            className="flex items-center gap-2.5 min-w-0 flex-1 text-start cursor-pointer group"
             type="button"
-            aria-label="User account menu"
+            aria-label={t('userMenu.label')}
           >
             {user?.avatarURL ? (
               <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-border group-hover:border-primary/50 transition-colors">
                 <Image
                   src={user.avatarURL}
-                  alt="Profile"
+                  alt={t('userMenu.profileImage')}
                   className="w-full h-full object-cover"
                   width={36}
                   height={36}
@@ -143,8 +147,8 @@ export function SidebarFooter({ collapsed }: SidebarFooterProps) {
           <Link
             href="/dashboard/account-settings"
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-background border border-transparent hover:border-border transition-colors shrink-0"
-            title="Account Settings"
-            aria-label="Account Settings"
+            title={t('dashboard.accountSettings')}
+            aria-label={t('dashboard.accountSettings')}
           >
             <MdSettings className="text-lg" />
           </Link>

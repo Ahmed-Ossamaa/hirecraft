@@ -1,0 +1,77 @@
+{
+  "pages": {
+    "privacy": {
+      "back": "Back to home",
+      "badge": "Compliance & Data Protection",
+      "title": "Privacy Policy",
+      "effective": "Effective Date: October 27, 2026 · Last Updated: October 2026",
+      "toc": "Table of contents",
+      "sections": {
+        "overview": {
+          "title": "1. Overview & Scope",
+          "p1": "Technically (\"we,\" \"our,\" or \"us\") operates a specialized online job matching platform dedicated to connecting machine operators, CNC machinists, and industrial technicians with manufacturing plants.",
+          "p2": "This Privacy Policy explains how we collect, store, process, and protect your personal information when you visit our website, register an account, post job openings, or submit job applications."
+        },
+        "collection": {
+          "title": "2. Information We Collect",
+          "p1": "We collect information directly from you and automatically through your use of the platform:",
+          "items": {
+            "account": "Account information: Name, email address, password hash, user role (Candidate or Employer), and contact details.",
+            "operatorProfile": "Operator profiles: Work history, certifications, machine tool proficiencies (e.g., CNC 3-axis/5-axis, lathe, grinder), controller familiarity, location preferences, and uploaded resumes.",
+            "employerProfile": "Employer and plant information: Company name, plant locations, industry sector, job descriptions, compensation ranges, and team member accounts.",
+            "billing": "Billing data: When an employer subscribes to a hiring plan, payment processing is handled securely by our third-party payment partner (Stripe). Technically does not store credit card numbers or sensitive financial data on its servers.",
+            "technicalLogs": "Technical logs: IP address, browser type, device information, and interaction logs for security and performance optimization."
+          }
+        },
+        "usage": {
+          "title": "3. How We Use Your Information",
+          "p1": "Your information is used strictly to deliver and improve our services, including:",
+          "items": {
+            "matching": "Facilitating job discovery, applicant tracking, and direct employer-candidate connections.",
+            "verification": "Verifying user accounts and preventing fraudulent or duplicate job postings.",
+            "subscriptions": "Processing subscription transactions and managing plan allocations.",
+            "notifications": "Sending critical account notifications, application updates, and security alerts.",
+            "security": "Maintaining network security, troubleshooting errors, and optimizing platform performance."
+          }
+        },
+        "sharing": {
+          "title": "4. Data Sharing & Third Parties",
+          "p1": "We do not sell, rent, or trade your personal information to third-party data brokers or marketing agencies. Information is shared only in the following contexts:",
+          "items": {
+            "applications": "Between employers and applicants: When an operator applies to a job, their profile information and resume are shared directly with the posting company.",
+            "providers": "Service providers: Trusted third-party partners provide payment infrastructure (Stripe), email delivery, and cloud hosting. They are bound by strict confidentiality agreements.",
+            "legal": "Legal requirements: If compelled by applicable law, regulation, subpoena, or lawful government request."
+          }
+        },
+        "cookies": {
+          "title": "5. Cookies & Storage",
+          "p1": "Technically utilizes essential cookies and local storage tokens to maintain authenticated sessions, secure API requests, and preserve your interface preferences (such as Dark/Light theme).",
+          "p2": "You may configure your browser to reject cookies; however, essential cookies are required for authentication and core dashboard functionality."
+        },
+        "retention": {
+          "title": "6. Data Retention & Security",
+          "p1": "We implement industry-standard administrative, physical, and technical safeguards (including HTTPS/TLS encryption in transit and encrypted storage at rest) to protect your personal data from unauthorized access, alteration, or disclosure.",
+          "p2": "We retain your account information for as long as your account is active, or as needed to comply with our legal obligations, resolve disputes, and enforce our agreements."
+        },
+        "rights": {
+          "title": "7. Your Rights & Choices",
+          "p1": "Depending on your jurisdiction, you have the right to:",
+          "items": {
+            "access": "Access, review, and update your personal profile information at any time via your dashboard settings.",
+            "deletion": "Request the deletion of your account and associated personal data."
+          }
+        },
+        "contact": {
+          "title": "8. Contact & Inquiries",
+          "p1": "If you have questions, privacy concerns, or wish to exercise your data rights, please contact our team:",
+          "emailLabel": "Email",
+          "generalLabel": "General contact"
+        }
+      },
+      "metadata": {
+        "title": "Privacy Policy | Technically",
+        "description": "Learn how Technically handles and protects your personal information."
+      }
+    }
+  }
+}

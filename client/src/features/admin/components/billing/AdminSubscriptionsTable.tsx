@@ -1,21 +1,22 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import { useDebounce } from "use-debounce";
-import { useGetSubscriptions } from "@/shared/api/generated/admin-billing/admin-billing";
+import { useTranslations, useLocale } from 'next-intl';
+import { useState } from 'react';
+import Image from 'next/image';
+import { useDebounce } from 'use-debounce';
+import { useGetSubscriptions } from '@/shared/api/generated/admin-billing/admin-billing';
 import type {
   AdminSubscriptionResponseDto,
   AdminSubscriptionResponseDtoStatus,
-} from "@/shared/api/generated/model";
-import { TableSkeleton } from "@/shared/components/ui/TableSkeleton";
-import { EmptyState } from "@/shared/components/ui/EmptyState";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { Select } from "@/shared/components/ui/Select";
-import { Button } from "@/shared/components/ui/Button";
-import { Input } from "@/shared/components/ui/Input";
-import { AdminSubscriptionStatusBadge } from "./AdminSubscriptionStatusBadge";
-import { AdminPlanBadge } from "./AdminPlanBadge";
+} from '@/shared/api/generated/model';
+import { TableSkeleton } from '@/shared/components/ui/TableSkeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { Select } from '@/shared/components/ui/Select';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { AdminSubscriptionStatusBadge } from './AdminSubscriptionStatusBadge';
+import { AdminPlanBadge } from './AdminPlanBadge';
 import {
   MdWorkspacePremium,
   MdContentCopy,
@@ -23,17 +24,19 @@ import {
   MdWarning,
   MdClear,
   MdSearch,
-} from "react-icons/md";
+} from 'react-icons/md';
 
 export function AdminSubscriptionsTable() {
+  const t = useTranslations();
+  const locale = useLocale();
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounce(search, 400);
-  const [status, setStatus] = useState("ALL");
+  const [status, setStatus] = useState('ALL');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const statusParam =
-    status !== "ALL"
+    status !== 'ALL'
       ? (status as AdminSubscriptionResponseDtoStatus)
       : undefined;
 
@@ -63,8 +66,8 @@ export function AdminSubscriptionsTable() {
   };
 
   const handleResetFilters = () => {
-    setStatus("ALL");
-    setSearch("");
+    setStatus('ALL');
+    setSearch('');
     setPage(1);
   };
 
@@ -74,7 +77,7 @@ export function AdminSubscriptionsTable() {
       <div className="p-4 rounded-xl border border-border bg-card/60 backdrop-blur-sm flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
           <Input
-            placeholder="Search by company name..."
+            placeholder={t('admin.ui.searchByCompanyName')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -93,15 +96,15 @@ export function AdminSubscriptionsTable() {
               setPage(1);
             }}
             options={[
-              { label: "All Subscription Statuses", value: "ALL" },
-              { label: "Active", value: "ACTIVE" },
-              { label: "Cancelled", value: "CANCELLED" },
-              { label: "Expired", value: "EXPIRED" },
+              { label: t('admin.ui.allSubscriptionStatuses'), value: 'ALL' },
+              { label: t('admin.ui.active'), value: 'ACTIVE' },
+              { label: t('admin.ui.cancelled'), value: 'CANCELLED' },
+              { label: t('admin.ui.expired'), value: 'EXPIRED' },
             ]}
           />
         </div>
 
-        {(status !== "ALL" || search) && (
+        {(status !== 'ALL' || search) && (
           <Button
             variant="ghost"
             size="sm"
@@ -109,7 +112,7 @@ export function AdminSubscriptionsTable() {
             className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 self-end sm:self-auto shrink-0"
           >
             <MdClear className="text-sm" />
-            Clear Filters
+            {t('admin.ui.clearFilters')}
           </Button>
         )}
       </div>
@@ -118,35 +121,40 @@ export function AdminSubscriptionsTable() {
         <TableSkeleton rows={8} />
       ) : isError ? (
         <div className="p-8 text-center rounded-2xl border border-destructive/20 bg-destructive/10 text-destructive text-sm">
-          Failed to load subscriptions list. Please refresh or try again.
+          {t('admin.ui.failedToLoadSubscriptionsListPleaseRefreshOrTryAgain')}
         </div>
       ) : subscriptions.length === 0 ? (
         <EmptyState
           icon={
             <MdWorkspacePremium className="text-3xl text-muted-foreground" />
           }
-          title="No subscriptions found"
-          description="There are currently no subscriptions matching the selected criteria."
+          title={t('admin.ui.noSubscriptionsFound')}
+          description={t('admin.ui.noMatchingSubscriptions')}
         />
       ) : (
         <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs whitespace-nowrap">
+            <table className="w-full text-start text-xs whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase tracking-wider font-mono text-[10px]">
                 <tr>
-                  <th className="px-5 py-3.5">Company</th>
-                  <th className="px-5 py-3.5">Plan</th>
-                  <th className="px-5 py-3.5">Amount</th>
-                  <th className="px-5 py-3.5">Provider</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Current Period Ends</th>
-                  <th className="px-5 py-3.5">Started Date</th>
-                  <th className="px-5 py-3.5 text-right">Subscription ID</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.company')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.plan')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.amount')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.provider')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.status')}</th>
+                  <th className="px-5 py-3.5">
+                    {t('admin.ui.currentPeriodEnds')}
+                  </th>
+                  <th className="px-5 py-3.5">{t('admin.ui.startedDate')}</th>
+                  <th className="px-5 py-3.5 text-end">
+                    {t('admin.ui.subscriptionId')}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {subscriptions.map((sub) => {
-                  const companyName = sub.companyName || "Unknown Company";
+                  const companyName =
+                    sub.companyName || t('admin.ui.unknownCompany');
 
                   return (
                     <tr
@@ -189,18 +197,18 @@ export function AdminSubscriptionsTable() {
                       <td className="px-5 py-3.5 font-semibold text-foreground text-[11px]">
                         {sub.amount > 0 ? (
                           <span>
-                            {sub.currency || "EGP"}{" "}
-                            {sub.amount.toLocaleString()}
+                            {sub.currency || 'EGP'}{' '}
+                            {sub.amount.toLocaleString(locale)}
                           </span>
                         ) : (
                           <span className="text-muted-foreground font-normal">
-                            Free
+                            {t('admin.ui.free')}
                           </span>
                         )}
                       </td>
 
                       <td className="px-5 py-3.5 text-muted-foreground uppercase font-mono text-[11px]">
-                        {sub.provider || "STRIPE"}
+                        {sub.provider || 'STRIPE'}
                       </td>
 
                       <td className="px-5 py-3.5">
@@ -210,30 +218,31 @@ export function AdminSubscriptionsTable() {
                       <td className="px-5 py-3.5 text-foreground text-[11px]">
                         <div className="space-y-0.5">
                           <div>
-                            {new Date(
-                              sub.currentPeriodEnd,
-                            ).toLocaleDateString()}
+                            {new Date(sub.currentPeriodEnd).toLocaleDateString(
+                              locale,
+                            )}
                           </div>
                           {sub.cancelAtPeriodEnd && (
                             <span className="inline-flex items-center gap-1 text-[10px] text-amber-500 font-medium">
-                              <MdWarning className="text-xs" /> Cancels at end
+                              <MdWarning className="text-xs" />{' '}
+                              {t('admin.ui.cancelsAtEnd')}
                             </span>
                           )}
                         </div>
                       </td>
 
                       <td className="px-5 py-3.5 text-muted-foreground text-[11px]">
-                        {new Date(sub.createdAt).toLocaleDateString()}
+                        {new Date(sub.createdAt).toLocaleDateString(locale)}
                       </td>
 
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-3.5 text-end">
                         <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
                           <span>{sub.id.slice(0, 8)}...</span>
                           <button
                             type="button"
                             onClick={() => handleCopyId(sub.id)}
                             className="p-1 hover:text-foreground transition-colors"
-                            title="Copy Subscription ID"
+                            title={t('admin.ui.copySubscriptionId')}
                           >
                             {copiedId === sub.id ? (
                               <MdCheck className="text-emerald-500" />
@@ -252,7 +261,10 @@ export function AdminSubscriptionsTable() {
 
           <div className="px-5 py-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
             <div>
-              Showing {subscriptions.length} of {total} subscriptions
+              {t('admin.ui.subscriptionCount', {
+                shown: subscriptions.length,
+                total,
+              })}
             </div>
             <Pagination
               currentPage={page}

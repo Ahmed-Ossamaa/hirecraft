@@ -1,33 +1,34 @@
-"use client";
+'use client';
 
-import { MdPrecisionManufacturing } from "react-icons/md";
-import type { AdminMachineryAnalyticsResponseDto } from "@/shared/api/generated/model";
-import { Skeleton } from "@/shared/components/ui/Skeleton";
-import { cn } from "@/shared/utils/utils";
-import {
-  marketStatusClasses,
-  marketStatusLabels,
-} from "./machinery-market-status";
+import { MdPrecisionManufacturing } from 'react-icons/md';
+import type { AdminMachineryAnalyticsResponseDto } from '@/shared/api/generated/model';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { cn } from '@/shared/utils/utils';
+import { marketStatusClasses } from './machinery-market-status';
+import { useTranslations, useLocale } from 'next-intl';
+import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
 
 export interface MachineryDemandChartProps {
   data?: AdminMachineryAnalyticsResponseDto;
   isLoading: boolean;
-  density?: "default" | "compact";
+  density?: 'default' | 'compact';
 }
 
 export function MachineryDemandChart({
   data,
   isLoading,
-  density = "default",
+  density = 'default',
 }: MachineryDemandChartProps) {
-  const isCompact = density === "compact";
+  const t = useTranslations();
+  const locale = useLocale();
+  const isCompact = density === 'compact';
 
   if (isLoading) {
     return (
       <div
         className={cn(
-          "rounded-2xl border border-border bg-card shadow-xs space-y-2",
-          isCompact ? "p-4" : "p-6",
+          'rounded-2xl border border-border bg-card shadow-xs space-y-2',
+          isCompact ? 'p-4' : 'p-6',
         )}
       >
         <div className="flex items-center justify-between">
@@ -48,39 +49,39 @@ export function MachineryDemandChart({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card shadow-xs flex flex-col justify-between",
-        isCompact ? "p-4 space-y-3" : "p-6 space-y-4",
+        'rounded-2xl border border-border bg-card shadow-xs flex flex-col justify-between',
+        isCompact ? 'p-4 space-y-3' : 'p-6 space-y-4',
       )}
     >
       <div className="flex flex-col gap-2 border-b border-border/60 pb-4">
         <div>
           <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
             <MdPrecisionManufacturing className="text-amber-500 text-xl" />
-            Machinery Demand vs. Worker Supply
+            {t('marketAnalytics.chartTitle')}
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Active jobs vs. distinct candidates skilled on each machine.
+            {t('marketAnalytics.chartDescription')}
           </p>
         </div>
 
         <div className="flex items-center gap-4 text-xs ml-1 font-medium">
           <div className="flex items-center gap-1.5 text-blue-500">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-            <span>Open Jobs (Demand)</span>
+            <span>{t('marketAnalytics.openJobs')}</span>
           </div>
           <div className="flex items-center gap-1.5 text-emerald-500">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <span>Skilled Technicians (Supply)</span>
+            <span>{t('marketAnalytics.skilledTechnicians')}</span>
           </div>
         </div>
       </div>
 
       {machines.length === 0 ? (
         <div className="p-8 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
-          No machinery demand data recorded.
+          {t('marketAnalytics.noData')}
         </div>
       ) : (
-        <div className={cn(isCompact ? "space-y-2" : "space-y-3")}>
+        <div className={cn(isCompact ? 'space-y-2' : 'space-y-3')}>
           {machines.map((machine) => {
             const maxValue = Math.max(
               machine.activeJobsDemand,
@@ -94,46 +95,47 @@ export function MachineryDemandChart({
               <div
                 key={machine.machineId}
                 className={cn(
-                  "rounded-xl border border-border/80 bg-card hover:bg-card-hover transition-colors space-y-2.5",
-                  isCompact ? "p-2.5" : "p-3.5",
+                  'rounded-xl border border-border/80 bg-card hover:bg-card-hover transition-colors space-y-2.5',
+                  isCompact ? 'p-2.5' : 'p-3.5',
                 )}
               >
                 <div className="flex items-center justify-between text-xs">
                   <div>
                     <p className="font-semibold text-foreground">
-                      {machine.nameEn}
+                      {getLocalizedField(machine, 'name', locale)}
                     </p>
                     <span className="text-muted-foreground text-xs">
-                      ({machine.categoryEn})
+                      ({getLocalizedField(machine, 'category', locale)})
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
                     {machine.supplyToDemandRatio !== null && (
                       <span className="text-xs text-muted-foreground font-mono">
-                        {machine.supplyToDemandRatio}x ratio
+                        {machine.supplyToDemandRatio}x{' '}
+                        {t('marketAnalytics.ratio')}
                       </span>
                     )}
                     <span
                       className={cn(
-                        "text-xs px-2 py-0.5 rounded-full font-medium border",
+                        'text-xs px-2 py-0.5 rounded-full font-medium border',
                         marketStatusClasses[machine.marketStatus],
                       )}
                     >
-                      {marketStatusLabels[machine.marketStatus]}
+                      {t(`marketAnalytics.status.${machine.marketStatus}`)}
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5 text-xs">
                   <MetricBar
-                    label="Jobs"
+                    label={t('marketAnalytics.jobs')}
                     value={machine.activeJobsDemand}
                     width={demandWidth}
                     color="bg-blue-500"
                   />
                   <MetricBar
-                    label="Technicians"
+                    label={t('marketAnalytics.technicians')}
                     value={machine.distinctWorkersSupply}
                     width={supplyWidth}
                     color="bg-emerald-500"

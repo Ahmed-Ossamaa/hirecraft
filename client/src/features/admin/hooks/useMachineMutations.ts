@@ -1,22 +1,24 @@
-"use client";
+'use client';
 
-import { getGetMachinesQueryKey } from "@/shared/api/generated/machines/machines";
+import { useTranslations } from 'next-intl';
+import { getGetMachinesQueryKey } from '@/shared/api/generated/machines/machines';
 import {
   useCreateMachine,
   useDeleteMachine,
   useUpdateMachine,
-} from "@/shared/api/generated/admin-machines/admin-machines";
-import { getGetMachineCategoriesQueryKey } from "@/shared/api/generated/machine-categories/machine-categories";
+} from '@/shared/api/generated/admin-machines/admin-machines';
+import { getGetMachineCategoriesQueryKey } from '@/shared/api/generated/machine-categories/machine-categories';
 import {
   useCreateMachineCategory,
   useDeleteMachineCategory,
   useUpdateMachineCategory,
-} from "@/shared/api/generated/admin-machine-categories/admin-machine-categories";
-import { getApiError } from "@/shared/utils/error";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+} from '@/shared/api/generated/admin-machine-categories/admin-machine-categories';
+import { getApiError } from '@/shared/utils/error';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 export function useMachineMutations() {
+  const t = useTranslations();
   const queryClient = useQueryClient();
 
   const invalidateMachines = () =>
@@ -27,7 +29,7 @@ export function useMachineMutations() {
   const createMutation = useCreateMachine({
     mutation: {
       onSuccess: () => {
-        toast.success("Machine created successfully");
+        toast.success(t('admin.ui.machineCreatedSuccessfully'));
         invalidateMachines();
       },
     },
@@ -36,7 +38,7 @@ export function useMachineMutations() {
   const updateMutation = useUpdateMachine({
     mutation: {
       onSuccess: () => {
-        toast.success("Machine updated successfully");
+        toast.success(t('admin.ui.machineUpdatedSuccessfully'));
         invalidateMachines();
       },
     },
@@ -45,11 +47,11 @@ export function useMachineMutations() {
   const deleteMutation = useDeleteMachine({
     mutation: {
       onSuccess: () => {
-        toast.success("Machine deleted successfully");
+        toast.success(t('admin.ui.machineDeletedSuccessfully'));
         invalidateMachines();
       },
       onError: (err) => {
-        handleError(err, "Failed to delete machine");
+        handleError(err, t('admin.ui.machineDeleteFailed'));
       },
     },
   });
@@ -62,6 +64,7 @@ export function useMachineMutations() {
 }
 
 export function useMachineCategoryMutations() {
+  const t = useTranslations();
   const queryClient = useQueryClient();
 
   const invalidateCategories = async () => {
@@ -78,7 +81,7 @@ export function useMachineCategoryMutations() {
   const createMutation = useCreateMachineCategory({
     mutation: {
       onSuccess: async () => {
-        toast.success("Machine category created successfully");
+        toast.success(t('admin.ui.machineCategoryCreatedSuccessfully'));
         await invalidateCategories();
       },
     },
@@ -87,7 +90,7 @@ export function useMachineCategoryMutations() {
   const updateMutation = useUpdateMachineCategory({
     mutation: {
       onSuccess: async () => {
-        toast.success("Machine category updated successfully");
+        toast.success(t('admin.ui.machineCategoryUpdatedSuccessfully'));
         await invalidateCategories();
       },
     },
@@ -96,11 +99,11 @@ export function useMachineCategoryMutations() {
   const deleteMutation = useDeleteMachineCategory({
     mutation: {
       onSuccess: async () => {
-        toast.success("Machine category deleted successfully");
+        toast.success(t('admin.ui.machineCategoryDeletedSuccessfully'));
         await invalidateCategories();
       },
       onError: (err) => {
-        handleError(err, "Failed to delete machine category");
+        handleError(err, t('admin.ui.categoryDeleteFailed'));
       },
     },
   });

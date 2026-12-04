@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { cn } from '@/shared/utils/utils';
+import { useTranslations } from 'next-intl';
 
 interface UsageMeterProps {
   label: string;
@@ -20,6 +21,7 @@ export const UsageMeter: React.FC<UsageMeterProps> = ({
   description,
   icon,
 }) => {
+  const t = useTranslations();
   const isUnlimited = max >= 99999;
   const percentage = isUnlimited
     ? 0
@@ -43,11 +45,11 @@ export const UsageMeter: React.FC<UsageMeterProps> = ({
           <div className="ml-auto flex items-center gap-2">
             {isFull ? (
               <span className="max-w-full px-2 py-0.5 text-center text-[10px] leading-tight font-bold uppercase tracking-wider rounded-full bg-rose-500/10 text-rose-500 border border-rose-500/20 ">
-                Limit Reached
+                {t('billing.limitReached')}
               </span>
             ) : isWarning ? (
               <span className="max-w-full px-2 py-0.5 text-center text-[10px] leading-tight font-bold uppercase tracking-wider rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20  ">
-                Near Limit
+                {t('billing.nearLimit')}
               </span>
             ) : null}
           </div>

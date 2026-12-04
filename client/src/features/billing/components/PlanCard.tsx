@@ -1,12 +1,14 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Button } from "@/shared/components/ui/Button";
-import { useConfirm } from "@/shared/providers/confirm-provider";
-import type { Plan, PlanId } from "@/shared/api/generated/model";
-import { getTierLevel } from "../utils/plan-features";
-import { formatPlanPriceDisplay } from "../utils/plan-pricing";
-import { PlanCardView } from "./PlanCardView";
+import React from 'react';
+import { Button } from '@/shared/components/ui/Button';
+import { useConfirm } from '@/shared/providers/confirm-provider';
+import type { Plan, PlanId } from '@/shared/api/generated/model';
+import { getTierLevel } from '../utils/plan-features';
+import { formatPlanPriceDisplay } from '../utils/plan-pricing';
+import { PlanCardView } from './PlanCardView';
+import { useTranslations, useLocale } from 'next-intl';
+import { formatDate } from '@/shared/utils/date-utils';
 
 export interface PlanCardProps {
   plan: Plan;
@@ -15,7 +17,7 @@ export interface PlanCardProps {
   currentPeriodEnd?: string | null;
   isCurrentPlan: boolean;
   isScheduledPlan?: boolean;
-  billingInterval: "month" | "year";
+  billingInterval: 'month' | 'year';
   isAdmin: boolean;
   onSelectPlan: (planId: PlanId) => void;
   isLoading: boolean;
@@ -37,6 +39,8 @@ export const PlanCard: React.FC<PlanCardProps> = ({
   onSelectPlan,
   isLoading,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   const { confirm } = useConfirm();
 
   const isFree = plan.price === 0;
@@ -46,21 +50,34 @@ export const PlanCard: React.FC<PlanCardProps> = ({
   const isUpgrade =
     targetTier > currentTier ||
     (targetTier === currentTier &&
-      plan.interval === "year" &&
-      currentPlan?.interval === "month");
+      plan.interval === 'year' &&
+      currentPlan?.interval === 'month');
 
-  const { formattedPrice } = formatPlanPriceDisplay(plan, billingInterval);
+  const { formattedPrice } = formatPlanPriceDisplay(
+    plan,
+    billingInterval,
+    0,
+    t,
+    locale,
+  );
 
   const handleAction = async () => {
     if (isCurrentPlan || isScheduledPlan || !isAdmin || isFree) return;
 
     if (isUpgrade) {
       const isConfirmed = await confirm({
-        title: `Upgrade to ${plan.name} (${billingInterval === "year" ? "Annual" : "Monthly"})`,
-        message: `Upgrade to ${plan.name} immediately? You will be charged the full price of ${formattedPrice} today. A fresh 30-day billing cycle and your new quota of ${plan.limits.maxJobPostings} job postings will begin immediately.`,
-        confirmText: `Upgrade & Pay ${formattedPrice}`,
-        cancelText: "Cancel",
-        variant: "primary",
+        title: t('billing.upgradeConfirmTitle', {
+          plan: plan.name,
+          interval: t(`billing.interval.${billingInterval}`),
+        }),
+        message: t('billing.upgradeConfirmMessage', {
+          plan: plan.name,
+          price: formattedPrice,
+          postings: plan.limits.maxJobPostings,
+        }),
+        confirmText: t('billing.upgradeConfirm', { price: formattedPrice }),
+        cancelText: t('common.cancel'),
+        variant: 'primary',
       });
 
       if (isConfirmed) {
@@ -68,19 +85,19 @@ export const PlanCard: React.FC<PlanCardProps> = ({
       }
     } else {
       const formattedEndDate = currentPeriodEnd
-        ? new Date(currentPeriodEnd).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })
-        : "the end of your billing cycle";
+        ? formatDate(currentPeriodEnd, locale)
+        : t('billing.endOfBillingCycle');
 
       const isConfirmed = await confirm({
-        title: `Schedule Downgrade to ${plan.name}`,
-        message: `Schedule a downgrade to ${plan.name}? Your current ${currentPlan?.name || "active"} plan features, team seats, and postings will remain fully active until ${formattedEndDate}. On that date, your plan will automatically transition to ${plan.name}.`,
-        confirmText: "Schedule Downgrade",
-        cancelText: "Keep Current Plan",
-        variant: "primary",
+        title: t('billing.scheduleDowngradeTitle', { plan: plan.name }),
+        message: t('billing.scheduleDowngradeMessage', {
+          plan: plan.name,
+          currentPlan: currentPlan?.name || t('billing.free'),
+          date: formattedEndDate,
+        }),
+        confirmText: t('billing.scheduleDowngrade'),
+        cancelText: t('billing.keepCurrentPlan'),
+        variant: 'primary',
       });
 
       if (isConfirmed) {
@@ -97,7 +114,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           className="w-full text-xs font-semibold cursor-default opacity-80 border-emerald-500/40 text-emerald-500"
           disabled
         >
-          Active Plan
+          {t('billing.activePlan')}
         </Button>
       );
     }
@@ -109,29 +126,29 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           className="w-full text-xs font-semibold cursor-default opacity-80 border-amber-500/40 text-amber-500"
           disabled
         >
-          Downgrade Scheduled
+          {t('billing.downgradeScheduled')}
         </Button>
       );
     }
 
     return (
       <Button
-        variant={isUpgrade ? "primary" : "outline"}
+        variant={isUpgrade ? 'primary' : 'outline'}
         className="w-full text-xs cursor-pointer"
         onClick={handleAction}
         disabled={!isAdmin || isFree || isLoading}
       >
         {isLoading
           ? isUpgrade
-            ? "Upgrading..."
-            : "Scheduling..."
+            ? t('billing.upgrading')
+            : t('billing.scheduling')
           : !isAdmin
-            ? "Admin Only"
+            ? t('billing.adminOnly')
             : isFree
-              ? "Default Free Plan"
+              ? t('billing.defaultFreePlan')
               : isUpgrade
-                ? `Upgrade to ${plan.name}`
-                : `Downgrade to ${plan.name}`}
+                ? t('billing.upgradeTo', { plan: plan.name })
+                : t('billing.downgradeTo', { plan: plan.name })}
       </Button>
     );
   };

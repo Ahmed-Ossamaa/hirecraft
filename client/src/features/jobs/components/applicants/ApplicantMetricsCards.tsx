@@ -1,5 +1,6 @@
-import React from "react";
-import type { JobApplicationStatsDto } from "@/shared/api/generated/model";
+import React from 'react';
+import type { JobApplicationStatsDto } from '@/shared/api/generated/model';
+import { useTranslations, useLocale } from 'next-intl';
 
 interface ApplicantMetricsCardsProps {
   stats?: JobApplicationStatsDto;
@@ -21,46 +22,48 @@ export const ApplicantMetricsCards: React.FC<ApplicantMetricsCardsProps> = ({
   stats,
   isLoading,
 }) => {
+  const t = useTranslations();
+  const locale = useLocale();
   const total = stats?.total ?? 0;
   const offersTotal = stats?.offers ?? 0;
 
   const stages: MetricStage[] = [
     {
-      id: "pending",
-      label: "Pending Review",
-      tooltip: "Active applications pending",
+      id: 'pending',
+      label: t('jobs.applicants.pendingReview'),
+      tooltip: t('jobs.applicants.activePendingTooltip'),
       count: stats?.pending ?? 0,
       denominator: total,
-      barColor: "bg-amber-500 dark:bg-amber-400",
-      dotColor: "bg-amber-500",
+      barColor: 'bg-amber-500 dark:bg-amber-400',
+      dotColor: 'bg-amber-500',
     },
     {
-      id: "in-progress",
-      label: "In Progress",
+      id: 'in-progress',
+      label: t('jobs.applicants.inProgress'),
       // sublabel: "Shortlisted / Interview",
-      tooltip: "Active applications shortlisted or interview scheduled",
+      tooltip: t('jobs.applicants.inProgressTooltip'),
       count: stats?.inProgress ?? 0,
       denominator: total,
-      barColor: "bg-blue-500 dark:bg-blue-400",
-      dotColor: "bg-blue-500",
+      barColor: 'bg-blue-500 dark:bg-blue-400',
+      dotColor: 'bg-blue-500',
     },
     {
-      id: "offers",
-      label: "Offers",
-      tooltip: "Active applications with offer extended, accepted or declined",
+      id: 'offers',
+      label: t('jobs.applicants.offers'),
+      tooltip: t('jobs.applicants.offersTooltip'),
       count: stats?.offers ?? 0,
       denominator: total,
-      barColor: "bg-violet-500 dark:bg-violet-400",
-      dotColor: "bg-violet-500",
+      barColor: 'bg-violet-500 dark:bg-violet-400',
+      dotColor: 'bg-violet-500',
     },
     {
-      id: "accepted",
-      label: "Accepted",
-      tooltip: "Offer Acceptance Rate",
+      id: 'accepted',
+      label: t('jobs.applicants.accepted'),
+      tooltip: t('jobs.applicants.acceptanceRate'),
       count: stats?.offersAccepted ?? 0,
       denominator: offersTotal,
-      barColor: "bg-emerald-500 dark:bg-emerald-400",
-      dotColor: "bg-emerald-500",
+      barColor: 'bg-emerald-500 dark:bg-emerald-400',
+      dotColor: 'bg-emerald-500',
     },
   ];
 
@@ -68,7 +71,7 @@ export const ApplicantMetricsCards: React.FC<ApplicantMetricsCardsProps> = ({
     return (
       <section
         className="@container w-full"
-        aria-label="Loading hiring pipeline summary"
+        aria-label={t('jobs.applicants.loadingPipeline')}
       >
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[1, 2, 3, 4].map((item) => (
@@ -97,7 +100,7 @@ export const ApplicantMetricsCards: React.FC<ApplicantMetricsCardsProps> = ({
   return (
     <section
       className="@container w-full"
-      aria-label="Hiring pipeline summary"
+      aria-label={t('jobs.applicants.pipelineSummary')}
     >
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stages.map((stage) => {
@@ -111,9 +114,9 @@ export const ApplicantMetricsCards: React.FC<ApplicantMetricsCardsProps> = ({
               : 0;
 
           const percentageTooltip =
-            stage.id === "accepted"
-              ? `${percentage}% of offers (${count} of ${denominator})`
-              : `${percentage}% of all applications (${count} of ${denominator})`;
+            stage.id === 'accepted'
+              ? `${new Intl.NumberFormat(locale).format(percentage)}% ${t('jobs.applicants.ofOffers')} (${t('jobs.applicants.countOutOfTotal', { count: new Intl.NumberFormat(locale).format(count), total: new Intl.NumberFormat(locale).format(denominator) })})`
+              : `${new Intl.NumberFormat(locale).format(percentage)}% ${t('jobs.applicants.ofApplications')} (${t('jobs.applicants.countOutOfTotal', { count: new Intl.NumberFormat(locale).format(count), total: new Intl.NumberFormat(locale).format(denominator) })})`;
 
           return (
             <div
@@ -139,15 +142,18 @@ export const ApplicantMetricsCards: React.FC<ApplicantMetricsCardsProps> = ({
               {/* Count & Percentage */}
               <div className="flex items-baseline justify-between gap-2 min-w-0">
                 <span className="text-2xl font-bold font-headline text-foreground tracking-tight">
-                  {count}
+                  {new Intl.NumberFormat(locale).format(count)}
                 </span>
                 <span
                   className="text-xs text-muted-foreground font-medium shrink-0 hover:scale-105 cursor-help"
                   title={percentageTooltip}
                 >
-                  {percentage}%{" "}
+                  {new Intl.NumberFormat(locale).format(percentage)}%{' '}
                   <span className="text-[10px] text-muted-foreground/70 font-normal">
-                    of {denominator}
+                    {stage.id === 'accepted'
+                      ? t('jobs.applicants.ofOffers')
+                      : t('jobs.applicants.ofApplications')}{' '}
+                    {new Intl.NumberFormat(locale).format(denominator)}
                   </span>
                 </span>
               </div>
@@ -159,7 +165,7 @@ export const ApplicantMetricsCards: React.FC<ApplicantMetricsCardsProps> = ({
                 aria-valuenow={count}
                 aria-valuemin={0}
                 aria-valuemax={denominator}
-                aria-label={`${stage.label}: ${count} applications, ${percentage}% ${stage.id === "accepted" ? "of offers" : "of all applications"}`}
+                aria-label={`${stage.label}: ${t('jobs.applicants.countOutOfTotal', { count: new Intl.NumberFormat(locale).format(count), total: new Intl.NumberFormat(locale).format(denominator) })}, ${new Intl.NumberFormat(locale).format(percentage)}% ${stage.id === 'accepted' ? t('jobs.applicants.ofOffers') : t('jobs.applicants.ofApplications')}`}
               >
                 <div
                   className={`h-full rounded-full transition-all duration-500 ease-out ${stage.barColor}`}

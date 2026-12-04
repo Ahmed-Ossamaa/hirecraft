@@ -1,26 +1,29 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState, useCallback, useTransition } from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useDebouncedCallback } from "use-debounce";
-import { Input } from "@/shared/components/ui/Input";
-import { Select } from "@/shared/components/ui/Select";
-import { CountryCitySelect } from "@/shared/components/ui/CountryCitySelect";
-import { Button } from "@/shared/components/ui/Button";
-import { INDUSTRY_SECTOR_OPTIONS } from "@/shared/constants/employer-options";
-import { FiSearch, FiX } from "react-icons/fi";
+import { useTranslations } from 'next-intl';
+import React, { useEffect, useState, useCallback, useTransition } from 'react';
+import { useSearchParams, usePathname } from 'next/navigation';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
+import { useDebouncedCallback } from 'use-debounce';
+import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
+import { CountryCitySelect } from '@/shared/components/ui/CountryCitySelect';
+import { Button } from '@/shared/components/ui/Button';
+import { INDUSTRY_SECTOR_OPTIONS } from '@/shared/constants/employer-options';
+import { FiSearch, FiX } from 'react-icons/fi';
 
 export const CompaniesFilter: React.FC = () => {
+  const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
   // states
-  const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [industry, setIndustry] = useState(searchParams.get("industry") || "");
-  const [country, setCountry] = useState(searchParams.get("country") || "");
-  const [city, setCity] = useState(searchParams.get("city") || "");
+  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [industry, setIndustry] = useState(searchParams.get('industry') || '');
+  const [country, setCountry] = useState(searchParams.get('country') || '');
+  const [city, setCity] = useState(searchParams.get('city') || '');
 
   // Debounced search
   const debouncedUpdateSearch = useDebouncedCallback((val: string) => {
@@ -40,10 +43,10 @@ export const CompaniesFilter: React.FC = () => {
       });
 
       // reset page to 1 on any filter change
-      current.delete("page");
+      current.delete('page');
 
       const queryStr = current.toString();
-      const query = queryStr ? `?${queryStr}` : "";
+      const query = queryStr ? `?${queryStr}` : '';
 
       startTransition(() => {
         router.push(`${pathname}${query}`, { scroll: false });
@@ -54,12 +57,12 @@ export const CompaniesFilter: React.FC = () => {
 
   // Sync state when URL search params change externally (maybe add global company search later)
   useEffect(() => {
-    setSearch(searchParams.get("search") || "");
+    setSearch(searchParams.get('search') || '');
     debouncedUpdateSearch.cancel();
 
-    setIndustry(searchParams.get("industry") || "");
-    setCountry(searchParams.get("country") || "");
-    setCity(searchParams.get("city") || "");
+    setIndustry(searchParams.get('industry') || '');
+    setCountry(searchParams.get('country') || '');
+    setCity(searchParams.get('city') || '');
   }, [searchParams, debouncedUpdateSearch]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,7 +72,7 @@ export const CompaniesFilter: React.FC = () => {
   };
 
   const handleClearSearch = () => {
-    setSearch("");
+    setSearch('');
     updateQueryParams({ search: undefined });
   };
 
@@ -81,7 +84,7 @@ export const CompaniesFilter: React.FC = () => {
 
   const handleCountryChange = (newCountry: string) => {
     setCountry(newCountry);
-    setCity("");
+    setCity('');
     updateQueryParams({ country: newCountry, city: undefined });
   };
 
@@ -91,10 +94,10 @@ export const CompaniesFilter: React.FC = () => {
   };
 
   const handleClearFilters = () => {
-    setSearch("");
-    setIndustry("");
-    setCountry("");
-    setCity("");
+    setSearch('');
+    setIndustry('');
+    setCountry('');
+    setCity('');
     startTransition(() => {
       router.push(pathname, { scroll: false });
     });
@@ -103,8 +106,11 @@ export const CompaniesFilter: React.FC = () => {
   const hasActiveFilters = Boolean(search || industry || country || city);
 
   const industryOptions = [
-    { label: "All Industries", value: "" },
-    ...INDUSTRY_SECTOR_OPTIONS,
+    { label: t('companies.public.allIndustries'), value: '' },
+    ...INDUSTRY_SECTOR_OPTIONS.map(({ value, labelKey }) => ({
+      value,
+      label: t(labelKey),
+    })),
   ];
 
   return (
@@ -112,18 +118,18 @@ export const CompaniesFilter: React.FC = () => {
       {/*Search */}
       <div className="relative">
         <Input
-          placeholder="Search companies by name..."
+          placeholder={t('companies.public.searchCompaniesByName')}
           value={search}
           onChange={handleSearchChange}
-          className="pl-9"
+          className="ps-9"
         />
-        <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none" />
+        <FiSearch className="absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none" />
         {search && (
           <button
             type="button"
             onClick={handleClearSearch}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-sm cursor-pointer p-1"
-            aria-label="Clear search"
+            className="absolute end-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-sm cursor-pointer p-1"
+            aria-label={t('companies.public.clearSearch')}
           >
             <FiX />
           </button>
@@ -138,8 +144,8 @@ export const CompaniesFilter: React.FC = () => {
           city={city}
           onCountryChange={handleCountryChange}
           onCityChange={handleCityChange}
-          allCountriesOptionLabel="All Countries"
-          allCitiesOptionLabel="All Cities"
+          allCountriesOptionLabel={t('companies.public.allCountries')}
+          allCitiesOptionLabel={t('companies.public.allCities')}
         />
 
         {/* Industry */}
@@ -160,7 +166,7 @@ export const CompaniesFilter: React.FC = () => {
             leftIcon={<FiX className="text-xs" />}
             className="text-muted-foreground hover:text-primary h-7 px-2"
           >
-            Clear all
+            {t('companies.public.clearAll')}
           </Button>
         </div>
       )}
@@ -168,7 +174,9 @@ export const CompaniesFilter: React.FC = () => {
       {/* Pending indicator */}
       {isPending && (
         <div className="text-xs text-muted-foreground flex items-center justify-end">
-          <span className="animate-pulse">Updating results...</span>
+          <span className="animate-pulse">
+            {t('companies.public.updatingResults')}
+          </span>
         </div>
       )}
     </div>

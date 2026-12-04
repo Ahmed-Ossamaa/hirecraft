@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { validationErrorMap } from '@/shared/i18n/validation';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,15 +13,23 @@ import { useInviteMember } from '@/shared/api/generated/company-members/company-
 import { toast } from 'sonner';
 import { FormError } from '@/shared/components/ui/FormError';
 import { getApiError } from '@/shared/utils/error';
+import { useTranslations } from 'next-intl';
 
-const inviteSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  firstName: z.string().min(2, 'First name is required').max(50),
-  lastName: z.string().min(2, 'Last name is required').max(50),
-  role: z.enum(['ADMIN', 'HIRING_MANAGER', 'STAFF'] as const),
-});
+const createInviteSchema = (t: (key: string) => string) =>
+  z.object({
+    email: z.string().email(t('common.validation.emailInvalid')),
+    firstName: z
+      .string()
+      .min(2, t('common.validation.firstNameRequired'))
+      .max(50),
+    lastName: z
+      .string()
+      .min(2, t('common.validation.lastNameRequired'))
+      .max(50),
+    role: z.enum(['ADMIN', 'HIRING_MANAGER', 'STAFF'] as const),
+  });
 
-type InviteFormData = z.infer<typeof inviteSchema>;
+type InviteFormData = z.infer<ReturnType<typeof createInviteSchema>>;
 
 interface InviteMemberModalProps {
   isOpen: boolean;
@@ -28,8 +37,13 @@ interface InviteMemberModalProps {
   onSuccess: () => void;
 }
 
-export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, onClose, onSuccess }) => {
+export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
+  isOpen,
+  onClose,
+  onSuccess,
+}) => {
   const inviteMutation = useInviteMember();
+  const t = useTranslations();
 
   const {
     register,
@@ -38,7 +52,9 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
     setError,
     formState: { errors, isSubmitting },
   } = useForm<InviteFormData>({
-    resolver: zodResolver(inviteSchema),
+    resolver: zodResolver(createInviteSchema(t), {
+      errorMap: validationErrorMap(t),
+    }),
     defaultValues: {
       email: '',
       firstName: '',
@@ -57,59 +73,71 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({ isOpen, on
   const onSubmit = async (data: InviteFormData) => {
     try {
       await inviteMutation.mutateAsync({ data });
-      toast.success("Invitation sent successfully");
+      toast.success(t('companies.inviteModal.successToast'));
       handleClose();
       onSuccess();
     } catch (error) {
-      setError('root', { type: 'manual', message: getApiError(error, 'Failed to send invitation.') });
+      setError('root', {
+        type: 'manual',
+        message: getApiError(error, t('companies.inviteModal.errorToast')),
+      });
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Invite Team Member">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={t('companies.inviteModal.title')}
+    >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <FormError message={errors.root?.message} />
 
         <div className="grid grid-cols-2 gap-4">
-          <Input 
-            label="First Name *"
-            {...register('firstName')} 
-            placeholder="Ahmed" 
+          <Input
+            label={t('companies.inviteModal.firstNameLabel')}
+            {...register('firstName')}
+            placeholder={t('companies.inviteModal.firstNamePlaceholder')}
             error={errors.firstName?.message}
           />
-          <Input 
-            label="Last Name *"
-            {...register('lastName')} 
-            placeholder="Ossama" 
+          <Input
+            label={t('companies.inviteModal.lastNameLabel')}
+            {...register('lastName')}
+            placeholder={t('companies.inviteModal.lastNamePlaceholder')}
             error={errors.lastName?.message}
           />
         </div>
 
-        <Input 
-          label="Email Address *"
-          {...register('email')} 
-          placeholder="colleague@company.com" 
+        <Input
+          label={t('companies.inviteModal.emailLabel')}
+          {...register('email')}
+          placeholder={t('companies.inviteModal.emailPlaceholder')}
           type="email"
           error={errors.email?.message}
         />
 
         <Select
-          label="Role *"
+          label={t('companies.inviteModal.roleLabel')}
           {...register('role')}
           error={errors.role?.message}
           options={[
-            { label: 'Admin (Full Access)', value: 'ADMIN' },
-            { label: 'Hiring Manager (Post Jobs)', value: 'HIRING_MANAGER' },
-            { label: 'Staff (Read Only)', value: 'STAFF' },
+            { label: t('companies.roles.admin'), value: 'ADMIN' },
+            {
+              label: t('companies.roles.hiringManager'),
+              value: 'HIRING_MANAGER',
+            },
+            { label: t('companies.roles.staff'), value: 'STAFF' },
           ]}
         />
 
         <div className="pt-4 flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={handleClose}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Sending...' : 'Send Invite'}
+            {isSubmitting
+              ? t('companies.inviteModal.submitting')
+              : t('companies.inviteModal.submit')}
           </Button>
         </div>
       </form>

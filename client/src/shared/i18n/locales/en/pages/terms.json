@@ -1,0 +1,88 @@
+{
+  "pages": {
+    "terms": {
+      "back": "Back to home",
+      "badge": "Legal agreement",
+      "title": "Terms of Service",
+      "effective": "Effective Date: October 27, 2026 · Last Updated: October 2026",
+      "toc": "Table of contents",
+      "sections": {
+        "acceptance": {
+          "title": "1. Acceptance of Terms",
+          "p1": "By accessing or using the Technically platform (\"Service\"), including any associated websites, subdomains, and applications, you agree to be bound by these Terms of Service (\"Terms\"). If you do not agree to these Terms, you may not access or use the Service.",
+          "p2": "These Terms apply to all visitors, registered candidates/operators, company administrators, and employers."
+        },
+        "eligibility": {
+          "title": "2. Eligibility & Accounts",
+          "p1": "You must be at least 18 years of age and capable of entering into legally binding contracts to create an account. When registering:",
+          "items": {
+            "accuracy": "You agree to provide true, accurate, current, and complete information.",
+            "credentials": "You are responsible for safeguarding your login credentials and for all activities that occur under your account.",
+            "unauthorizedAccess": "You must notify us immediately if you suspect unauthorized access to your account."
+          }
+        },
+        "candidate": {
+          "title": "3. Candidate & Operator Responsibilities",
+          "p1": "Candidates use Technically to build operator profiles and apply for manufacturing positions. You agree that:",
+          "items": {
+            "experience": "All stated machinery experience, controller skills, and certifications reflect your genuine experience.",
+            "profileAccuracy": "Resumes, contact info, and employment preferences provided are accurate and up to date.",
+            "noGuarantee": "Using the platform does not guarantee job placement or an employment offer from any third-party employer."
+          }
+        },
+        "employer": {
+          "title": "4. Employer & Company Responsibilities",
+          "p1": "Employers use Technically to list job openings and review candidates. Employers agree that:",
+          "items": {
+            "realOpportunities": "All job postings represent bona fide employment opportunities at actual manufacturing or industrial facilities.",
+            "requirements": "Job listings must clearly outline position requirements, equipment involved, and comply with all applicable local, state, and federal labor and wage regulations.",
+            "fairHiring": "Postings must not contain discriminatory hiring criteria, multi-level marketing solicitations, or deceptive descriptions."
+          }
+        },
+        "billing": {
+          "title": "5. Subscriptions, Credits & Billing",
+          "p1": "Paid employer plans are billed on a recurring monthly or annual basis as specified during checkout.",
+          "items": {
+            "payment": "Payment processing: Transactions are handled by Stripe. You authorize us to charge your designated payment method for applicable subscription fees and taxes.",
+            "activeLimits": "Active job limits: Subscriptions grant a defined quota of simultaneous active job openings as specified in your plan.",
+            "cancellation": "Cancellations: You can cancel your subscription at any time via your Company Billing dashboard. Cancellations take effect at the conclusion of your current billing period without retroactive refunds."
+          }
+        },
+        "prohibited": {
+          "title": "6. Prohibited Activities",
+          "p1": "When using Technically, you agree not to:",
+          "items": {
+            "scraping": "Scrape, crawl, or harvest data, job postings, or candidate profiles without express written authorization.",
+            "malware": "Introduce malicious code, viruses, or interfere with platform availability.",
+            "impersonation": "Impersonate any person, company, or manufacturing entity.",
+            "spam": "Post spam, unsolicited commercial communications, or fraudulent listings."
+          }
+        },
+        "intellectual": {
+          "title": "7. Intellectual Property",
+          "p1": "The Technically platform, branding, logo, code, interfaces, and proprietary matching tools are owned by Technically and protected by applicable copyright and trademark laws.",
+          "p2": "You retain ownership of any logos, resumes, or job descriptions you upload, but grant Technically a non-exclusive license to display them for the purpose of operating the platform."
+        },
+        "disclaimers": {
+          "title": "8. Disclaimers & Limitation of Liability",
+          "p1": "Technically is provided \"as is\" without warranties of any kind, whether express or implied. We do not act as an employer, recruiter, or staffing agency. We are not responsible for any hiring decisions, workplace conditions, plant safety, or disputes between employers and workers.",
+          "p2": "To the maximum extent permitted by law, Technically shall not be liable for any indirect, incidental, punitive, or consequential damages arising from your use of the Service."
+        },
+        "termination": {
+          "title": "9. Termination",
+          "p1": "We reserve the right to suspend or terminate accounts that violate these Terms, engage in fraudulent behavior, or disrupt the integrity of the platform, with or without prior notice."
+        },
+        "contact": {
+          "title": "10. Contact & Questions",
+          "p1": "For questions regarding these Terms of Service, please reach out to:",
+          "emailLabel": "Email",
+          "generalLabel": "General inquiries"
+        }
+      },
+      "metadata": {
+        "title": "Terms of Service | Technically",
+        "description": "Read the terms governing use of Technically."
+      }
+    }
+  }
+}

@@ -1,22 +1,23 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useDebounce } from "use-debounce";
-import { useGetCompanies } from "@/shared/api/generated/admin-companies/admin-companies";
+import { useTranslations, useLocale } from 'next-intl';
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from '@/shared/i18n/LocalizedLink';
+import { useDebounce } from 'use-debounce';
+import { useGetCompanies } from '@/shared/api/generated/admin-companies/admin-companies';
 import type {
   AdminCompanyResponseDto,
   GetCompaniesOrder,
-} from "@/shared/api/generated/model";
-import { TableSkeleton } from "@/shared/components/ui/TableSkeleton";
-import { EmptyState } from "@/shared/components/ui/EmptyState";
-import { Pagination } from "@/shared/components/ui/Pagination";
-import { Button } from "@/shared/components/ui/Button";
-import { AdminCompanyFilters } from "./AdminCompanyFilters";
-import { AdminCompanyDetailsModal } from "./AdminCompanyDetailsModal";
-import { AdminCompanyMembersModal } from "./AdminCompanyMembersModal";
-import { AdminPlanBadge } from "../billing/AdminPlanBadge";
+} from '@/shared/api/generated/model';
+import { TableSkeleton } from '@/shared/components/ui/TableSkeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { Button } from '@/shared/components/ui/Button';
+import { AdminCompanyFilters } from './AdminCompanyFilters';
+import { AdminCompanyDetailsModal } from './AdminCompanyDetailsModal';
+import { AdminCompanyMembersModal } from './AdminCompanyMembersModal';
+import { AdminPlanBadge } from '../billing/AdminPlanBadge';
 import {
   MdBusiness,
   MdVisibility,
@@ -25,18 +26,32 @@ import {
   MdArrowDownward,
   MdGroup,
   MdWorkOutline,
-} from "react-icons/md";
+} from 'react-icons/md';
 
-type SortDirection = "asc" | "desc";
+type SortDirection = 'asc' | 'desc';
 
 export function AdminCompaniesTable() {
+  const t = useTranslations();
+  const locale = useLocale();
+  const getIndustryLabel = (industry?: string | null) => {
+    if (!industry) return '';
+    const key = `companies.options.industries.${industry}`;
+    return t.has(key) ? t(key) : industry;
+  };
+  const getLocationLabel = (type: 'countries' | 'cities', value: string) => {
+    const key = `locations.${type}.${value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '')}`;
+    return t.has(key) ? t(key) : value;
+  };
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounce(search, 400);
-  const [country, setCountry] = useState("");
-  const [city, setCity] = useState("");
-  const [industry, setIndustry] = useState("");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [country, setCountry] = useState('');
+  const [city, setCity] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
   const [selectedCompany, setSelectedCompany] =
     useState<AdminCompanyResponseDto | null>(null);
@@ -68,16 +83,16 @@ export function AdminCompaniesTable() {
   const totalPages = data?.data?.totalPages || 1;
 
   const toggleSortDate = () => {
-    setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+    setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     setPage(1);
   };
 
   const handleResetFilters = () => {
-    setSearch("");
-    setCountry("");
-    setCity("");
-    setIndustry("");
-    setSortDirection("desc");
+    setSearch('');
+    setCountry('');
+    setCity('');
+    setIndustry('');
+    setSortDirection('desc');
     setPage(1);
   };
 
@@ -116,48 +131,53 @@ export function AdminCompaniesTable() {
         <TableSkeleton rows={8} />
       ) : isError ? (
         <div className="p-8 text-center rounded-2xl border border-destructive/20 bg-destructive/10 text-destructive text-sm">
-          Failed to load companies list. Please refresh or try again.
+          {t('admin.ui.failedToLoadCompaniesListPleaseRefreshOrTryAgain')}
         </div>
       ) : companies.length === 0 ? (
         <EmptyState
           icon={<MdBusiness className="text-3xl text-muted-foreground" />}
-          title="No companies found"
-          description="Try adjusting your search criteria or resetting location filters."
+          title={t('admin.ui.noCompaniesFound')}
+          description={t('admin.ui.adjustCompanyFilters')}
         />
       ) : (
         <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs whitespace-nowrap">
+            <table className="w-full text-start text-xs whitespace-nowrap [&_th:first-child]:text-start [&_td:first-child]:text-start [&_th:last-child]:text-end [&_td:last-child]:text-end">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground uppercase tracking-wider font-mono text-[10px]">
                 <tr>
-                  <th className="px-5 py-3.5">Company</th>
-                  <th className="px-5 py-3.5">Location</th>
-                  {/* <th className="px-5 py-3.5">Industry</th> */}
-                  <th className="px-5 py-3.5">Current Plan</th>
-                  <th className="px-5 py-3.5">Active Members</th>
-                  <th className="px-5 py-3.5">Active Jobs</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.company')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.location')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.currentPlan')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.activeMembers')}</th>
+                  <th className="px-5 py-3.5">{t('admin.ui.activeJobs')}</th>
                   <th
                     className="px-5 py-3.5 cursor-pointer select-none hover:text-foreground"
                     onClick={toggleSortDate}
                   >
                     <div className="flex items-center">
-                      Created Date
-                      {sortDirection === "asc" ? (
-                        <MdArrowUpward className="text-primary text-xs ml-1" />
+                      {t('admin.ui.createdDate')}
+                      {sortDirection === 'asc' ? (
+                        <MdArrowUpward className="text-primary text-xs ms-1" />
                       ) : (
-                        <MdArrowDownward className="text-primary text-xs ml-1" />
+                        <MdArrowDownward className="text-primary text-xs ms-1" />
                       )}
                     </div>
                   </th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
+                  <th className="px-5 py-3.5 text-end">
+                    {t('admin.ui.actions')}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {companies.map((company) => {
                   const plan = company.subscriptionPlan ?? undefined;
-                  const location = [company.city, company.country]
+                  const location = [
+                    company.city && getLocationLabel('cities', company.city),
+                    company.country &&
+                      getLocationLabel('countries', company.country),
+                  ]
                     .filter(Boolean)
-                    .join(", ");
+                    .join(', ');
 
                   return (
                     <tr
@@ -184,14 +204,14 @@ export function AdminCompaniesTable() {
                               {company.name}
                             </div>
                             <div className="text-muted-foreground text-[11px] truncate max-w-45">
-                              {company.industry}
+                              {getIndustryLabel(company.industry)}
                             </div>
                           </div>
                         </div>
                       </td>
 
                       <td className="px-5 py-3.5 text-muted-foreground text-[11px]">
-                        {location || "—"}
+                        {location || '—'}
                       </td>
 
                       <td className="px-5 py-3.5">
@@ -206,7 +226,7 @@ export function AdminCompaniesTable() {
                             setIsMembersModalOpen(true);
                           }}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-primary hover:bg-primary/10 transition-colors border border-primary/20 cursor-pointer"
-                          title="View company team members"
+                          title={t('admin.ui.viewCompanyTeamMembers')}
                         >
                           <MdGroup className="text-sm" />
                           <span>{company.memberCount ?? 0}</span>
@@ -217,7 +237,7 @@ export function AdminCompaniesTable() {
                         <Link
                           href={`/dashboard/admin/jobs?companyId=${company.id}`}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-primary hover:bg-primary/10 transition-colors border border-primary/20"
-                          title="View jobs for this company"
+                          title={t('admin.ui.viewJobsForThisCompany')}
                         >
                           <MdWorkOutline className="text-sm" />
                           <span>{company.jobCount ?? 0}</span>
@@ -225,17 +245,17 @@ export function AdminCompaniesTable() {
                       </td>
 
                       <td className="px-5 py-3.5 text-muted-foreground text-[11px]">
-                        {new Date(company.createdAt).toLocaleDateString()}
+                        {new Date(company.createdAt).toLocaleDateString(locale)}
                       </td>
 
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-3.5 text-end">
                         <div className="inline-flex items-center gap-2">
                           <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => handleOpenDetails(company)}
                             className="h-8 px-2 text-xs flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                            title="View Details"
+                            title={t('admin.ui.viewDetails')}
                           >
                             <MdVisibility className="text-sm" />
                           </Button>
@@ -243,7 +263,7 @@ export function AdminCompaniesTable() {
                             href={`/company/${company.id}`}
                             target="_blank"
                             className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
-                            title="Public Profile"
+                            title={t('admin.ui.publicProfile')}
                           >
                             <MdOpenInNew className="text-sm" />
                           </Link>
@@ -258,7 +278,8 @@ export function AdminCompaniesTable() {
 
           <div className="px-5 py-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
             <div>
-              Showing {companies.length} of {total} companies
+              {t('admin.ui.showing')} {companies.length} {t('admin.ui.of')}{' '}
+              {total} {t('admin.ui.companies')}
             </div>
             <Pagination
               currentPage={page}

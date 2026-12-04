@@ -1,4 +1,9 @@
-import type { Plan } from "@/shared/api/generated/model";
+import type { Plan } from '@/shared/api/generated/model';
+
+type BillingTranslate = (
+  key: string,
+  params?: Record<string, string | number>,
+) => string;
 
 export interface PlanPriceDisplay {
   formattedPrice: string;
@@ -18,17 +23,21 @@ export const calculateAnnualSavingsPercent = (
   }
   const annualizedMonthly = monthlyPrice * 12;
   if (annualizedMonthly <= yearlyPrice) return 0;
-  return Math.round(((annualizedMonthly - yearlyPrice) / annualizedMonthly) * 100);
+  return Math.round(
+    ((annualizedMonthly - yearlyPrice) / annualizedMonthly) * 100,
+  );
 };
 
 /**
  * Calculates maximum annual discount percentage across all yearly plans in the list.
  */
 export const calculateMaxAnnualDiscount = (plans: Plan[]): number => {
-  const yearlyPlans = plans.filter((p) => p.interval === "year" && p.price > 0);
+  const yearlyPlans = plans.filter((p) => p.interval === 'year' && p.price > 0);
   const discounts = yearlyPlans.map((yrPlan) => {
     const moPlan = plans.find(
-      (p) => p.name.toLowerCase() === yrPlan.name.toLowerCase() && p.interval === "month",
+      (p) =>
+        p.name.toLowerCase() === yrPlan.name.toLowerCase() &&
+        p.interval === 'month',
     );
     return calculateAnnualSavingsPercent(moPlan?.price, yrPlan.price);
   });
@@ -40,27 +49,41 @@ export const calculateMaxAnnualDiscount = (plans: Plan[]): number => {
  */
 export const formatPlanPriceDisplay = (
   plan: Plan,
-  billingInterval: "month" | "year",
+  billingInterval: 'month' | 'year',
   discountPercent = 0,
+  t: BillingTranslate,
+  locale: string,
 ): PlanPriceDisplay => {
   if (plan.price === 0) {
     return {
-      formattedPrice: "Free",
-      period: "/ forever",
+      formattedPrice: t('billing.freePrice'),
+      period: t('billing.forever'),
       subtext: undefined,
     };
   }
 
-  const formattedPrice = `${plan.price.toLocaleString()} ${plan.currency}`;
-  const period = billingInterval === "year" ? "/ year" : "/ month";
+  const formattedPrice = `${plan.price.toLocaleString(locale)} ${plan.currency}`;
+  const period = t(
+    billingInterval === 'year'
+      ? 'billing.perYearShort'
+      : 'billing.perMonthShort',
+  );
 
   let subtext: string | undefined;
-  if (billingInterval === "year") {
-    const monthlyEquivalent = Math.round(plan.price / 12).toLocaleString();
-    subtext =
+  if (billingInterval === 'year') {
+    const monthlyEquivalent = Math.round(plan.price / 12).toLocaleString(
+      locale,
+    );
+    subtext = t(
       discountPercent > 0
-        ? `${monthlyEquivalent} ${plan.currency} / mo (Save ${discountPercent}%)`
-        : `${monthlyEquivalent} ${plan.currency} / mo`;
+        ? 'billing.monthlyEquivalentSavings'
+        : 'billing.monthlyEquivalent',
+      {
+        price: monthlyEquivalent,
+        currency: plan.currency,
+        percent: discountPercent,
+      },
+    );
   }
 
   return { formattedPrice, period, subtext };

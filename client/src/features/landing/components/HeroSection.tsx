@@ -1,11 +1,19 @@
-import { MdArrowForward } from "react-icons/md";
-import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/shared/components/ui/Button";
+import { MdArrowForward } from 'react-icons/md';
+import Image from 'next/image';
+import Link from '@/shared/i18n/LocalizedLink';
+import { Button } from '@/shared/components/ui/Button';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Locale } from '@/shared/i18n/types';
 
-export function HeroSection() {
+export async function HeroSection({ locale }: { locale: Locale }) {
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale });
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (
-    <section className="relative w-full overflow-hidden bg-background pb-space-3xl pt-space-2xl border-b border-border/40">
+    <section
+      dir={dir}
+      className="relative w-full overflow-hidden bg-background pb-space-3xl pt-space-2xl border-b border-border/40"
+    >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.15),transparent_60%)]"></div>
       <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-sky-500/10 blur-[140px]"></div>
 
@@ -18,19 +26,16 @@ export function HeroSection() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary"></span>
               </span>
               <span className="font-label-spec text-label-spec uppercase tracking-wider text-primary font-semibold select-none">
-                Built for Skilled Technicians & Manufacturers{" "}
+                {t('pages.home.hero.badge')}
               </span>
             </div>
 
             <div className="flex flex-col gap-space-xs">
               <h1 className="font-headline-lg text-headline-lg lg:font-display-hero lg:text-display-hero tracking-tight text-foreground">
-                The premier job board for skilled factory operators and
-                technical trades.
+                {t('pages.home.hero.title')}
               </h1>
               <p className="font-body-lg text-body-lg text-muted-foreground max-w-xl">
-                Direct placement for CNC operators, maintenance technicians, and
-                precision machinists across production lines and local
-                manufacturing plants.
+                {t('pages.home.hero.description')}
               </p>
             </div>
 
@@ -38,10 +43,12 @@ export function HeroSection() {
               <Link href="/jobs" className="inline-block">
                 <Button
                   id="search-btn"
-                  rightIcon={<MdArrowForward className="text-[18px]" />}
+                  rightIcon={
+                    <MdArrowForward className="text-[18px] rtl:rotate-180" />
+                  }
                 >
                   <span className="font-label-technical text-label-technical tracking-wider uppercase font-semibold">
-                    Browse Openings
+                    {t('pages.home.hero.browse')}
                   </span>
                 </Button>
               </Link>
@@ -52,12 +59,13 @@ export function HeroSection() {
             <div className="overflow-hidden rounded-xl bg-card  shadow-foreground/20 shadow-md">
               <div className="relative h-96 w-full">
                 <Image
-                  alt="A modern advanced industrial manufacturing facility interior"
+                  alt={t('pages.home.hero.imageAlt')}
                   className="object-cover shadow-lg shadow-amber-950/40"
                   src="/images/sqr_img_39.jpg"
                   fill
                   sizes="500px"
                   priority
+                  fetchPriority="high"
                 />
               </div>
             </div>

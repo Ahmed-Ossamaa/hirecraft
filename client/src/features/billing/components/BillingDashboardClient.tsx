@@ -1,23 +1,25 @@
-"use client";
+'use client';
 
-import React, { useRef } from "react";
-import { useCompanySubscription, useAvailablePlans } from "../api/useBilling";
-import { CurrentPlanCard } from "./CurrentPlanCard";
-import { PricingGrid } from "./PricingGrid";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { Skeleton } from "@/shared/components/ui/Skeleton";
-import { MdWorkspacePremium, MdSecurity, MdHelpOutline } from "react-icons/md";
+import React, { useRef } from 'react';
+import { useCompanySubscription, useAvailablePlans } from '../api/useBilling';
+import { CurrentPlanCard } from './CurrentPlanCard';
+import { PricingGrid } from './PricingGrid';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { MdWorkspacePremium, MdSecurity, MdHelpOutline } from 'react-icons/md';
+import { useTranslations } from 'next-intl';
 
 export const BillingDashboardClient: React.FC = () => {
+  const t = useTranslations();
   const { subscription, isLoading: isSubLoading } = useCompanySubscription();
   const { plans, isLoading: isPlansLoading } = useAvailablePlans();
   const companyRole = useAuthStore((s) => s.companyRole);
-  const isAdmin = companyRole === "ADMIN";
+  const isAdmin = companyRole === 'ADMIN';
 
   const pricingRef = useRef<HTMLDivElement>(null);
 
   const scrollToPricing = () => {
-    pricingRef.current?.scrollIntoView({ behavior: "smooth" });
+    pricingRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const isLoading = isSubLoading || isPlansLoading;
@@ -32,10 +34,10 @@ export const BillingDashboardClient: React.FC = () => {
           </div>
           <div>
             <h1 className="text-2xl font-headline font-semibold text-foreground tracking-tight">
-              Plans & Billing
+              {t('billing.title')}
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Manage your company subscription, resource allowances, and billing preferences.
+              {t('billing.subtitle')}
             </p>
           </div>
         </div>
@@ -80,9 +82,9 @@ export const BillingDashboardClient: React.FC = () => {
               <MdSecurity className="text-xl text-primary shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-foreground block mb-0.5">
-                  Secure Payment Processing
+                  {t('billing.securePayments')}
                 </span>
-                All payments are processed securely through Stripe with 256-bit encryption. Technically never stores your credit card details.
+                {t('billing.securePaymentsDescription')}
               </div>
             </div>
 
@@ -90,9 +92,9 @@ export const BillingDashboardClient: React.FC = () => {
               <MdHelpOutline className="text-xl text-primary shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-foreground block mb-0.5">
-                  Need Help or Custom Invoicing?
+                  {t('billing.needHelp')}
                 </span>
-                Have questions about our limits, enterprise terms, or require wire transfer payment? Reach out to support@technically.com.
+                {t('billing.helpDescription')}
               </div>
             </div>
           </div>

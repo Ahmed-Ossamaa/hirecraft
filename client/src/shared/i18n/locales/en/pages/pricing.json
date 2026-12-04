@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "pricing": {
+      "title": "Simple, predictable hiring plans",
+      "description": "Scale your manufacturing team with specialized CNC machinists, precision operators, and technicians. No surprise fees. Cancel or change anytime.",
+      "fastTitle": "Fast operator placement",
+      "fastBody": "Reach operators actively seeking manufacturing roles in your region.",
+      "secureTitle": "Secure and encrypted payments",
+      "secureBody": "All subscriptions are processed securely through Stripe with 256-bit encryption. Technically never stores card details.",
+      "supportTitle": "Dedicated support",
+      "supportBody": "Need customized limits, wire transfers, or dedicated onboarding? Our recruitment specialists are here to help.",
+      "faq": "Frequently asked questions",
+      "faqTitle": "Got questions? We’ve got answers.",
+      "questions": {
+        "planChanges": {
+          "q": "Can I change or cancel my plan at any time?",
+          "a": "Yes. You can upgrade, downgrade, or cancel your subscription directly from your Company Billing dashboard. Upgrades take effect immediately, while downgrades take effect at the end of your billing cycle."
+        },
+        "credits": {
+          "q": "How do job posting credits work?",
+          "a": "Each job posting credit allows you to publish one active job to our specialized job board. Monthly plans refresh credits every 30 days, while annual plans grant full credits upfront."
+        },
+        "activeJobs": {
+          "q": "What does “Simultaneous Active Jobs” mean?",
+          "a": "Simultaneous active jobs represent how many distinct open job requisitions your team can have published and receiving candidate applications at the same moment."
+        },
+        "freeCandidates": {
+          "q": "Is Technically free for candidates and operators?",
+          "a": "Yes, 100%. Job seekers and operators never pay to create a profile, showcase machine certifications, or apply directly to manufacturing plants."
+        }
+      },
+      "metadata": {
+        "title": "Pricing & Hiring Plans | Technically",
+        "description": "Explore hiring plans for manufacturing employers."
+      }
+    }
+  }
+}

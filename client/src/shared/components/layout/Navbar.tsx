@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
+import React, { useState, useEffect } from 'react';
+import Link from '@/shared/i18n/LocalizedLink';
+import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
+import { useTheme } from 'next-themes';
 import {
   MdSquareFoot,
   MdDarkMode,
@@ -11,14 +11,17 @@ import {
   MdSearch,
   MdMenu,
   MdClose,
-} from "react-icons/md";
-import { Button } from "@/shared/components/ui/Button";
-import { useAuthStore } from "@/shared/stores/auth-store";
-import { UserDropdown } from "./UserDropdown";
+} from 'react-icons/md';
+import { Button } from '@/shared/components/ui/Button';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { UserDropdown } from './UserDropdown';
+import { LanguageToggle } from './LanguageToggle';
+import { useTranslations, useLocale } from 'next-intl';
 
 export const Navbar: React.FC = () => {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
+  const t = useTranslations();
   const [mounted, setMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -29,13 +32,13 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   const handleSearch = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const input = form.elements.namedItem("search") as HTMLInputElement;
+    const input = form.elements.namedItem('search') as HTMLInputElement;
     if (input && input.value.trim()) {
       router.push(`/jobs?search=${encodeURIComponent(input.value.trim())}`);
       setIsMobileMenuOpen(false);
@@ -43,7 +46,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-background/90 backdrop-blur-sm  shadow-lg shadow-black/20">
+    <header className="fixed top-0 w-full z-50 bg-background/90 backdrop-blur-sm shadow-lg shadow-black/20">
       <div className="h-16 md:h-20 max-w-360 mx-auto px-4 md:px-margin-desktop flex items-center justify-between gap-4 md:gap-gutter-desktop">
         {/* Left Side: Logo & nav Links */}
         <div className="flex items-center gap-6 lg:gap-space-2xl">
@@ -56,7 +59,7 @@ export const Navbar: React.FC = () => {
             </div>
             <div className="flex items-center gap-space-2xs">
               <span className="font-headline-sm text-lg md:text-headline-sm text-foreground tracking-tight">
-                Technically
+                {t('nav.technically')}
               </span>
               <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
             </div>
@@ -68,19 +71,19 @@ export const Navbar: React.FC = () => {
               className="text-muted-foreground hover:text-foreground transition-colors font-body-md text-sm lg:text-body-md cursor-pointer"
               href="/jobs"
             >
-              Browse Jobs
+              {t('nav.browseJobs')}
             </Link>
             <Link
               className="text-muted-foreground hover:text-foreground transition-colors font-body-md text-sm lg:text-body-md cursor-pointer"
               href="/companies"
             >
-              Companies
+              {t('nav.companies')}
             </Link>
             <Link
               className="text-muted-foreground hover:text-foreground transition-colors font-body-md text-sm lg:text-body-md cursor-pointer"
               href="/pricing"
             >
-              Pricing
+              {t('nav.pricing')}
             </Link>
           </nav>
         </div>
@@ -93,27 +96,30 @@ export const Navbar: React.FC = () => {
           <input
             name="search"
             type="text"
-            placeholder="Search Jobs..."
-            className="w-full bg-card-hover/80 border border-border text-foreground font-body-sm text-sm rounded-full pl-4 pr-10 py-1.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-muted-foreground placeholder:text-xs shadow-inner"
+            placeholder={t('nav.searchJobsPlaceholder')}
+            className="w-full bg-card-hover/80 border border-border text-foreground font-body-sm text-sm rounded-full ps-4 pe-10 py-1.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-muted-foreground placeholder:text-xs shadow-inner"
           />
           <button
             type="submit"
-            className="absolute right-3 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-            aria-label="Search"
+            className="absolute end-3 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+            aria-label={t('nav.search')}
           >
             <MdSearch className="text-[18px]" />
           </button>
         </form>
 
-        {/* Right Side: Theme Toggle & Auth Actions & Mobile Menu Toggle */}
+        {/* Right Side: Theme Toggle & Language Toggle & Auth Actions & Mobile Menu Toggle */}
         <div className="flex items-center gap-2 md:gap-space-md">
+          {/* Language Toggle */}
+          <LanguageToggle />
+
           {mounted && (
             <button
               onClick={toggleTheme}
               className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-lg bg-card-hover border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-all cursor-pointer shadow-sm"
-              aria-label="Toggle Theme"
+              aria-label={t('nav.toggleTheme')}
             >
-              {theme === "dark" ? (
+              {theme === 'dark' ? (
                 <MdLightMode className="text-[16px] md:text-[18px]" />
               ) : (
                 <MdDarkMode className="text-[16px] md:text-[18px]" />
@@ -134,22 +140,20 @@ export const Navbar: React.FC = () => {
               <Button
                 variant="secondary"
                 className="uppercase tracking-wider px-3 md:px-space-md py-1.5 md:py-space-xs text-xs md:text-sm"
-                onClick={() => router.push("/auth")}
+                onClick={() => router.push('/auth')}
               >
-                Sign In
+                {t('nav.signIn')}
               </Button>
             </div>
           )}
 
-          {!mounted && (
-            <div className="hidden md:block w-20 md:w-24 h-9"></div>
-          )}
+          {!mounted && <div className="hidden md:block w-20 md:w-24 h-9"></div>}
 
           {/* Mobile Menu Toggle (Visible only on mobile) */}
           <button
             className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg text-foreground hover:bg-card-hover transition-colors cursor-pointer"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle Mobile Menu"
+            aria-label={t('nav.toggleMobileMenu')}
           >
             {isMobileMenuOpen ? (
               <MdClose className="text-[22px]" />
@@ -162,7 +166,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-16 left-0 w-full bg-background/97 backdrop-blur-3xl border-b border-border shadow-xl flex flex-col px-4 py-6 gap-6 z-99">
+        <div className="md:hidden absolute top-16 start-0 w-full bg-background/97 backdrop-blur-3xl border-b border-border shadow-xl flex flex-col px-4 py-6 gap-6 z-99">
           <form
             onSubmit={handleSearch}
             className="flex items-center relative w-full"
@@ -170,39 +174,39 @@ export const Navbar: React.FC = () => {
             <input
               name="search"
               type="text"
-              placeholder="Search Jobs..."
-              className="w-full bg-card-hover/80 border border-border text-foreground font-body-sm text-sm rounded-full pl-4 pr-10 py-2.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-muted-foreground placeholder:text-xs shadow-inner"
+              placeholder={t('nav.searchJobsPlaceholder')}
+              className="w-full bg-card-hover/80 border border-border text-foreground font-body-sm text-sm rounded-full ps-4 pe-10 py-2.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-muted-foreground placeholder:text-xs shadow-inner"
             />
             <button
               type="submit"
-              className="absolute right-3 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-              aria-label="Search"
+              className="absolute end-3 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+              aria-label={t('nav.search')}
             >
               <MdSearch className="text-[20px]" />
             </button>
           </form>
 
-          <nav className="flex flex-col gap-2 px-2  ">
+          <nav className="flex flex-col gap-2 px-2">
             <Link
-              className="text-foreground hover:text-primary hover:bg-card-hover px-3 py-2 rounded-lg transition-colors font-body-lg  font-medium cursor-pointer"
+              className="text-foreground hover:text-primary hover:bg-card-hover px-3 py-2 rounded-lg transition-colors font-body-lg font-medium cursor-pointer"
               href="/jobs"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              Browse Jobs
+              {t('nav.browseJobs')}
             </Link>
             <Link
-              className="text-foreground hover:text-primary hover:bg-card-hover px-3 py-2 rounded-lg transition-colors font-body-lg  font-medium cursor-pointer"
+              className="text-foreground hover:text-primary hover:bg-card-hover px-3 py-2 rounded-lg transition-colors font-body-lg font-medium cursor-pointer"
               href="/companies"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              Companies
+              {t('nav.companies')}
             </Link>
             <Link
-              className="text-foreground hover:text-primary hover:bg-card-hover px-3 py-2 rounded-lg transition-colors font-body-lg  font-medium cursor-pointer"
+              className="text-foreground hover:text-primary hover:bg-card-hover px-3 py-2 rounded-lg transition-colors font-body-lg font-medium cursor-pointer"
               href="/pricing"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              Pricing
+              {t('nav.pricing')}
             </Link>
           </nav>
 
@@ -215,10 +219,10 @@ export const Navbar: React.FC = () => {
                   className="w-full uppercase tracking-wider py-3"
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    router.push("/auth");
+                    router.push('/auth');
                   }}
                 >
-                  Sign In
+                  {t('nav.signIn')}
                 </Button>
               </div>
             </>

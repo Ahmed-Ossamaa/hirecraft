@@ -1,11 +1,12 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Input } from "@/shared/components/ui/Input";
-import { Select } from "@/shared/components/ui/Select";
-import { Button } from "@/shared/components/ui/Button";
-import { MdSearch, MdClear } from "react-icons/md";
-import { GetUsersUserType } from "@/shared/api/generated/model";
+import { useTranslations } from 'next-intl';
+import React from 'react';
+import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
+import { Button } from '@/shared/components/ui/Button';
+import { MdSearch, MdClear } from 'react-icons/md';
+import { GetUsersUserType } from '@/shared/api/generated/model';
 
 interface AdminUserFiltersProps {
   search: string;
@@ -26,10 +27,9 @@ export function AdminUserFilters({
   onEmailVerifiedChange,
   onReset,
 }: AdminUserFiltersProps) {
+  const t = useTranslations();
   const hasActiveFilters =
-    Boolean(search) ||
-    banStatus !== "ALL" ||
-    emailVerified !== "ALL";
+    Boolean(search) || banStatus !== 'ALL' || emailVerified !== 'ALL';
 
   return (
     <div className="p-4 rounded-xl border border-border bg-card/60 backdrop-blur-sm space-y-3">
@@ -37,7 +37,7 @@ export function AdminUserFilters({
         {/* Search */}
         <div className="relative">
           <Input
-            placeholder="Search by name or email..."
+            placeholder={t('admin.ui.searchByNameOrEmail')}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             className="pl-9"
@@ -50,9 +50,9 @@ export function AdminUserFilters({
           value={banStatus}
           onChange={(e) => onBanStatusChange(e.target.value)}
           options={[
-            { label: "All Account Statuses", value: "ALL" },
-            { label: "Active Only", value: "ACTIVE" },
-            { label: "Banned Only", value: "BANNED" },
+            { label: t('admin.ui.allAccountStatuses'), value: 'ALL' },
+            { label: t('admin.ui.activeOnly'), value: 'ACTIVE' },
+            { label: t('admin.ui.bannedOnly'), value: 'BANNED' },
           ]}
         />
 
@@ -61,9 +61,9 @@ export function AdminUserFilters({
           value={emailVerified}
           onChange={(e) => onEmailVerifiedChange(e.target.value)}
           options={[
-            { label: "All Verification", value: "ALL" },
-            { label: "Verified Only", value: "VERIFIED" },
-            { label: "Unverified Only", value: "UNVERIFIED" },
+            { label: t('admin.ui.allVerification'), value: 'ALL' },
+            { label: t('admin.ui.verifiedOnly'), value: 'VERIFIED' },
+            { label: t('admin.ui.unverifiedOnly'), value: 'UNVERIFIED' },
           ]}
         />
       </div>
@@ -77,11 +77,10 @@ export function AdminUserFilters({
             className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
           >
             <MdClear className="text-sm" />
-            Clear Filters
+            {t('admin.ui.clearFilters')}
           </Button>
         </div>
       )}
     </div>
   );
 }
-
