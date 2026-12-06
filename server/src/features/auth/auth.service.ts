@@ -5,6 +5,8 @@ import {
   Inject,
   ForbiddenException,
   NotFoundException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import * as crypto from 'crypto';
@@ -35,6 +37,8 @@ import { type ConfigType } from '@nestjs/config';
 import { CreateCompanyParams } from '../companies/domain/company.repo.interface';
 import { JwtUser, JwtPayload } from '@/common/types/jwt.types';
 import { EmailAlreadyExistsError } from '../users/domain/errors/unique-email.error';
+import { normalizeEmail } from '@/common/utils/email-normalization.util';
+import { RateLimitService } from '@/common/rate-limiting/rate-limit.service';
 
 @Injectable()
 export class AuthService {
@@ -49,12 +53,14 @@ export class AuthService {
     @Inject(appConfig.KEY)
     private readonly appCfg: ConfigType<typeof appConfig>,
     private readonly eventEmitter: EventEmitter2,
+    private readonly rateLimits: RateLimitService,
   ) {}
 
   async signup(
     dto: SignupDto,
     companyData?: CreateCompanyParams,
   ): Promise<void> {
+    dto.email = normalizeEmail(dto.email);
     if (dto.userType === UserType.PLATFORM_ADMIN) {
       throw new ForbiddenException('Cannot register as a Platform Admin.');
     }
@@ -97,10 +103,18 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const authData = await this.validateUserCredentials(
-      dto.email,
-      dto.password,
-    );
+    const email = normalizeEmail(dto.email);
+    await this.rateLimits.assertLoginAccountAllowed(email);
+    let authData: AuthUserData;
+    try {
+      authData = await this.validateUserCredentials(email, dto.password);
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        await this.rateLimits.recordLoginFailure(email);
+      }
+      throw error;
+    }
+    await this.rateLimits.resetLoginFailures(email);
 
     if (!authData.user.isEmailVerified) {
       throw new ForbiddenException(
@@ -129,6 +143,8 @@ export class AuthService {
       );
       const userId = payload.sub;
 
+      await this.rateLimits.consumeRefreshUser(userId);
+
       const authData = await this.usersService.findForAuthById(userId);
 
       if (!authData || !authData.hashedRefreshToken) {
@@ -148,7 +164,13 @@ export class AuthService {
       await this.storeRefreshToken(authData.user.id, tokens.refreshToken);
 
       return tokens;
-    } catch {
+    } catch (error) {
+      if (
+        error instanceof HttpException &&
+        error.getStatus() === HttpStatus.TOO_MANY_REQUESTS
+      ) {
+        throw error;
+      }
       throw new ForbiddenException('Access Denied');
     }
   }
@@ -177,7 +199,7 @@ export class AuthService {
   }
 
   async resetPassword(email: string): Promise<void> {
-    const user = await this.usersService.findByEmail(email);
+    const user = await this.usersService.findByEmail(normalizeEmail(email));
     if (!user) {
       return;
     }
@@ -272,7 +294,7 @@ export class AuthService {
   }
 
   async resendVerification(email: string): Promise<void> {
-    const user = await this.usersService.findByEmail(email);
+    const user = await this.usersService.findByEmail(normalizeEmail(email));
     if (!user || user.isEmailVerified) {
       return;
     }
@@ -300,7 +322,9 @@ export class AuthService {
     email: string,
     pass: string,
   ): Promise<AuthUserData> {
-    const authData = await this.usersService.findForAuthByEmail(email);
+    const authData = await this.usersService.findForAuthByEmail(
+      normalizeEmail(email),
+    );
 
     if (!authData || !authData.passwordHash) {
       throw new UnauthorizedException('Invalid credentials');
@@ -371,7 +395,9 @@ export class AuthService {
   }
 
   private async ensureEmailIsUnique(email: string): Promise<void> {
-    const existingUser = await this.usersService.findByEmail(email);
+    const existingUser = await this.usersService.findByEmail(
+      normalizeEmail(email),
+    );
     if (existingUser) {
       throw new ConflictException('A user with this email already exists.');
     }

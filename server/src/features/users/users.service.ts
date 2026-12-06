@@ -13,6 +13,7 @@ import {
 import { User } from './domain/user.entity';
 import { AuthUserData, UserTokenData } from './domain/user-auth.types';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { normalizeEmail } from '@/common/utils/email-normalization.util';
 
 @Injectable()
 export class UsersService {
@@ -23,7 +24,7 @@ export class UsersService {
   ) {}
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.userRepository.findByEmail(email);
+    return this.userRepository.findByEmail(normalizeEmail(email));
   }
 
   async findById(id: string): Promise<User | null> {
@@ -31,7 +32,10 @@ export class UsersService {
   }
 
   async createUser(params: CreateUserParams, tx?: any): Promise<User> {
-    return this.userRepository.create(params, tx);
+    return this.userRepository.create(
+      { ...params, email: normalizeEmail(params.email) },
+      tx,
+    );
   }
 
   async updateRefreshToken(
@@ -46,7 +50,7 @@ export class UsersService {
   }
 
   async findForAuthByEmail(email: string): Promise<AuthUserData | null> {
-    return this.userRepository.findForAuthByEmail(email);
+    return this.userRepository.findForAuthByEmail(normalizeEmail(email));
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto): Promise<User> {

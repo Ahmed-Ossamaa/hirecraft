@@ -9,6 +9,7 @@ import {
   Patch,
   Req,
   UnauthorizedException,
+  HttpException,
 } from '@nestjs/common';
 import { ChangePasswordDto } from '../users/dto/change-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -130,7 +131,13 @@ export class AuthController {
       });
 
       return { accessToken: tokens.accessToken };
-    } catch {
+    } catch (error) {
+      if (
+        error instanceof HttpException &&
+        error.getStatus() === HttpStatus.TOO_MANY_REQUESTS
+      ) {
+        throw error;
+      }
       throw new UnauthorizedException('Invalid refresh token');
     }
   }

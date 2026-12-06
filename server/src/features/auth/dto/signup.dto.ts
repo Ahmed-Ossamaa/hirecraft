@@ -10,11 +10,15 @@ import {
 } from 'class-validator';
 import { UserType } from '../../users/domain/user-type.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { CreateCompanyDto } from '@/features/companies/dto/create-company.dto';
+import { normalizeEmail } from '@/common/utils/email-normalization.util';
 
 export class SignupDto {
   @ApiProperty({ example: 'Ahmed@gmail.com' })
+  @Transform(({ value }): unknown =>
+    typeof value === 'string' ? normalizeEmail(value) : value,
+  )
   @IsEmail()
   @MaxLength(255)
   email!: string;
