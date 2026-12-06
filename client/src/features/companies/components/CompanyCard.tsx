@@ -14,7 +14,10 @@ interface CompanyCardProps {
 
 export const CompanyCard: React.FC<CompanyCardProps> = ({ company }) => {
   const t = useTranslations();
-  const getLocationLabel = (type: 'countries' | 'cities', value?: string) => {
+  const getLocationLabel = (
+    type: 'countries' | 'cities',
+    value?: string | null,
+  ) => {
     if (!value) return '';
     const key = `locations.${type}.${value
       .toLowerCase()
