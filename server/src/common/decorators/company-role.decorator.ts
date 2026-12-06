@@ -1,6 +1,6 @@
 import { applyDecorators, SetMetadata } from '@nestjs/common';
 import { CompanyRole } from '@/features/company-members/domain/company-role.enum';
-import { ApiExtension } from 'node_modules/@nestjs/swagger/dist/decorators/api-extension.decorator';
+import { ApiExtension } from '@nestjs/swagger';
 
 export const COMPANY_ROLES_KEY = 'company_roles';
 

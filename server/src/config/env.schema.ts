@@ -9,6 +9,21 @@ export const envSchema = z
       .enum(['development', 'production', 'test'])
       .default('development'),
     PORT: z.coerce.number().default(5000),
+    REDIS_URL: z.string().optional(),
+    RATE_LIMIT_REDIS_CONNECT_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(100)
+      .max(5000)
+      .optional(),
+    RATE_LIMIT_REDIS_COMMAND_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(25)
+      .max(2000)
+      .optional(),
+    RATE_LIMIT_ACCOUNT_HASH_SECRET: z.string().optional(),
+    RATE_LIMIT_FORWARDING_SECRET: z.string().optional(),
     // Database
     DATABASE_URL: z.string().optional(),
     DATABASE_HOST: z.string().optional(),
@@ -64,6 +79,33 @@ export const envSchema = z
       message:
         'You must provide either DATABASE_URL or all individual database variables (HOST, USER, PASSWORD, NAME).',
     },
-  );
+  )
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production') {
+      if (!env.REDIS_URL) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['REDIS_URL'],
+          message: 'REDIS_URL is required in production',
+        });
+      }
+      if ((env.RATE_LIMIT_ACCOUNT_HASH_SECRET?.length ?? 0) < 32) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['RATE_LIMIT_ACCOUNT_HASH_SECRET'],
+          message:
+            'A 32-character rate-limit account hash secret is required in production',
+        });
+      }
+      if ((env.RATE_LIMIT_FORWARDING_SECRET?.length ?? 0) < 32) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['RATE_LIMIT_FORWARDING_SECRET'],
+          message:
+            'A 32-character rate-limit forwarding secret is required in production',
+        });
+      }
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;

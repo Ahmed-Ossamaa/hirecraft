@@ -1,6 +1,6 @@
 import { UserType } from '@/features/users/domain/user-type.enum';
 import { applyDecorators, SetMetadata } from '@nestjs/common';
-import { ApiExtension } from 'node_modules/@nestjs/swagger/dist/decorators/api-extension.decorator';
+import { ApiExtension } from '@nestjs/swagger';
 
 export const ROLES_KEY = 'roles';
 

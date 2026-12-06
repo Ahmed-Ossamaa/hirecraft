@@ -8,10 +8,12 @@ const getMessage = (value: unknown): string | undefined => {
   }
 
   if (Array.isArray(value)) {
-    return value.find(
-      (message): message is string =>
-        typeof message === "string" && Boolean(message.trim()),
-    )?.trim();
+    return value
+      .find(
+        (message): message is string =>
+          typeof message === "string" && Boolean(message.trim()),
+      )
+      ?.trim();
   }
 
   return undefined;
@@ -20,11 +22,13 @@ const getMessage = (value: unknown): string | undefined => {
 export const getApiError = (
   error: unknown,
   defaultMessage = "An unexpected error occurred. Please try again.",
+  rateLimitMessage = defaultMessage,
 ): string => {
   if (isRecord(error)) {
     const response = isRecord(error.response) ? error.response : undefined;
     const responseData =
       response && isRecord(response.data) ? response.data : undefined;
+    if (responseData?.code === "RATE_LIMIT_EXCEEDED") return rateLimitMessage;
     const responseMessage = responseData
       ? getMessage(responseData.message)
       : undefined;
