@@ -99,7 +99,7 @@ export class AdminJobsController {
     status: 403,
     description: 'Forbidden. Requires PLATFORM_ADMIN role.',
   })
-  async deleteJob(@Param('id', ParseUUIDPipe) id: string) {
+  async deleteAdminJob(@Param('id', ParseUUIDPipe) id: string) {
     await this.adminService.deleteJob(id);
   }
 }

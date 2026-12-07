@@ -25,7 +25,7 @@ export const envSchema = z
     RATE_LIMIT_ACCOUNT_HASH_SECRET: z.string().optional(),
     RATE_LIMIT_FORWARDING_SECRET: z.string().optional(),
     // Database
-    DATABASE_URL: z.string().optional(),
+    DATABASE_URL_POOLED: z.string().optional(),
     DATABASE_HOST: z.string().optional(),
     DATABASE_PORT: z.coerce.number().default(5432),
     DATABASE_USER: z.string().optional(),
@@ -66,7 +66,7 @@ export const envSchema = z
   })
   .refine(
     (env) => {
-      const hasUrl = Boolean(env.DATABASE_URL);
+      const hasUrl = Boolean(env.DATABASE_URL_POOLED);
       const hasComponents = Boolean(
         env.DATABASE_HOST &&
         env.DATABASE_USER &&
@@ -77,7 +77,7 @@ export const envSchema = z
     },
     {
       message:
-        'You must provide either DATABASE_URL or all individual database variables (HOST, USER, PASSWORD, NAME).',
+        'You must provide either DATABASE_URL_POOLED or all individual database variables (HOST, USER, PASSWORD, NAME).',
     },
   )
   .superRefine((env, ctx) => {
