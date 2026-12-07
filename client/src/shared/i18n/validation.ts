@@ -8,21 +8,21 @@ type Translate = (
 /** Per-form error map: never mutates Zod's process-wide configuration. */
 export function validationErrorMap(t: Translate): ZodErrorMap {
   return (issue) => {
-    if (issue.code === 'invalid_type' && issue.received === 'undefined') {
+    if (issue.code === 'invalid_type' && issue.input === undefined) {
       return { message: t('common.validation.required') };
     }
-    if (issue.code === 'invalid_enum_value') {
+    if (issue.code === 'invalid_value') {
       return { message: t('common.validation.invalidSelection') };
     }
-    if (issue.code === 'invalid_string' && issue.validation === 'email') {
+    if (issue.code === 'invalid_format' && issue.format === 'email') {
       return { message: t('common.validation.emailInvalid') };
     }
     if (issue.code === 'too_small' || issue.code === 'too_big') {
       const minimum = issue.code === 'too_small';
       const kind =
-        issue.type === 'string'
+        issue.origin === 'string'
           ? 'Length'
-          : issue.type === 'array'
+          : issue.origin === 'array'
             ? 'Items'
             : 'Number';
       const limit = minimum ? issue.minimum : issue.maximum;

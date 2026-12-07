@@ -53,7 +53,7 @@ export const InviteMemberModal: React.FC<InviteMemberModalProps> = ({
     formState: { errors, isSubmitting },
   } = useForm<InviteFormData>({
     resolver: zodResolver(createInviteSchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     defaultValues: {
       email: '',

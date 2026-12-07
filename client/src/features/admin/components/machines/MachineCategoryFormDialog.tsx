@@ -55,7 +55,7 @@ export const MachineCategoryFormDialog: React.FC<
     formState: { errors, isSubmitting },
   } = useForm<MachineCategoryFormData>({
     resolver: zodResolver(createMachineCategorySchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     mode: 'onBlur',
     defaultValues: {

@@ -80,7 +80,7 @@ export const CompanyProfileForm: React.FC<CompanyProfileProps> = ({
     formState: { errors, isSubmitting, isDirty },
   } = useForm<CompanyFormData>({
     resolver: zodResolver(createCompanySchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     mode: 'onBlur',
     defaultValues: {

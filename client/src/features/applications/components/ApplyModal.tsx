@@ -51,7 +51,7 @@ export const ApplyModal: React.FC<ApplyModalProps> = ({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ApplyFormData>({
-    resolver: zodResolver(applySchema, { errorMap: validationErrorMap(t) }),
+    resolver: zodResolver(applySchema, { error: validationErrorMap(t) }),
     mode: 'onBlur',
     defaultValues: {
       coverLetter: '',

@@ -63,7 +63,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema, { errorMap: validationErrorMap(t) }),
+    resolver: zodResolver(profileSchema, { error: validationErrorMap(t) }),
     mode: 'onBlur',
     defaultValues: {
       title: initialData?.title || '',

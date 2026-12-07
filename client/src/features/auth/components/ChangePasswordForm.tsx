@@ -48,7 +48,7 @@ export const ChangePasswordForm: React.FC = () => {
     formState: { errors },
   } = useForm<ChangePasswordFormData>({
     resolver: zodResolver(changePasswordSchema, {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     defaultValues: {
       currentPassword: '',

@@ -47,7 +47,7 @@ const ResetPasswordFormInner: React.FC = () => {
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(createResetPasswordSchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     mode: "onBlur",
   });

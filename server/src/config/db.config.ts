@@ -11,10 +11,10 @@ export default registerAs('db', () => {
     timezone: 'Z',
   };
 
-  if (env.DATABASE_URL) {
+  if (env.DATABASE_URL_POOLED) {
     return {
       ...commonConfig,
-      url: env.DATABASE_URL,
+      url: env.DATABASE_URL_POOLED,
     };
   }
 

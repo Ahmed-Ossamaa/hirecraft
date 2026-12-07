@@ -58,8 +58,12 @@ export const AddSkillModal: React.FC<AddSkillModalProps> = ({
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<AddSkillFormData>({
-    resolver: zodResolver(addSkillSchema, { errorMap: validationErrorMap(t) }),
+  } = useForm<
+    z.input<ReturnType<typeof createAddSkillSchema>>,
+    unknown,
+    AddSkillFormData
+  >({
+    resolver: zodResolver(addSkillSchema, { error: validationErrorMap(t) }),
     mode: 'onBlur',
     defaultValues: {
       machineId: '',
