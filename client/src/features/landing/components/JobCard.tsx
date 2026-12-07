@@ -2,7 +2,7 @@ import { MdSettingsSuggest, MdTune } from 'react-icons/md';
 import { Button } from '@/shared/components/ui/Button';
 import Link from '@/shared/i18n/LocalizedLink';
 import type { Job } from '@/shared/api/generated/model/job';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 interface JobCardProps {
@@ -11,7 +11,6 @@ interface JobCardProps {
 }
 
 export async function JobCard({ job, locale }: JobCardProps) {
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const Icon = MdSettingsSuggest;

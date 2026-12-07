@@ -12,7 +12,7 @@ import {
 import { FAQ_DATA } from '@/features/faq/components/FaqItems';
 import type { FaqItem } from '@/features/faq/components/FaqItems';
 import { Button } from '@/shared/components/ui/Button';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 interface FaqSection {
@@ -55,7 +55,6 @@ export default async function FaqPage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

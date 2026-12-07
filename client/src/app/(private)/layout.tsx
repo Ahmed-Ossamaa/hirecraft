@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-import { setRequestLocale } from 'next-intl/server';
 import { AppDocument } from '@/shared/components/layout/AppDocument';
 import { MessageScope } from '@/shared/i18n/MessageScope';
 import { LOCALE_COOKIE } from '@/shared/i18n/routing';
@@ -12,7 +11,6 @@ export default async function PrivateLayout({
 }) {
   const locale =
     (await cookies()).get(LOCALE_COOKIE)?.value === 'ar' ? 'ar' : 'en';
-  setRequestLocale(locale);
   return (
     <AppDocument locale={locale}>
       <MessageScope locale={locale} scope="shell">

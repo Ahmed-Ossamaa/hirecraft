@@ -2,7 +2,7 @@ import { pageMetadata, type PublicMetadataProps } from '@/shared/i18n/metadata';
 
 import Link from '@/shared/i18n/LocalizedLink';
 import { MdGavel, MdArrowBack } from 'react-icons/md';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 const termsEligibilityItems = [
@@ -34,7 +34,6 @@ export default async function TermsOfServicePage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

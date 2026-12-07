@@ -2,11 +2,10 @@ import { MdArrowForward } from 'react-icons/md';
 import Image from 'next/image';
 import Link from '@/shared/i18n/LocalizedLink';
 import { Button } from '@/shared/components/ui/Button';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 export async function HeroSection({ locale }: { locale: Locale }) {
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

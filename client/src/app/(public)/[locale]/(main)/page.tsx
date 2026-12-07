@@ -1,4 +1,3 @@
-import { setRequestLocale } from 'next-intl/server';
 import { pageMetadata, type PublicMetadataProps } from '@/shared/i18n/metadata';
 import type { Locale } from '@/shared/i18n/types';
 import { Metadata } from 'next';
@@ -15,7 +14,6 @@ export default async function HomePage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
   let initialJobs: Job[] = [];
 
   try {

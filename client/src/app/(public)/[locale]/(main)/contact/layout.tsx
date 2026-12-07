@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
 import { MessageScope } from '@/shared/i18n/MessageScope';
 import { isLocale } from '@/shared/i18n/routing';
 export default async function Layout({
@@ -11,7 +10,6 @@ export default async function Layout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  setRequestLocale(locale);
   return (
     <MessageScope locale={locale} scope="contact">
       {children}

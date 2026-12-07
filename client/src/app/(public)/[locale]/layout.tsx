@@ -1,6 +1,5 @@
 import { pageMetadata, type PublicMetadataProps } from '@/shared/i18n/metadata';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
 import { isLocale, locales } from '@/shared/i18n/routing';
 import { MessageScope } from '@/shared/i18n/MessageScope';
 import { LocaleSync } from '@/shared/i18n/LocaleSync';
@@ -18,7 +17,6 @@ export default async function PublicLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  setRequestLocale(locale);
   return (
     <MessageScope locale={locale} scope="shell">
       <LocaleSync />

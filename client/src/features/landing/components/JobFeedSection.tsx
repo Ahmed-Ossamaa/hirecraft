@@ -1,6 +1,6 @@
 import { JobCard } from './JobCard';
 import type { Job } from '@/shared/api/generated/model/job';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 interface JobFeedSectionProps {
@@ -12,7 +12,6 @@ export async function JobFeedSection({
   initialJobs,
   locale,
 }: JobFeedSectionProps) {
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

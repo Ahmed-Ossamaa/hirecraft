@@ -1,4 +1,3 @@
-import { setRequestLocale } from 'next-intl/server';
 import { pageMetadata, type PublicMetadataProps } from '@/shared/i18n/metadata';
 import type { Locale } from '@/shared/i18n/types';
 import type { Metadata } from 'next';
@@ -13,7 +12,6 @@ export default async function PricingPage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
   let plans: Plan[] = [];
 

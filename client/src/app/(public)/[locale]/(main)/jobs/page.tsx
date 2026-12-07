@@ -1,4 +1,3 @@
-import { setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 import { pageMetadata, type PublicMetadataProps } from '@/shared/i18n/metadata';
 import { Suspense } from 'react';
@@ -14,7 +13,6 @@ interface JobsPageProps {
 
 export default async function JobsPage(props: JobsPageProps) {
   const { locale } = await props.params;
-  setRequestLocale(locale);
   const searchParams = await props.searchParams;
   const allowedStringKeys = [
     'search',
