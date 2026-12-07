@@ -65,6 +65,7 @@
     "countryRequired": "الدولة مطلوبة",
     "industryRequired": "القطاع مطلوب",
     "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مرة أخرى.",
+    "rateLimitExceeded": "عدد الطلبات كبير. انتظر قليلاً ثم حاول مرة أخرى.",
     "registrationSuccess": "تم إنشاء الحساب بنجاح! يرجى تأكيد بريدك الإلكتروني ثم تسجيل الدخول.",
     "registrationFailure": "تعذر إنشاء الحساب. حاول مرة أخرى.",
     "extra": {

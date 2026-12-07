@@ -1,20 +1,22 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 import {
   AUTH_COOKIES,
   AUTH_COOKIE_MAX_AGE,
   getAuthCookieOptions,
-} from '@/shared/constants/auth';
+} from "@/shared/constants/auth";
+import { signedRateLimitForwardingHeaders } from "@/shared/utils/rate-limit-forwarding";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
 
     const response = await fetch(`${API_URL}/api/v1/auth/login`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
+        ...signedRateLimitForwardingHeaders(request, "/api/v1/auth/login"),
       },
       body: JSON.stringify(body),
     });
@@ -31,8 +33,8 @@ export async function POST(request: Request) {
     const nextResponse = NextResponse.json({ user, accessToken });
 
     // Extract refresh token from Backend Set-Cookie header
-    const setCookieHeader = response.headers.get('set-cookie');
-    let refreshToken = '';
+    const setCookieHeader = response.headers.get("set-cookie");
+    let refreshToken = "";
     if (setCookieHeader) {
       const match = setCookieHeader.match(/refresh_token=([^;]+)/);
       if (match) {
@@ -45,7 +47,7 @@ export async function POST(request: Request) {
       nextResponse.cookies.set(
         AUTH_COOKIES.ACCESS_TOKEN,
         accessToken,
-        getAuthCookieOptions(AUTH_COOKIE_MAX_AGE.ACCESS_TOKEN)
+        getAuthCookieOptions(AUTH_COOKIE_MAX_AGE.ACCESS_TOKEN),
       );
     }
 
@@ -53,25 +55,25 @@ export async function POST(request: Request) {
       nextResponse.cookies.set(
         AUTH_COOKIES.REFRESH_TOKEN,
         refreshToken,
-        getAuthCookieOptions(AUTH_COOKIE_MAX_AGE.REFRESH_TOKEN)
+        getAuthCookieOptions(AUTH_COOKIE_MAX_AGE.REFRESH_TOKEN),
       );
     }
 
     nextResponse.cookies.set(
       AUTH_COOKIES.HAS_SESSION,
-      'true',
-      getAuthCookieOptions(AUTH_COOKIE_MAX_AGE.HAS_SESSION, false)
+      "true",
+      getAuthCookieOptions(AUTH_COOKIE_MAX_AGE.HAS_SESSION, false),
     );
 
     return nextResponse;
   } catch (error) {
     console.error(
-      '[BFF Login] Request failed',
-      error instanceof Error ? error.name : 'Unknown error',
+      "[BFF Login] Request failed",
+      error instanceof Error ? error.name : "Unknown error",
     );
     return NextResponse.json(
-      { message: 'Internal server error during login' },
-      { status: 500 }
+      { message: "Internal server error during login" },
+      { status: 500 },
     );
   }
 }

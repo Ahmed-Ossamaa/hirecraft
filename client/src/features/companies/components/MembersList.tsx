@@ -291,7 +291,9 @@ export const MembersList: React.FC = () => {
                   <tr>
                     <td
                       colSpan={
-                        4 + Number(showDeactivated) + Number(isCurrentUserAdmin)
+                        4 +
+                        Number(requestedStatus === 'DEACTIVATED') +
+                        Number(isCurrentUserAdmin)
                       }
                       className="px-5 py-8 text-center text-muted-foreground"
                     >

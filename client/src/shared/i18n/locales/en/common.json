@@ -65,6 +65,7 @@
     "countryRequired": "Country is required",
     "industryRequired": "Industry is required",
     "invalidCredentials": "Invalid email or password. Please try again.",
+    "rateLimitExceeded": "Too many requests. Please wait a moment and try again.",
     "registrationSuccess": "Registration successful! Please verify your email and sign in.",
     "registrationFailure": "Failed to register. Please try again.",
     "extra": {

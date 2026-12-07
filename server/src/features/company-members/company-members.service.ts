@@ -33,6 +33,7 @@ import { CompanyMemberStatus } from './domain/company-member-status.enum';
 import { SubscriptionLimitsService } from '../billing/subscription-limits/subscription-limits.service';
 import { EmailAlreadyExistsError } from '../users/domain/errors/unique-email.error';
 import { UserAlreadyReservedByCompanyError } from './domain/errors/user-already-reserved-by-company.error';
+import { normalizeEmail } from '@/common/utils/email-normalization.util';
 
 @Injectable()
 export class CompanyMembersService {
@@ -280,14 +281,14 @@ export class CompanyMembersService {
       throw new NotFoundException('Company not found.');
     }
 
-    const email = dto.email.trim().toLowerCase();
+    const email = normalizeEmail(dto.email);
 
     let result: {
       finalUser: User;
       finalInviteToken: string | null;
     };
 
-    const user = await this.usersService.findByEmail(dto.email);
+    const user = await this.usersService.findByEmail(email);
     try {
       result = await this.dataSource.transaction(async (tx) => {
         await this.subscriptionLimitsService.lockCompany(companyId, tx);

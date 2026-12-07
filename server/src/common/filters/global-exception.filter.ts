@@ -11,6 +11,7 @@ import { Request, Response } from 'express';
 interface HttpExceptionResponse {
   message?: string | string[];
   error?: string;
+  code?: string;
 }
 
 @Catch()
@@ -25,6 +26,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message: string | string[] = 'Internal Server Error';
     let errorType = 'Internal Server Error';
+    let errorCode: string | undefined;
 
     // HTTP Exceptions ( NotFoundException, BadRequest, etc...)
     if (exception instanceof HttpException) {
@@ -37,6 +39,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
         message = data.message ?? exception.message;
         errorType = data.error ?? exception.name;
+        errorCode = data.code;
       } else {
         message = exception.message;
         errorType = exception.name;
@@ -54,9 +57,18 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     // If the message is an array (from ValidationPipe) ..join it
     const finalMessage = Array.isArray(message) ? message.join(', ') : message;
 
+    const retryAfterSeconds =
+      exception instanceof Error
+        ? (exception as Error & { retryAfterSeconds?: number })
+            .retryAfterSeconds
+        : undefined;
+    if (status === HttpStatus.TOO_MANY_REQUESTS && retryAfterSeconds) {
+      response.setHeader('Retry-After', String(retryAfterSeconds));
+    }
     response.status(status).json({
       message: finalMessage,
       error: errorType,
+      ...(errorCode ? { code: errorCode } : {}),
       data: null,
     });
   }

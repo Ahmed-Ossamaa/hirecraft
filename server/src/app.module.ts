@@ -19,6 +19,7 @@ import jwtConfig from './config/jwt.config';
 import mailConfig from './config/mail.config';
 import stripeConfig from './config/stripe.config';
 import plansConfig from './config/plans.config';
+import rateLimitConfig from './config/rate-limit.config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BillingModule } from './features/billing/billing.module';
@@ -27,6 +28,7 @@ import { SubscriptionLimitsModule } from './features/billing/subscription-limits
 import { AdminModule } from './features/admin/admin.module';
 import { SavedJobsModule } from './features/saved-jobs/saved-jobs.module';
 import { CompanyAnalyticsModule } from './features/companies/company-analytics.module';
+import { RateLimitingModule } from './common/rate-limiting/rate-limiting.module';
 
 @Module({
   imports: [
@@ -45,9 +47,11 @@ import { CompanyAnalyticsModule } from './features/companies/company-analytics.m
         mailConfig,
         stripeConfig,
         plansConfig,
+        rateLimitConfig,
       ],
       validate: validateEnv,
     }),
+    RateLimitingModule,
     TypeOrmModule.forRootAsync({
       inject: [dbConfig.KEY],
       useFactory: (db: ReturnType<typeof dbConfig>) => db,

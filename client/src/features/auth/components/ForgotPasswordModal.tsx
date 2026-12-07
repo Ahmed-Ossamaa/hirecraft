@@ -1,21 +1,21 @@
-'use client';
+"use client";
 
-import { validationErrorMap } from '@/shared/i18n/validation';
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Input } from '@/shared/components/ui/Input';
-import { Button } from '@/shared/components/ui/Button';
-import { useResetPassword } from '@/shared/api/generated/auth/auth';
-import { MdClose } from 'react-icons/md';
-import { FormError } from '@/shared/components/ui/FormError';
-import { getApiError } from '@/shared/utils/error';
-import { useTranslations } from 'next-intl';
+import { validationErrorMap } from "@/shared/i18n/validation";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Input } from "@/shared/components/ui/Input";
+import { Button } from "@/shared/components/ui/Button";
+import { useResetPassword } from "@/shared/api/generated/auth/auth";
+import { MdClose } from "react-icons/md";
+import { FormError } from "@/shared/components/ui/FormError";
+import { getApiError } from "@/shared/utils/error";
+import { useTranslations } from "next-intl";
 
 const createForgotPasswordSchema = (translate: (key: string) => string) =>
   z.object({
-    email: z.string().email(translate('auth.emailInvalid')),
+    email: z.string().email(translate("auth.emailInvalid")),
   });
 
 type ForgotPasswordFormData = z.infer<
@@ -45,7 +45,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     resolver: zodResolver(forgotPasswordSchema, {
       errorMap: validationErrorMap(t),
     }),
-    mode: 'onBlur',
+    mode: "onBlur",
   });
 
   const onSubmit = async (data: ForgotPasswordFormData) => {
@@ -55,9 +55,13 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       });
       setSuccess(true);
     } catch (error) {
-      setError('root', {
-        type: 'manual',
-        message: getApiError(error, t('auth.extra.resetLinkFailed')),
+      setError("root", {
+        type: "manual",
+        message: getApiError(
+          error,
+          t("auth.extra.resetLinkFailed"),
+          t("auth.rateLimitExceeded"),
+        ),
       });
     }
   };
@@ -77,7 +81,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
 
         <div className="p-6 sm:p-8">
           <h2 className="font-headline text-2xl text-foreground mb-2">
-            {t('auth.resetPasswordTitle')}
+            {t("auth.resetPasswordTitle")}
           </h2>
 
           {success ? (
@@ -99,10 +103,10 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 </svg>
               </div>
               <h3 className="text-lg font-medium text-foreground mb-2">
-                {t('auth.checkEmail')}
+                {t("auth.checkEmail")}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {t('auth.resetEmailSent')}
+                {t("auth.resetEmailSent")}
               </p>
               <Button
                 onClick={onClose}
@@ -110,21 +114,21 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                 className="mt-6"
                 variant="secondary"
               >
-                {t('auth.close')}
+                {t("auth.close")}
               </Button>
             </div>
           ) : (
             <>
               <p className="text-sm text-muted-foreground mb-6">
-                {t('auth.resetEmailPrompt')}
+                {t("auth.resetEmailPrompt")}
               </p>
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <Input
-                  label={t('auth.emailAddress')}
+                  label={t("auth.emailAddress")}
                   type="email"
                   placeholder="name@domain.pro"
-                  {...register('email')}
+                  {...register("email")}
                   error={errors.email?.message}
                 />
 
@@ -136,7 +140,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                   className="mt-2"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
+                  {isSubmitting ? t("auth.sending") : t("auth.sendResetLink")}
                 </Button>
               </form>
             </>

@@ -12,6 +12,7 @@ import { UserOrmEntity } from './user.orm-entity';
 import { PaginatedResult } from '@/common/pagination/paginated-results';
 import { getPostgresErrorDetails } from '@/common/utils/database/postgres-error.util';
 import { EmailAlreadyExistsError } from '../domain/errors/unique-email.error';
+import { normalizeEmail } from '@/common/utils/email-normalization.util';
 
 @Injectable()
 export class UserTypeormRepository implements IUserRepository {
@@ -23,7 +24,10 @@ export class UserTypeormRepository implements IUserRepository {
   async create(params: CreateUserParams, tx?: EntityManager): Promise<User> {
     try {
       const manager = tx || this.repository.manager;
-      const ormEntity = manager.create(UserOrmEntity, params);
+      const ormEntity = manager.create(UserOrmEntity, {
+        ...params,
+        email: normalizeEmail(params.email),
+      });
       const savedEntity = await manager.save(ormEntity);
       return this.mapToDomain(savedEntity);
     } catch (error) {
@@ -41,7 +45,9 @@ export class UserTypeormRepository implements IUserRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const ormEntity = await this.repository.findOne({ where: { email } });
+    const ormEntity = await this.repository.findOne({
+      where: { email: normalizeEmail(email) },
+    });
     if (!ormEntity) return null;
     return this.mapToDomain(ormEntity);
   }
@@ -49,7 +55,7 @@ export class UserTypeormRepository implements IUserRepository {
   async findForAuthByEmail(email: string): Promise<AuthUserData | null> {
     const ormEntity = await this.repository
       .createQueryBuilder('user')
-      .where('user.email = :email', { email })
+      .where('user.email = :email', { email: normalizeEmail(email) })
       .addSelect(['user.passwordHash', 'user.hashedRefreshToken'])
       .getOne();
 
