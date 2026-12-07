@@ -1,9 +1,9 @@
 const { Client } = require('pg');
 
 async function seed() {
-  const password = process.env.PGPASSWORD;
+  const password = process.env.DATABASE_PASSWORD;
   if (!password) {
-    throw new Error('PGPASSWORD is required to run seed:machines.');
+    throw new Error('DATABASE_PASSWORD is required to run seed:machines.');
   }
   const client = new Client({
     host: 'localhost',
