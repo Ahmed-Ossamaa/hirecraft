@@ -6,49 +6,80 @@ import { customAxiosInstance } from '../api/axios-instance';
 import { User } from '../api/generated/model';
 import { AUTH_COOKIES } from '../constants/auth';
 import { getAuthTokenClaims } from '../utils/auth-token';
+import { toast } from 'sonner';
+import { getApiError } from '../utils/error';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, setAuth, clearAuth, setHydrated } = useAuthStore();
 
   useEffect(() => {
-    const initializeAuth = async () => {
-      const hasSession = document.cookie.includes(
-        `${AUTH_COOKIES.HAS_SESSION}=true`,
-      );
+    let active = true;
+    const controller = new AbortController();
+    const hasSessionMarker = () =>
+      document.cookie.includes(`${AUTH_COOKIES.HAS_SESSION}=true`);
 
-      if (!hasSession) {
+    const initializeAuth = async () => {
+      if (!hasSessionMarker()) {
         setHydrated(true);
         return;
       }
 
       if (!isAuthenticated) {
         try {
-          const refreshRes = await fetch('/api/auth/refresh', {
-            method: 'POST',
+          const sessionRes = await fetch('/api/auth/session', {
+            cache: 'no-store',
+            credentials: 'same-origin',
+            signal: controller.signal,
           });
+          if (!active || !hasSessionMarker()) return;
+          let accessToken = sessionRes.ok
+            ? ((await sessionRes.json()) as { accessToken: string }).accessToken
+            : undefined;
 
-          if (refreshRes.ok) {
-            const data = await refreshRes.json();
-            const accessToken = data.accessToken;
-
-            if (accessToken) {
-              const userResponse = await customAxiosInstance<{ data: User }>({
-                url: '/api/v1/users/me',
-                method: 'GET',
-                headers: { Authorization: `Bearer ${accessToken}` },
-              });
-
-              const user = userResponse.data;
-              if (user) {
-                const { companyId, role } = getAuthTokenClaims(accessToken);
-                setAuth(user, companyId, role);
-                return;
-              }
+          if (!accessToken && sessionRes.status === 401) {
+            const refreshRes = await fetch('/api/auth/refresh', {
+              method: 'POST',
+              credentials: 'same-origin',
+              cache: 'no-store',
+              signal: controller.signal,
+            });
+            if (!active || !hasSessionMarker()) return;
+            if (refreshRes.status === 429) {
+              toast.error(
+                getApiError({
+                  response: { data: { code: 'RATE_LIMIT_EXCEEDED' } },
+                }),
+              );
+              return;
+            }
+            if (refreshRes.ok) {
+              accessToken = (await refreshRes.json()).accessToken;
             }
           }
-          clearAuth();
+
+          if (accessToken) {
+            const userResponse = await customAxiosInstance<{ data: User }>({
+              url: '/api/v1/users/me',
+              method: 'GET',
+              headers: { Authorization: `Bearer ${accessToken}` },
+              signal: controller.signal,
+            });
+            if (!active || !hasSessionMarker()) return;
+
+            const user = userResponse.data;
+            if (user) {
+              const currentAccessToken =
+                useAuthStore.getState().accessToken ?? accessToken;
+              const { companyId, role } = getAuthTokenClaims(currentAccessToken);
+              setAuth(user, companyId, role, currentAccessToken);
+              return;
+            }
+          }
+          if (active && hasSessionMarker()) clearAuth();
         } catch {
-          clearAuth();
+          if (active && hasSessionMarker()) clearAuth();
+        } finally {
+          if (active) setHydrated(true);
         }
       } else {
         setHydrated(true);
@@ -56,6 +87,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     initializeAuth();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [isAuthenticated, setAuth, clearAuth, setHydrated]);
 
   return <>{children}</>;

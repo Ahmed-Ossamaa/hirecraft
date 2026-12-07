@@ -1,12 +1,17 @@
+import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
-import { isLocale } from './routing';
+import { isLocale, LOCALE_COOKIE } from './routing';
 import { loadMessages } from './messages';
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale = requested && isLocale(requested) ? requested : 'en';
+
+export default getRequestConfig(async ({ locale }) => {
+  let resolvedLocale = locale && isLocale(locale) ? locale : undefined;
+  if (!resolvedLocale) {
+    const cookieLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
+    resolvedLocale = cookieLocale && isLocale(cookieLocale) ? cookieLocale : 'en';
+  }
   return {
-    locale,
+    locale: resolvedLocale,
     timeZone: 'Africa/Cairo',
-    messages: await loadMessages(locale, 'server'),
+    messages: await loadMessages(resolvedLocale, 'server'),
   };
 });

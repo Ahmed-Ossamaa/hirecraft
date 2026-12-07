@@ -1,6 +1,6 @@
 import { PublicPricingGrid } from '@/features/billing/components/PublicPricingGrid';
 import type { Plan } from '@/shared/api/generated/model';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 import {
   MdHelpOutline,
@@ -23,7 +23,6 @@ export async function PricingPageContent({
   initialPlans: Plan[];
   locale: Locale;
 }) {
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

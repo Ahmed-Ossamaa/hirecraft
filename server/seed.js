@@ -1,11 +1,15 @@
 const { Client } = require('pg');
 
 async function seed() {
+  const password = process.env.DATABASE_PASSWORD;
+  if (!password) {
+    throw new Error('DATABASE_PASSWORD is required to run seed:machines.');
+  }
   const client = new Client({
     host: 'localhost',
     port: 5432,
     user: 'postgres',
-    password: '250994@Ay',
+    password,
     database: 'technically_db',
   });
 

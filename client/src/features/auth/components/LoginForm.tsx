@@ -64,7 +64,7 @@ export const LoginForm = () => {
         ? getAuthTokenClaims(accessToken)
         : { companyId: null, role: null };
 
-      setAuth(user, companyId, role);
+      setAuth(user, companyId, role, accessToken);
 
       switch (user.userType) {
         case "EMPLOYER":

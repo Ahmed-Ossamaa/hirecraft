@@ -1,3 +1,7 @@
+import { browserLocale } from "../i18n/preference";
+import en from "../i18n/locales/en/common.json";
+import ar from "../i18n/locales/ar/common.json";
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
@@ -22,7 +26,9 @@ const getMessage = (value: unknown): string | undefined => {
 export const getApiError = (
   error: unknown,
   defaultMessage = "An unexpected error occurred. Please try again.",
-  rateLimitMessage = defaultMessage,
+  rateLimitMessage = browserLocale() === "ar"
+    ? ar.common.rateLimitExceeded
+    : en.common.rateLimitExceeded,
 ): string => {
   if (isRecord(error)) {
     const response = isRecord(error.response) ? error.response : undefined;

@@ -10,7 +10,7 @@ import {
   MdCheckCircle,
 } from 'react-icons/md';
 import { Button } from '@/shared/components/ui/Button';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 const aboutStats = [
@@ -32,7 +32,6 @@ export default async function AboutPage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

@@ -1,38 +1,36 @@
-import { createHmac } from "node:crypto";
-import { isIP } from "node:net";
+import 'server-only';
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 
 export function signedRateLimitForwardingHeaders(
   request: Request,
-  backendPath: string,
+  backendUrl: URL,
 ): Record<string, string> {
   const secret = process.env.RATE_LIMIT_FORWARDING_SECRET;
   if (!secret) return {};
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
   const clientIp = normalizeIp(
-    forwardedFor?.split(",")[0] ??
-      request.headers.get("x-real-ip") ??
-      undefined,
+    request.headers.get('x-forwarded-for') ?? undefined,
   );
   if (!clientIp) return {};
 
   const timestamp = Math.floor(Date.now() / 1000).toString();
-  const method = "POST";
-  const context = `v1\n${timestamp}\n${method}\n${backendPath}\n${clientIp}`;
-  const signature = createHmac("sha256", secret).update(context).digest("hex");
+  const method = 'POST';
+  const context = `v1\n${timestamp}\n${method}\n${backendUrl.pathname}\n${clientIp}`;
+  const signature = createHmac('sha256', secret).update(context).digest('hex');
 
   return {
-    "X-RateLimit-Client-IP": clientIp,
-    "X-RateLimit-Timestamp": timestamp,
-    "X-RateLimit-Signature": signature,
+    'X-RateLimit-Client-IP': clientIp,
+    'X-RateLimit-Timestamp': timestamp,
+    'X-RateLimit-Signature': signature,
   };
 }
 
 function normalizeIp(value?: string): string | undefined {
-  if (!value || value.includes(",")) return undefined;
-  const unwrapped = value.trim().replace(/^\[|\]$/g, "");
-  const candidate = unwrapped.toLowerCase().startsWith("::ffff:")
-    ? unwrapped.slice("::ffff:".length)
+  if (!value || value.includes(',')) return undefined;
+  const unwrapped = value.trim().replace(/^\[|\]$/g, '');
+  const candidate = unwrapped.toLowerCase().startsWith('::ffff:')
+    ? unwrapped.slice('::ffff:'.length)
     : unwrapped;
   const version = isIP(candidate);
   if (!version) return undefined;

@@ -11,7 +11,7 @@ import {
   ContactForm,
   CopyEmailButton,
 } from '@/features/contact/components/ContactForm';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 
 export default async function ContactPage({
@@ -20,7 +20,6 @@ export default async function ContactPage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale });
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   return (

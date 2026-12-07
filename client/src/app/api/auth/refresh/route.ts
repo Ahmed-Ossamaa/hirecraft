@@ -18,19 +18,26 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await fetch(`${API_URL}/api/v1/auth/refresh`, {
+    const backendUrl = new URL(
+      `${API_URL.replace(/\/$/, "")}/api/v1/auth/refresh`,
+    );
+    const response = await fetch(backendUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Cookie: `${AUTH_COOKIES.REFRESH_TOKEN}=${refreshToken}`,
-        ...signedRateLimitForwardingHeaders(request, "/api/v1/auth/refresh"),
+        ...signedRateLimitForwardingHeaders(request, backendUrl),
       },
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      return NextResponse.json(data, { status: response.status });
+      const retryAfter = response.headers.get("retry-after");
+      return NextResponse.json(data, {
+        status: response.status,
+        headers: retryAfter ? { "Retry-After": retryAfter } : undefined,
+      });
     }
 
     const authData = data.data ? data.data : data;

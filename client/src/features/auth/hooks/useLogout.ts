@@ -5,6 +5,7 @@ import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRoute
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/shared/stores/auth-store';
+import { cancelPendingRefreshForLogout } from '@/shared/api/axios-instance';
 import { toast } from 'sonner';
 
 interface UseLogoutOptions {
@@ -21,16 +22,14 @@ export function useLogout(options?: UseLogoutOptions) {
 
   const logout = async () => {
     setIsLoggingOut(true);
+    cancelPendingRefreshForLogout();
+    clearAuth();
+    queryClient.clear();
     try {
       // Call Nextjs BFF route to clear httpOnly cookies and notify backend
       await fetch('/api/auth/logout', {
         method: 'POST',
       });
-      clearAuth();
-
-      // Clear cache to prevent cross-account data leakage
-      queryClient.clear();
-
       options?.onSuccess?.();
 
       //Redirect and refresh

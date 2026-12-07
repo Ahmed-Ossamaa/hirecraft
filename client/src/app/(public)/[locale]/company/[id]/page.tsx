@@ -1,4 +1,4 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { localizedMetadata } from '@/shared/i18n/metadata';
 import type { Locale } from '@/shared/i18n/types';
 import { Metadata } from 'next';
@@ -14,7 +14,6 @@ interface PageProps {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { id, locale } = await props.params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'companies.public' });
   const res = await fetchServer<{ data: Company }>(`/api/v1/companies/${id}`, {
     headers: { 'Accept-Language': locale },
@@ -31,7 +30,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 export default async function CompanyPublicProfilePage(props: PageProps) {
   const { id, locale } = await props.params;
 
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'companies.public' });
 
   // Fetch company details and their public jobs
