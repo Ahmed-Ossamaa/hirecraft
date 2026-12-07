@@ -8,8 +8,15 @@ interface AuthState {
   organizationId: string | null;
   companyRole: string | null;
   isAuthenticated: boolean;
+  accessToken: string | null;
   isHydrated: boolean;
-  setAuth: (user?: User | null, orgId?: string | null, role?: string | null) => void;
+  setAuth: (
+    user?: User | null,
+    orgId?: string | null,
+    role?: string | null,
+    accessToken?: string | null,
+  ) => void;
+  setAccessToken: (accessToken: string | null) => void;
   setUser: (user: User | null) => void;
   setOrganizationId: (orgId: string | null) => void;
   setHydrated: (isHydrated: boolean) => void;
@@ -21,18 +28,27 @@ export const useAuthStore = create<AuthState>((set) => ({
   organizationId: null,
   companyRole: null,
   isAuthenticated: false,
+  accessToken: null,
   isHydrated: false,
 
-  setAuth: (user = null, orgId = null, role = null) => {
+  setAuth: (user = null, orgId = null, role = null, accessToken) => {
     setClientCookie(AUTH_COOKIES.HAS_SESSION, "true");
-    set({
+    set((state) => ({
       user,
       organizationId: orgId,
       companyRole: role,
       isAuthenticated: true,
       isHydrated: true,
-    });
+      accessToken:
+        accessToken !== undefined
+          ? accessToken
+          : state.user?.id === user?.id
+            ? state.accessToken
+            : null,
+    }));
   },
+
+  setAccessToken: (accessToken) => set({ accessToken }),
 
   setUser: (user) => {
     set({ user });
@@ -53,6 +69,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       organizationId: null,
       companyRole: null,
       isAuthenticated: false,
+      accessToken: null,
       isHydrated: true,
     });
   },

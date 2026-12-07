@@ -11,6 +11,9 @@ import {
   getAuthCookieOptions,
 } from "@/shared/constants/auth";
 import { signedRateLimitForwardingHeaders } from "@/shared/utils/rate-limit-forwarding";
+import { LOCALE_COOKIE } from "@/shared/i18n/routing";
+import en from "@/shared/i18n/locales/en/common.json";
+import ar from "@/shared/i18n/locales/ar/common.json";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -37,16 +40,50 @@ export async function handleSilentRefresh(
   }
 
   try {
-    const refreshRes = await fetch(`${API_URL}/api/v1/auth/refresh`, {
+    const backendUrl = new URL(
+      `${API_URL.replace(/\/$/, "")}/api/v1/auth/refresh`,
+    );
+    const refreshRes = await fetch(backendUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Cookie: `${AUTH_COOKIES.REFRESH_TOKEN}=${refreshToken}`,
-        ...signedRateLimitForwardingHeaders(request, "/api/v1/auth/refresh"),
+        ...signedRateLimitForwardingHeaders(request, backendUrl),
       },
     });
 
     if (!refreshRes.ok) {
+      if (refreshRes.status === 429) {
+        const retryAfter = refreshRes.headers.get("retry-after");
+        const isArabic = request.cookies.get(LOCALE_COOKIE)?.value === "ar";
+        const locale = isArabic ? "ar" : "en";
+        const message = isArabic
+          ? ar.common.rateLimitExceeded
+          : en.common.rateLimitExceeded;
+        if (request.headers.get("RSC") === "1") {
+          const statusUrl = new URL(`/${locale}/rate-limited`, request.url);
+          statusUrl.searchParams.set(
+            "returnTo",
+            `${request.nextUrl.pathname}${request.nextUrl.search}`,
+          );
+          const response = NextResponse.redirect(statusUrl, 307);
+          response.headers.set("Cache-Control", "private, no-store");
+          if (retryAfter) response.headers.set("Retry-After", retryAfter);
+          return response;
+        }
+        const html = `<!doctype html><html lang="${locale}" dir="${isArabic ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${isArabic ? ar.common.rateLimitTitle : en.common.rateLimitTitle}</title></head><body><main><h1>${isArabic ? ar.common.rateLimitTitle : en.common.rateLimitTitle}</h1><p>${message}</p></main></body></html>`;
+        return new NextResponse(
+          html,
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "text/html; charset=utf-8",
+              "Cache-Control": "private, no-store",
+              ...(retryAfter ? { "Retry-After": retryAfter } : {}),
+            },
+          },
+        );
+      }
       return redirectToAuthAndClearCookies(request);
     }
 

@@ -274,6 +274,8 @@
     }
   },
   "common": {
+    "rateLimitExceeded": "Too many requests. Please wait a moment and try again.",
+    "rateLimitTitle": "Please try again later",
     "loading": "Loading...",
     "save": "Save",
     "saving": "Saving...",

@@ -12,11 +12,14 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const response = await fetch(`${API_URL}/api/v1/auth/login`, {
+    const backendUrl = new URL(
+      `${API_URL.replace(/\/$/, "")}/api/v1/auth/login`,
+    );
+    const response = await fetch(backendUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...signedRateLimitForwardingHeaders(request, "/api/v1/auth/login"),
+        ...signedRateLimitForwardingHeaders(request, backendUrl),
       },
       body: JSON.stringify(body),
     });
@@ -24,7 +27,11 @@ export async function POST(request: Request) {
     const data = await response.json();
 
     if (!response.ok) {
-      return NextResponse.json(data, { status: response.status });
+      const retryAfter = response.headers.get("retry-after");
+      return NextResponse.json(data, {
+        status: response.status,
+        headers: retryAfter ? { "Retry-After": retryAfter } : undefined,
+      });
     }
 
     const authData = data.data ? data.data : data;

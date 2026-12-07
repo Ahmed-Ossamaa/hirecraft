@@ -7,6 +7,7 @@ import {
   QueryClientProvider,
   useIsFetching,
 } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 
 export function ColdStartBanner() {
   const t = useTranslations('common');
@@ -50,7 +51,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 60 * 1000,
-            retry: 1,
+            retry: (failureCount, error) =>
+              error instanceof AxiosError && error.response?.status === 429
+                ? false
+                : failureCount < 1,
             refetchOnWindowFocus: false,
           },
         },

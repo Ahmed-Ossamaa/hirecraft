@@ -28,6 +28,7 @@ async function bootstrap() {
   const corsOptions = {
     origin: configService.get<string>('app.clientURL'),
     credentials: true,
+    exposedHeaders: ['Retry-After'],
   };
 
   app.setGlobalPrefix(apiPrefix!);
