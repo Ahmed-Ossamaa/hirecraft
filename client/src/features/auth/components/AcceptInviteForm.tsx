@@ -47,7 +47,7 @@ const AcceptInviteFormInner: React.FC = () => {
     formState: { errors, isSubmitting },
   } = useForm<AcceptInviteFormData>({
     resolver: zodResolver(createAcceptInviteSchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     mode: "onBlur",
   });

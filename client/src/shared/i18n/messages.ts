@@ -98,6 +98,7 @@ const selectors: Record<MessageScope, string[]> = {
   ],
   payment: [...shell, 'billing'],
   server: [
+    'common',
     'pages.home',
     'pages.about',
     'pages.faq',

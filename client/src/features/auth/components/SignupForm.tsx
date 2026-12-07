@@ -101,7 +101,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSuccess }) => {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormData>({
-    resolver: zodResolver(signupSchema, { errorMap: validationErrorMap(t) }),
+    resolver: zodResolver(signupSchema, { error: validationErrorMap(t) }),
     mode: "onBlur",
     defaultValues: {
       userType: "CANDIDATE",

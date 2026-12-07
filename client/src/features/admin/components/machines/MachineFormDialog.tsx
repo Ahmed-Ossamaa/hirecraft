@@ -70,7 +70,7 @@ export const MachineFormDialog: React.FC<MachineFormDialogProps> = ({
     formState: { errors, isSubmitting },
   } = useForm<MachineFormData>({
     resolver: zodResolver(createMachineSchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     mode: 'onBlur',
     defaultValues: {

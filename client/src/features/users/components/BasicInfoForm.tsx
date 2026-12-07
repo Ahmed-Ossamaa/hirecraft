@@ -56,7 +56,7 @@ export const BasicInfoForm: React.FC<BasicInfoFormProps> = ({ user }) => {
     setError,
     formState: { errors, isDirty },
   } = useForm<BasicInfoFormData>({
-    resolver: zodResolver(basicInfoSchema, { errorMap: validationErrorMap(t) }),
+    resolver: zodResolver(basicInfoSchema, { error: validationErrorMap(t) }),
     defaultValues: {
       firstName: user?.firstName || '',
       lastName: user?.lastName || '',

@@ -43,7 +43,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema, {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     mode: "onBlur",
   });

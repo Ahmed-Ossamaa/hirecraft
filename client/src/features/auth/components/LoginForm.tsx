@@ -38,7 +38,7 @@ export const LoginForm = () => {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema, { errorMap: validationErrorMap(t) }),
+    resolver: zodResolver(loginSchema, { error: validationErrorMap(t) }),
     mode: "onBlur",
   });
 

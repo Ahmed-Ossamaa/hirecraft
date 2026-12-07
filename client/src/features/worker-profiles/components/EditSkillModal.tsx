@@ -50,8 +50,12 @@ export const EditSkillModal: React.FC<EditSkillModalProps> = ({
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<EditSkillFormData>({
-    resolver: zodResolver(editSkillSchema, { errorMap: validationErrorMap(t) }),
+  } = useForm<
+    z.input<ReturnType<typeof createEditSkillSchema>>,
+    unknown,
+    EditSkillFormData
+  >({
+    resolver: zodResolver(editSkillSchema, { error: validationErrorMap(t) }),
     mode: 'onBlur',
     defaultValues: {
       experienceLevel: skill?.experienceLevel || 'ENTRY_LEVEL',

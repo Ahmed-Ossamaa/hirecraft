@@ -139,9 +139,13 @@ export const JobForm: React.FC<JobFormProps> = ({ initialJob }) => {
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<JobFormData>({
+  } = useForm<
+    z.input<ReturnType<typeof createJobSchema>>,
+    unknown,
+    JobFormData
+  >({
     resolver: zodResolver(createJobSchema(t), {
-      errorMap: validationErrorMap(t),
+      error: validationErrorMap(t),
     }),
     defaultValues: {
       title: initialJob?.title || '',

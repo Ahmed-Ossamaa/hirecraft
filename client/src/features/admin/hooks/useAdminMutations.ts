@@ -10,7 +10,7 @@ import {
 } from '@/shared/api/generated/admin-manage-users/admin-manage-users';
 import {
   useAdminUpdateJobStatus as useOrvalUpdateJobStatus,
-  useDeleteJob as useOrvalDeleteJob,
+  useDeleteAdminJob as useOrvalDeleteJob,
   getGetAdminJobsQueryKey,
 } from '@/shared/api/generated/admin-jobs/admin-jobs';
 import type {
@@ -73,6 +73,7 @@ export function useAdminMutations() {
 
   const deleteJobMutation = useOrvalDeleteJob({
     mutation: {
+      mutationKey: ['deleteJob'],
       onSuccess: async () => {
         toast.success(t('admin.ui.jobDeletedPermanently'));
         await invalidateJobs();
