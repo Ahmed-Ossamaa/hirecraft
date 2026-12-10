@@ -1,7 +1,7 @@
 import { MachineOrmEntity } from '@/features/machines/infrastructure/machine.orm-entity';
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   OneToMany,
   CreateDateColumn,
@@ -10,7 +10,7 @@ import {
 
 @Entity('machine_categories')
 export class MachineCategoryOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({ type: 'varchar', length: 100 })

@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -18,7 +18,7 @@ import { PlanId } from '@/features/plans/domain/plan-id.enum';
   where: "status IN ('ACTIVE', 'PAST_DUE')",
 })
 export class SubscriptionOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({ type: 'uuid' })

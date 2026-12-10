@@ -15,15 +15,18 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "migration:generate": "typeorm migration:generate -d dist/database/data-source.js",
+    "migration:show": "typeorm migration:show -d dist/database/data-source.js",
+    "migration:verify-target": "node dist/database/verify-migration-target.js",
+    "migration:run": "node dist/database/run-migrations.js",
+    "migration:revert": "node dist/database/revert-migration.js",
+    "seed:demo-data": "npm run build && node dist/database/seeds/demo-data-seed.js",
+    "seed:admin": "npm run build && node dist/database/seeds/seed-admin.js",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
-    "seed:machines": "node seed.js",
-    "seed:workers": "node seed-workers.js",
-    "seed:applications": "node seed-applications.js"
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

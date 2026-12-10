@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   ManyToOne,
@@ -13,7 +13,7 @@ import { UserOrmEntity } from '@/features/users/infrastructure/user.orm-entity';
 @Entity('saved_jobs')
 @Index(['userId', 'jobId'], { unique: true })
 export class SavedJobOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({ type: 'uuid' })

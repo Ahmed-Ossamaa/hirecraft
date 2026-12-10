@@ -1,7 +1,7 @@
 services:
   database:
-    image: postgres:15
-    container_name: technically_db
+    image: postgres:18
+    container_name: technically_db18
     restart: always
     env_file:
       - .env.development
@@ -9,10 +9,11 @@ services:
       POSTGRES_USER: ${DATABASE_USER}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: ${DATABASE_NAME}
+      PGDATA: /var/lib/postgresql/18/docker
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5433:5432'
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres18_data:/var/lib/postgresql
 
   redis:
     image: redis:7-alpine
@@ -22,8 +23,8 @@ services:
       - '127.0.0.1:6379:6379'
     command: redis-server --appendonly yes
     volumes:
-      - redis_data:/data 
+      - redis_data:/data
 
 volumes:
-  postgres_data:
+  postgres18_data:
   redis_data:

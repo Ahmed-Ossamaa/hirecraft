@@ -32,6 +32,7 @@ export const envSchema = z
     DATABASE_PASSWORD: z.string().optional(),
     DATABASE_NAME: z.string().optional(),
     DATABASE_AUTO_LOAD_ENTITIES: z.enum(['true', 'false']).default('false'),
+    DATABASE_SYNCHRONIZE: z.enum(['true', 'false']).optional(),
 
     // JWT
     JWT_ACCESS_SECRET: z.string().min(10),

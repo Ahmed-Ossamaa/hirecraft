@@ -7,7 +7,10 @@ export default registerAs('db', () => {
   const commonConfig = {
     type: 'postgres' as const,
     autoLoadEntities: env.DATABASE_AUTO_LOAD_ENTITIES === 'true',
-    synchronize: env.NODE_ENV !== 'production',
+    synchronize:
+      env.DATABASE_SYNCHRONIZE === undefined
+        ? env.NODE_ENV !== 'production'
+        : env.DATABASE_SYNCHRONIZE === 'true',
     timezone: 'Z',
   };
 

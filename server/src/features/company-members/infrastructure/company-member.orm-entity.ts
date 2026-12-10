@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -17,7 +17,7 @@ import { CompanyOrmEntity } from '@/features/companies/infrastructure/company.or
 @Entity('company_members')
 @Unique('UQ_company_members_user', ['userId'])
 export class CompanyMemberOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column('uuid')

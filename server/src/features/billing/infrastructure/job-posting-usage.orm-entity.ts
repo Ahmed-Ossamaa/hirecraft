@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   ManyToOne,
@@ -13,7 +13,7 @@ import { JobOrmEntity } from '@/features/jobs/infrastructure/job.orm-entity';
 @Entity('job_posting_usages')
 @Index('IDX_job_posting_usage_company_period', ['companyId', 'publishedAt'])
 export class JobPostingUsageOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({ type: 'uuid' })

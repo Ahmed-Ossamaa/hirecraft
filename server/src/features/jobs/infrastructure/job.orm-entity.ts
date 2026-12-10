@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -21,7 +21,7 @@ import { MachineOrmEntity } from '@/features/machines/infrastructure/machine.orm
 @Index('job_status_created_at_idx', ['status', 'createdAt'])
 @Index('job_company_created_at_idx', ['companyId', 'createdAt'])
 export class JobOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({ type: 'uuid' })
