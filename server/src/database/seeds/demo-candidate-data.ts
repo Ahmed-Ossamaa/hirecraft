@@ -1,0 +1,126 @@
+import type { CandidateSeed } from './demo-seed-types';
+
+const candidateNames: Array<[string, string]> = [
+  ['Mariam', 'El-Sayed'],
+  ['Omar', 'Hassan'],
+  ['Salma', 'Nabil'],
+  ['Youssef', 'Farouk'],
+  ['Nour', 'Mahmoud'],
+  ['Karim', 'Fawzy'],
+  ['Hana', 'Ibrahim'],
+  ['Tarek', 'Mostafa'],
+  ['Reem', 'Samir'],
+  ['Amr', 'Khaled'],
+  ['Dina', 'Adel'],
+  ['Fady', 'Nasser'],
+  ['Aya', 'Mansour'],
+  ['Hossam', 'Rashad'],
+  ['Nada', 'Younis'],
+  ['Mina', 'Gerges'],
+  ['Laila', 'Saber'],
+  ['Bassem', 'Amin'],
+  ['Farah', 'Lotfy'],
+  ['Mahmoud', 'Reda'],
+  ['Rania', 'Saad'],
+  ['Khaled', 'Shawky'],
+  ['Sara', 'Gamal'],
+  ['Mostafa', 'Ezz'],
+  ['Menna', 'Tawfik'],
+  ['Ayman', 'Hegazy'],
+  ['Yasmin', 'Selim'],
+  ['Sherif', 'Bakr'],
+  ['Esraa', 'Kamel'],
+  ['Hany', 'Zaki'],
+  ['Rana', 'Hussein'],
+  ['Peter', 'Naguib'],
+  ['Doaa', 'Abdelrahman'],
+  ['Islam', 'Mabrouk'],
+  ['Mai', 'Ashraf'],
+  ['Nader', 'Said'],
+  ['Jana', 'Mounir'],
+  ['Adham', 'Salah'],
+  ['Heba', 'Fouad'],
+  ['Wael', 'Maher'],
+  ['Lina', 'Qasem'],
+  ['Sami', 'Haddad'],
+  ['Dalia', 'Awad'],
+  ['Ziad', 'Khatib'],
+  ['Noor', 'Barakat'],
+  ['Rami', 'Khoury'],
+  ['Hadeel', 'Musa'],
+  ['Faris', 'Nasser'],
+  ['Maha', 'Saleh'],
+  ['Bilal', 'Darwish'],
+];
+
+const candidateTitles = [
+  'CNC Machinist',
+  'Industrial Electrician',
+  'Maintenance Technician',
+  'Textile Machine Technician',
+  'Food Production Operator',
+  'Packaging Line Operator',
+  'Welding Fabricator',
+  'Automotive Diagnostic Technician',
+  'Injection Molding Technician',
+  'Printing Press Operator',
+  'HVAC Technician',
+  'Woodworking Machine Operator',
+  'Quality Control Inspector',
+  'Industrial Mechanic',
+  'PLC Technician',
+];
+
+export function makeCandidates(): CandidateSeed[] {
+  const locations: Array<[string, string]> = [
+    ['Egypt', 'Cairo'],
+    ['Egypt', 'Alexandria'],
+    ['Egypt', 'Giza'],
+    ['Egypt', '10th of Ramadan'],
+    ['Egypt', 'Suez'],
+    ['Egypt', '6th of October'],
+    ['Egypt', 'Damietta'],
+    ['Egypt', 'Gharbia'],
+    ['Saudi Arabia', 'Riyadh'],
+    ['Saudi Arabia', 'Jeddah'],
+    ['Saudi Arabia', 'Dammam'],
+    ['United Arab Emirates', 'Dubai'],
+    ['United Arab Emirates', 'Sharjah'],
+    ['Jordan', 'Amman'],
+    ['Oman', 'Sohar'],
+    ['Qatar', 'Doha'],
+    ['Kuwait', 'Kuwait City'],
+    ['Bahrain', 'Manama'],
+  ];
+  const education = [
+    'VOCATIONAL',
+    'ASSOCIATE',
+    'BACHELOR',
+    'HIGH_SCHOOL',
+    'OTHER',
+  ];
+  return candidateNames.map(([firstName, lastName], index) => {
+    const [country, city] = locations[(index * 7) % locations.length];
+    const title = candidateTitles[(index * 3) % candidateTitles.length];
+    const years = 1 + ((index * 5) % 16);
+    const focus = title.toLowerCase();
+    return {
+      firstName,
+      lastName,
+      title,
+      country,
+      city,
+      education: education[index % education.length],
+      educationDetails: `${city} Technical Institute — ${title} track`,
+      lastCompany: [
+        'Delta Industrial Services',
+        'Crescent Manufacturing',
+        'Pioneer Technical Works',
+        'Eastline Production',
+      ][index % 4],
+      bio: `${title} with ${years} years of practical plant-floor experience. Skilled in safe setup, routine inspections, fault reporting and production handovers. Experienced supporting ${focus} work in teams that value quality records, equipment care and clear communication.`,
+      yearsExperience: years,
+    };
+  });
+}
+

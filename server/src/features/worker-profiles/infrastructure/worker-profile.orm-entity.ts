@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -15,7 +15,7 @@ import { EducationLevel } from '../domain/educational-lvl.enum';
 
 @Entity('worker_profiles')
 export class WorkerProfileOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   // 1  profile ==> for 1 user

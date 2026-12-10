@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
@@ -15,7 +15,7 @@ import { WorkerProfileOrmEntity } from '../../worker-profiles/infrastructure/wor
 @Entity('job_applications')
 @Index(['jobId', 'workerProfileId'], { unique: true })
 export class JobApplicationOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({ type: 'uuid' })

@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   CreateDateColumn,
   Index,
@@ -13,7 +13,7 @@ import { PaymentProviderName } from '@/integrations/payment/domain/payment-provi
   unique: true,
 })
 export class ProcessedWebhookOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Column({

@@ -4,7 +4,7 @@ import type { Locale } from './types';
 import { isLocale } from './routing';
 import { notFound } from 'next/navigation';
 export const siteOrigin = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://technically.com'
+  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 ).replace(/\/$/, '');
 export type PublicMetadataProps = {
   params: Promise<{ locale: string }>;

@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "next lint",
     "generate:api": "orval",
-    "test:validation": "node --test tests/validation-regression.test.cjs"
+    "test:validation": "node --test tests/validation-regression.test.cjs",
+    "check:i18n": "node ../scripts/check-i18n-dictionaries.js"
   },
   "dependencies": {
     "@hookform/resolvers": "5.5.7",
@@ -37,7 +38,6 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^22.13.4",
     "@types/react": "^19.0.10",

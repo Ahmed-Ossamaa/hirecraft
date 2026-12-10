@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
   ManyToOne,
   JoinColumn,
@@ -15,7 +15,7 @@ import { ExperienceLevel } from '@/features/jobs/domain/exp-level.enum';
 // A worker cannot list the the same machine twice
 @Unique('unique_worker_machine_idx', ['workerProfileId', 'machineId'])
 export class WorkerMachineSkillOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id!: string;
 
   @Index('skill_worker_profile_id_idx')
