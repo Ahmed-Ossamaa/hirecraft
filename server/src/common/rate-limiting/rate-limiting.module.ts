@@ -4,9 +4,11 @@ import { RateLimitService } from './rate-limit.service';
 import { RateLimitInterceptor } from './rate-limit.interceptor';
 import { RateLimitStorage } from './storage/rate-limit.storage';
 import { RateLimitRedisStore } from './storage/rate-limit.redis-store';
+import { RedisModule } from '../redis/redis.module';
 
 @Global()
 @Module({
+  imports: [RedisModule],
   providers: [
     RateLimitService,
     RateLimitStorage,

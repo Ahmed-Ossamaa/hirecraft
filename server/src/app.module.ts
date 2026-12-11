@@ -20,6 +20,7 @@ import mailConfig from './config/mail.config';
 import stripeConfig from './config/stripe.config';
 import plansConfig from './config/plans.config';
 import rateLimitConfig from './config/rate-limit.config';
+import cacheConfig from './config/cache.config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BillingModule } from './features/billing/billing.module';
@@ -29,6 +30,7 @@ import { AdminModule } from './features/admin/admin.module';
 import { SavedJobsModule } from './features/saved-jobs/saved-jobs.module';
 import { CompanyAnalyticsModule } from './features/companies/company-analytics.module';
 import { RateLimitingModule } from './common/rate-limiting/rate-limiting.module';
+import { RedisModule } from './common/redis/redis.module';
 
 @Module({
   imports: [
@@ -48,9 +50,11 @@ import { RateLimitingModule } from './common/rate-limiting/rate-limiting.module'
         stripeConfig,
         plansConfig,
         rateLimitConfig,
+        cacheConfig,
       ],
       validate: validateEnv,
     }),
+    RedisModule,
     RateLimitingModule,
     TypeOrmModule.forRootAsync({
       inject: [dbConfig.KEY],

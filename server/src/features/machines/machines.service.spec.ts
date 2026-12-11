@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { MachinesService } from './machines.service';
 import { MACHINE_REPOSITORY } from './domain/machine.repo.interface';
+import { RedisCacheService } from '@/common/redis/redis-cache.service';
+import { Order } from '@/common/pagination/page-options.dto';
 
 describe('MachinesService', () => {
   let service: MachinesService;
@@ -11,6 +13,12 @@ describe('MachinesService', () => {
     update: jest.fn(),
     delete: jest.fn(),
   };
+  const cache = {
+    getOrSet: jest.fn((_key: string, _ttl: number, loader: () => unknown) =>
+      loader(),
+    ),
+    delete: jest.fn().mockResolvedValue(undefined),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -18,6 +26,7 @@ describe('MachinesService', () => {
       providers: [
         MachinesService,
         { provide: MACHINE_REPOSITORY, useValue: machineRepository },
+        { provide: RedisCacheService, useValue: cache },
       ],
     }).compile();
 
@@ -33,5 +42,31 @@ describe('MachinesService', () => {
     machineRepository.delete.mockRejectedValue(error);
 
     await expect(service.delete('machine-1')).rejects.toBe(error);
+  });
+
+  it('uses cache only for the confirmed first-page 100-item catalog request', async () => {
+    const page = {
+      data: [],
+      total: 0,
+      page: 1,
+      limit: 100,
+      totalPages: 0,
+    };
+    machineRepository.findAll.mockResolvedValue(page);
+    await service.findAll({ page: 1, limit: 100, order: Order.DESC });
+    expect(cache.getOrSet).toHaveBeenCalledWith(
+      'catalog:machines:p1:l100:createdAt:DESC',
+      3600,
+      expect.any(Function),
+      expect.any(Function),
+    );
+
+    await service.findAll(
+      { page: 1, limit: 100, order: Order.DESC },
+      undefined,
+      'excavator',
+    );
+    expect(machineRepository.findAll).toHaveBeenCalledTimes(2);
+    expect(cache.getOrSet).toHaveBeenCalledTimes(1);
   });
 });

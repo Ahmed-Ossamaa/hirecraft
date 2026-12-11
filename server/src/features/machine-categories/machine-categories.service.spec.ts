@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { MachineCategoriesService } from './machine-categories.service';
 import { MACHINE_CATEGORY_REPOSITORY } from './domain/machine-category.repo.interface';
+import { RedisCacheService } from '@/common/redis/redis-cache.service';
 
 describe('MachineCategoriesService', () => {
   let service: MachineCategoriesService;
@@ -10,6 +11,12 @@ describe('MachineCategoriesService', () => {
     create: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+  };
+  const cache = {
+    getOrSet: jest.fn((_key: string, _ttl: number, loader: () => unknown) =>
+      loader(),
+    ),
+    delete: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -21,6 +28,7 @@ describe('MachineCategoriesService', () => {
           provide: MACHINE_CATEGORY_REPOSITORY,
           useValue: categoryRepository,
         },
+        { provide: RedisCacheService, useValue: cache },
       ],
     }).compile();
 
