@@ -140,7 +140,7 @@ export class JobsController {
   @ApiStandardResponse(Job)
   @ApiResponse({ status: 200, description: 'Returns job details' })
   async getJobById(@Param('id', ParseUUIDPipe) id: string) {
-    return this.jobsService.getJobById(id);
+    return this.jobsService.getPublicJobById(id);
   }
 
   @Patch(':id')

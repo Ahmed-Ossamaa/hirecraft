@@ -116,6 +116,34 @@ export class JobsService {
     return job;
   }
 
+  async getPublicJobById(id: string, now: Date = new Date()): Promise<Job> {
+    const job = await this.jobRepository.findById(id);
+    if (
+      !job ||
+      job.status !== JobStatus.PUBLISHED ||
+      !job.expiresAt ||
+      job.expiresAt <= now
+    ) {
+      throw new NotFoundException(`Job with ID ${id} not found`);
+    }
+    return job;
+  }
+
+  async assertJobAcceptsApplications(
+    id: string,
+    now: Date = new Date(),
+  ): Promise<void> {
+    const job = await this.jobRepository.findById(id);
+    if (
+      !job ||
+      job.status !== JobStatus.PUBLISHED ||
+      !job.expiresAt ||
+      job.expiresAt <= now
+    ) {
+      throw new NotFoundException(`Job with ID ${id} is not available`);
+    }
+  }
+
   async getJobsByCompany(
     companyId: string,
     query: FindJobsQueryDto,

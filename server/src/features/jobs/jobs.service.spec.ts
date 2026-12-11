@@ -131,6 +131,41 @@ describe('JobsService', () => {
     });
   });
 
+  describe('public job availability', () => {
+    it('returns only a published job whose expiration is in the future', async () => {
+      const job = {
+        id: 'job-1',
+        status: JobStatus.PUBLISHED,
+        expiresAt: new Date('2027-01-02T00:00:00Z'),
+      };
+      jobRepoMock.findById.mockResolvedValue(job);
+
+      await expect(
+        service.getPublicJobById('job-1', new Date('2027-01-01T00:00:00Z')),
+      ).resolves.toBe(job);
+    });
+
+    it.each([
+      { status: JobStatus.CLOSED, expiresAt: new Date('2027-01-02T00:00:00Z') },
+      {
+        status: JobStatus.PUBLISHED,
+        expiresAt: new Date('2026-12-31T00:00:00Z'),
+      },
+      { status: JobStatus.DRAFT, expiresAt: null },
+    ])('hides unavailable jobs from public detail', async (job) => {
+      jobRepoMock.findById.mockResolvedValue({ id: 'job-1', ...job });
+      await expect(
+        service.getPublicJobById('job-1', new Date('2027-01-01T00:00:00Z')),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('keeps the unrestricted service lookup available to authorized callers', async () => {
+      const closedJob = { id: 'job-1', status: JobStatus.CLOSED };
+      jobRepoMock.findById.mockResolvedValue(closedJob);
+      await expect(service.getJobById('job-1')).resolves.toBe(closedJob);
+    });
+  });
+
   describe('createJob (Option A: strictly creates DRAFT)', () => {
     it('should always create job with DRAFT status and null timestamps even if status is passed', async () => {
       const result = await service.createJob({
