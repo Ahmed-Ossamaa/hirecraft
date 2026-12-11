@@ -15,8 +15,7 @@ import { Machine } from './domain/machine.entity';
 import { MachineInUseError } from './domain/errors/machine-in-use.error';
 import { RedisCacheService } from '@/common/redis/redis-cache.service';
 import type { PaginatedResult } from '@/common/pagination/paginated-results';
-
-const MACHINE_CATALOG_KEY = 'catalog:machines:p1:l100:createdAt:DESC';
+import { MACHINE_CATALOG_CACHE_KEY } from './constants/machines-cache.constants';
 const CATALOG_TTL_SECONDS = 60 * 60;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -65,7 +64,7 @@ export class MachinesService {
       !searchQuery?.trim()
     ) {
       return this.cache.getOrSet(
-        MACHINE_CATALOG_KEY,
+        MACHINE_CATALOG_CACHE_KEY,
         CATALOG_TTL_SECONDS,
         () => this.machineRepository.findAll(options, categoryId, searchQuery),
         isMachinePage,
@@ -84,7 +83,7 @@ export class MachinesService {
 
   async create(dto: CreateMachineDto): Promise<Machine> {
     const machine = await this.machineRepository.create(dto);
-    await this.cache.delete(MACHINE_CATALOG_KEY);
+    await this.cache.delete(MACHINE_CATALOG_CACHE_KEY);
     return machine;
   }
 
@@ -93,7 +92,7 @@ export class MachinesService {
     if (!updated) {
       throw new NotFoundException(`Machine with ID ${id} not found`);
     }
-    await this.cache.delete(MACHINE_CATALOG_KEY);
+    await this.cache.delete(MACHINE_CATALOG_CACHE_KEY);
   }
 
   async delete(id: string): Promise<void> {
@@ -102,7 +101,7 @@ export class MachinesService {
       if (!deleted) {
         throw new NotFoundException(`Machine with ID ${id} not found`);
       }
-      await this.cache.delete(MACHINE_CATALOG_KEY);
+      await this.cache.delete(MACHINE_CATALOG_CACHE_KEY);
     } catch (error) {
       if (error instanceof MachineInUseError) {
         throw new ConflictException(

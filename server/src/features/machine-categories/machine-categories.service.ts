@@ -15,9 +15,7 @@ import { CategoryInUseError } from './domain/errors/category-in-use.error';
 import { RedisCacheService } from '@/common/redis/redis-cache.service';
 import type { PaginatedResult } from '@/common/pagination/paginated-results';
 import { MachineCategory } from './domain/machine-category.entity';
-
-const CATEGORY_CATALOG_KEY =
-  'catalog:machine-categories:p1:l100:createdAt:DESC';
+import { MACHINE_CATEGORY_CATALOG_CACHE_KEY } from './constants/machine-categories-cache.constants';
 const CATALOG_TTL_SECONDS = 60 * 60;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,7 +60,7 @@ export class MachineCategoriesService {
       !searchQuery?.trim()
     ) {
       return this.cache.getOrSet(
-        CATEGORY_CATALOG_KEY,
+        MACHINE_CATEGORY_CATALOG_CACHE_KEY,
         CATALOG_TTL_SECONDS,
         () => this.categoryRepository.findAll(options, searchQuery),
         isCategoryPage,
@@ -81,7 +79,7 @@ export class MachineCategoriesService {
 
   async create(dto: CreateMachineCategoryDto) {
     const category = await this.categoryRepository.create(dto);
-    await this.cache.delete(CATEGORY_CATALOG_KEY);
+    await this.cache.delete(MACHINE_CATEGORY_CATALOG_CACHE_KEY);
     return category;
   }
 
@@ -90,7 +88,7 @@ export class MachineCategoriesService {
     if (!updated) {
       throw new NotFoundException(`Machine category with ID ${id} not found`);
     }
-    await this.cache.delete(CATEGORY_CATALOG_KEY);
+    await this.cache.delete(MACHINE_CATEGORY_CATALOG_CACHE_KEY);
   }
 
   async delete(id: string): Promise<void> {
@@ -100,7 +98,7 @@ export class MachineCategoriesService {
       if (!deleted) {
         throw new NotFoundException(`Category with ID ${id} not found`);
       }
-      await this.cache.delete(CATEGORY_CATALOG_KEY);
+      await this.cache.delete(MACHINE_CATEGORY_CATALOG_CACHE_KEY);
     } catch (error) {
       if (error instanceof CategoryInUseError) {
         throw new ConflictException(

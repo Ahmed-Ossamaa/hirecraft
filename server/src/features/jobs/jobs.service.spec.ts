@@ -19,6 +19,12 @@ import {
 } from '@nestjs/common';
 import { ExperienceLevel } from './domain/exp-level.enum';
 import { JOB_REPOSITORY } from './domain/job.repo.interface';
+import { RedisCacheService } from '@/common/redis/redis-cache.service';
+import { FindJobsQueryDto } from './dto/find-jobs-query.dto';
+import {
+  LANDING_JOBS_CACHE_KEY,
+  LANDING_JOBS_CACHE_TTL_SECONDS,
+} from './constants/jobs-cache.constants';
 
 describe('JobsService', () => {
   let service: JobsService;
@@ -26,8 +32,13 @@ describe('JobsService', () => {
   let applicationsServiceMock: any;
   let subscriptionLimitsServiceMock: any;
   let dataSourceMock: any;
+  const cacheMock = {
+    getOrSet: jest.fn((_key, _ttl, loader) => loader()),
+    delete: jest.fn().mockResolvedValue(undefined),
+  };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     jobRepoMock = {
       create: jest
         .fn()
@@ -79,6 +90,7 @@ describe('JobsService', () => {
           provide: DataSource,
           useValue: dataSourceMock,
         },
+        { provide: RedisCacheService, useValue: cacheMock },
       ],
     }).compile();
 
@@ -87,6 +99,59 @@ describe('JobsService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('landing page recent jobs cache', () => {
+    it('caches the unfiltered first page of nine recent published jobs for five minutes', async () => {
+      const result = {
+        data: [{ id: 'job-1' }],
+        total: 1,
+        page: 1,
+        limit: 9,
+        totalPages: 1,
+      };
+      jobRepoMock.findAll.mockResolvedValue(result);
+      const query = Object.assign(new FindJobsQueryDto(), { limit: 9 });
+
+      await expect(service.findAllPublishedJobs(query)).resolves.toBe(result);
+
+      expect(cacheMock.getOrSet).toHaveBeenCalledWith(
+        LANDING_JOBS_CACHE_KEY,
+        LANDING_JOBS_CACHE_TTL_SECONDS,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    it('leaves filtered job-list requests uncached', async () => {
+      const query = Object.assign(new FindJobsQueryDto(), {
+        limit: 9,
+        country: 'Egypt',
+      });
+      jobRepoMock.findAll.mockResolvedValue({
+        data: [],
+        total: 0,
+        page: 1,
+        limit: 9,
+        totalPages: 0,
+      });
+
+      await service.findAllPublishedJobs(query);
+
+      expect(cacheMock.getOrSet).not.toHaveBeenCalled();
+      expect(jobRepoMock.findAll).toHaveBeenCalledTimes(1);
+    });
+
+    it('invalidates the landing cache when a platform admin publishes a job', async () => {
+      jobRepoMock.updateReturning.mockResolvedValue({
+        id: 'job-1',
+        status: JobStatus.PUBLISHED,
+      });
+
+      await service.adminUpdateJobStatus('job-1', JobStatus.PUBLISHED);
+
+      expect(cacheMock.delete).toHaveBeenCalledWith(LANDING_JOBS_CACHE_KEY);
+    });
   });
 
   describe('getMatchingCriteria', () => {
@@ -339,6 +404,7 @@ describe('JobsService', () => {
       expect(
         subscriptionLimitsServiceMock.recordJobPostingUsage,
       ).toHaveBeenCalledWith('company-1', 'job-1', expect.anything());
+      expect(cacheMock.delete).toHaveBeenCalledWith(LANDING_JOBS_CACHE_KEY);
       expect(result.status).toBe(JobStatus.PUBLISHED);
     });
 

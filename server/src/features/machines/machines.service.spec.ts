@@ -3,6 +3,7 @@ import { MachinesService } from './machines.service';
 import { MACHINE_REPOSITORY } from './domain/machine.repo.interface';
 import { RedisCacheService } from '@/common/redis/redis-cache.service';
 import { Order } from '@/common/pagination/page-options.dto';
+import { MACHINE_CATALOG_CACHE_KEY } from './constants/machines-cache.constants';
 
 describe('MachinesService', () => {
   let service: MachinesService;
@@ -55,7 +56,7 @@ describe('MachinesService', () => {
     machineRepository.findAll.mockResolvedValue(page);
     await service.findAll({ page: 1, limit: 100, order: Order.DESC });
     expect(cache.getOrSet).toHaveBeenCalledWith(
-      'catalog:machines:p1:l100:createdAt:DESC',
+      MACHINE_CATALOG_CACHE_KEY,
       3600,
       expect.any(Function),
       expect.any(Function),

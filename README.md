@@ -20,7 +20,8 @@
 - **Plan-based subscriptions** with Stripe Checkout, plan changes, billing-period cancellation, and limits for active jobs, job postings, and company members.
 - **Company and platform analytics** for machinery supply and demand, recruitment, revenue, user growth, and subscription activity.
 - **Platform administration** for managing users, companies, plans, and subscriptions.
-- **Transactional billing updates** with signed webhook verification, duplicate-event protection, and provider reconciliation.
+- **Transactional billing updates** with signed webhook verification, duplicate-event protection, and scheduled provider reconciliation.
+- **Public job availability** checks prevent expired or closed jobs from appearing in public details or accepting applications, while authorized employer and platform-admin workflows retain access.
 
 See [Billing and subscription behavior](server/BILLING.md) for the payment lifecycle and implementation details.
 
@@ -28,11 +29,19 @@ See [Billing and subscription behavior](server/BILLING.md) for the payment lifec
 
 - **Hybrid Next.js rendering** uses Server Components for routes, layouts, and metadata, with Client Components for interactive workflows. Dashboard data is fetched client-side through the API client and TanStack Query.
 - **Next.js backend-for-frontend (BFF)** routes handle browser login, refresh, session, and logout flows. Access and refresh tokens use `HttpOnly` cookies, and the BFF rotates them during refresh.
-- **Rate limiting** applies global and sensitive-endpoint limits in the API. Redis provides shared counters across server instances, with an in-memory fallback; login and refresh requests forwarded by the BFF include a signed client IP that the API validates instead of trusting arbitrary forwarding headers.
+- **Rate limiting** applies global and sensitive-endpoint limits in the API. Redis provides shared counters across server instances, with an in-memory fallback. Login and refresh requests forwarded by the BFF include a signed client IP that the API validates instead of trusting arbitrary forwarding headers. The API reuses its Redis connection and recovery service for server-side response caching.
 - **Client request caching** uses TanStack Query to cache API data and invalidate affected queries after mutations.
 - **Generated API contracts** use NestJS OpenAPI documentation with Orval to generate Axios/React Query hooks and Zod schemas for the client.
 - **Modular API design** separates domain services from persistence behind repository interfaces, keeping core workflows testable independently of TypeORM adapters.
 - **Transactional domain updates** protect subscription webhooks, job publishing limits, and company membership limits from duplicate or concurrent operations.
+
+## Redis caching and scheduled maintenance
+
+The API uses Redis as an optional read cache. Redis outages fall back to PostgreSQL for cached reads, while rate limiting retains its in-memory fallback.
+
+- Cache entries are limited to **128 KiB**. Invalidations are attempted immediately; a failed invalidation gets one asynchronous retry after five seconds, with the entry's TTL as the fallback.
+
+Daily job expiration, local subscription expiration, and paid-subscription reconciliation run at **03:00 Africa/Cairo**. The schedule uses the named timezone so Cairo daylight-saving changes are handled by timezone rules. Startup catch-up runs due maintenance after the API starts, which supports hosting environments that sleep between requests. Reconciliation state is recorded in the `maintenance_state` table as a UTC `timestamptz`; incomplete provider reconciliation leaves the scheduled occurrence due for a later retry. Provider data remains authoritative for paid subscription status.
 
 ## Technology stack
 
@@ -58,6 +67,7 @@ server/                         NestJS API
     jobs/
       domain/                   Job model, enums, and repository interfaces
       infrastructure/           TypeORM entities and repository implementations
+      constants/                Job cache keys
       dto/                      Request and response contracts
       jobs.controller.ts        HTTP endpoints
       jobs.service.ts            Application and domain workflows
@@ -68,11 +78,13 @@ server/                         NestJS API
       services/                 Subscription and reconciliation workflows
       controllers/              Billing and payment webhook endpoints
       dto/                      Billing API contracts
+    machines/constants/         Machine catalog cache key
+    machine-categories/constants/ Category catalog cache key
 
     ...                         Other modules include auth, users, companies,
                                 applications, and worker-profiles
 
-  src/common/                   Shared guards, filters, interceptors, and utilities
+  src/common/                   Shared guards, filters, interceptors, Redis, and utilities
   src/config/                   Environment loading and validation
   src/integrations/             Stripe, mail, and storage integrations
   src/database/migrations/      Versioned TypeORM migrations

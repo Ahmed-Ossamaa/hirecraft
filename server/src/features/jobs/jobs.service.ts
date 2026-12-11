@@ -14,8 +14,9 @@ import {
   FindJobsFilters,
 } from './domain/job.repo.interface';
 import { Job } from './domain/job.entity';
-import { PageOptionsDto } from '@/common/pagination/page-options.dto';
+import { Order, PageOptionsDto } from '@/common/pagination/page-options.dto';
 import { PaginatedResult } from '@/common/pagination/paginated-results';
+import { RedisCacheService } from '@/common/redis/redis-cache.service';
 import { JobStatus } from './domain/job-status.enum';
 import { FindJobsQueryDto } from './dto/find-jobs-query.dto';
 import { DataSource, EntityManager } from 'typeorm';
@@ -24,6 +25,25 @@ import { ApplicationsService } from '../applications/applications.service';
 import { JobWithStatsDto } from './dto/job-with-stats.dto';
 import { CreateJobInput, UpdateJobInput } from './types/job-mutation.types';
 import type { JobMatchingCriteriaDto } from './dto/job-matching.dto';
+import {
+  LANDING_JOBS_CACHE_KEY,
+  LANDING_JOBS_CACHE_TTL_SECONDS,
+} from './constants/jobs-cache.constants';
+
+function isPaginatedJobResult(value: unknown): value is PaginatedResult<Job> {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Partial<PaginatedResult<Job>>;
+  return (
+    Array.isArray(result.data) &&
+    result.data.every(
+      (job) => !!job && typeof job === 'object' && typeof job.id === 'string',
+    ) &&
+    typeof result.total === 'number' &&
+    typeof result.page === 'number' &&
+    typeof result.limit === 'number' &&
+    typeof result.totalPages === 'number'
+  );
+}
 
 @Injectable()
 export class JobsService {
@@ -36,6 +56,7 @@ export class JobsService {
     private readonly dataSource: DataSource,
     @Inject(forwardRef(() => ApplicationsService))
     private readonly applicationsService: ApplicationsService,
+    private readonly cache: RedisCacheService,
   ) {}
 
   private async attachStats(
@@ -56,6 +77,10 @@ export class JobsService {
     });
 
     return { ...result, data: dataWithStats };
+  }
+
+  private invalidateLandingJobsCache(): Promise<void> {
+    return this.cache.delete(LANDING_JOBS_CACHE_KEY);
   }
 
   async createJob(params: CreateJobInput): Promise<Job> {
@@ -96,16 +121,40 @@ export class JobsService {
   async findAllPublishedJobs(
     query: FindJobsQueryDto,
   ): Promise<PaginatedResult<Job>> {
-    return this.jobRepository.findAll(query, {
-      search: query.search,
-      status: JobStatus.PUBLISHED,
-      companyId: query.companyId,
-      experienceLevel: query.experienceLevel,
-      yearsOfExperience: query.yearsOfExperience,
-      jobType: query.jobType,
-      country: query.country!,
-      city: query.city!,
-    });
+    const loadJobs = () =>
+      this.jobRepository.findAll(query, {
+        search: query.search,
+        status: JobStatus.PUBLISHED,
+        companyId: query.companyId,
+        experienceLevel: query.experienceLevel,
+        yearsOfExperience: query.yearsOfExperience,
+        jobType: query.jobType,
+        country: query.country!,
+        city: query.city!,
+      });
+
+    const isLandingRequest =
+      query.limit === 9 &&
+      (query.page === undefined || query.page === 1) &&
+      (query.order === undefined || query.order === Order.DESC) &&
+      !query.sortBy &&
+      !query.search &&
+      !query.status &&
+      !query.companyId &&
+      !query.experienceLevel &&
+      query.yearsOfExperience === undefined &&
+      !query.jobType &&
+      !query.country &&
+      !query.city;
+
+    if (!isLandingRequest) return loadJobs();
+
+    return this.cache.getOrSet(
+      LANDING_JOBS_CACHE_KEY,
+      LANDING_JOBS_CACHE_TTL_SECONDS,
+      loadJobs,
+      isPaginatedJobResult,
+    );
   }
 
   async getJobById(id: string): Promise<Job> {
@@ -197,7 +246,8 @@ export class JobsService {
       );
     }
 
-    return this.dataSource.transaction(async (tx) => {
+    let newlyPublished = false;
+    const updatedJob = await this.dataSource.transaction(async (tx) => {
       const currentJob = await this.jobRepository.findById(id, tx);
       if (!currentJob || currentJob.companyId !== companyId) {
         throw new NotFoundException(
@@ -210,6 +260,7 @@ export class JobsService {
       }
 
       const isPublishing = status === JobStatus.PUBLISHED;
+      newlyPublished = isPublishing;
       const statusParams: Partial<CreateJobParams> = { status };
 
       if (isPublishing) {
@@ -249,6 +300,9 @@ export class JobsService {
 
       return updated;
     });
+
+    if (newlyPublished) await this.invalidateLandingJobsCache();
+    return updatedJob;
   }
 
   async adminUpdateJobStatus(id: string, status: JobStatus): Promise<Job> {
@@ -262,6 +316,7 @@ export class JobsService {
     if (!updated) {
       throw new NotFoundException(`Job with ID ${id} not found`);
     }
+    if (status === JobStatus.PUBLISHED) await this.invalidateLandingJobsCache();
     return updated;
   }
 
