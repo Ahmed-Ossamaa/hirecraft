@@ -964,6 +964,11 @@ describe('SubscriptionsService', () => {
             companyId: 'comp_1',
             providerSubId: 'sub_stripe_1',
             provider: 'stripe',
+            amount: 1000,
+            planId: PlanId.STARTER_MONTHLY,
+            status: SubscriptionStatus.ACTIVE,
+            currentPeriodEnd: new Date(Date.now() + 1000),
+            cancelAtPeriodEnd: false,
           },
         ],
       );
@@ -1002,6 +1007,15 @@ describe('SubscriptionsService', () => {
       const res = await service.reconcileProviderSubscriptions();
 
       expect(res.reconciledCount).toBe(1);
+      expect(res).toMatchObject({
+        checkedCount: 1,
+        failedCount: 0,
+        complete: true,
+      });
+      expect(paymentProvider.retrieveSubscription).toHaveBeenCalledWith(
+        'sub_stripe_1',
+        10_000,
+      );
       expect(subscriptionRepo.save).toHaveBeenCalledWith(
         expect.objectContaining({
           status: SubscriptionStatus.CANCELLED,

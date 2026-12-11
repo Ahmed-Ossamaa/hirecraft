@@ -96,7 +96,10 @@ export interface PaymentProvider {
 
   retrieveCheckoutSession(sessionId: string): Promise<CheckoutSessionDetails>;
 
-  retrieveSubscription(subscriptionId: string): Promise<PaymentSubscription>;
+  retrieveSubscription(
+    subscriptionId: string,
+    timeoutMs?: number,
+  ): Promise<PaymentSubscription>;
 
   cancelSubscriptionAtPeriodEnd(
     subscriptionId: string,

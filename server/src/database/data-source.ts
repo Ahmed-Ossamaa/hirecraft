@@ -5,6 +5,7 @@ import { CompanyOrmEntity } from '../features/companies/infrastructure/company.o
 import { CompanyMemberOrmEntity } from '../features/company-members/infrastructure/company-member.orm-entity';
 import { JobApplicationOrmEntity } from '../features/applications/infrastructure/job-application.orm-entity';
 import { JobPostingUsageOrmEntity } from '../features/billing/infrastructure/job-posting-usage.orm-entity';
+import { MaintenanceStateOrmEntity } from '../features/billing/infrastructure/maintenance-state.orm-entity';
 import { ProcessedWebhookOrmEntity } from '../features/billing/infrastructure/processed-webhook.orm-entity';
 import { SubscriptionOrmEntity } from '../features/billing/infrastructure/subscription.orm-entity';
 import { JobOrmEntity } from '../features/jobs/infrastructure/job.orm-entity';
@@ -55,6 +56,7 @@ export default new DataSource({
     CompanyMemberOrmEntity,
     JobApplicationOrmEntity,
     JobPostingUsageOrmEntity,
+    MaintenanceStateOrmEntity,
     ProcessedWebhookOrmEntity,
     SubscriptionOrmEntity,
     JobOrmEntity,
