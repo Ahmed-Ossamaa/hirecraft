@@ -53,6 +53,9 @@ export class SubscriptionTypeormRepository implements ISubscriptionRepository {
       .andWhere('sub.status IN (:...statuses)', {
         statuses: [SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE],
       })
+      .andWhere('sub.planId NOT IN (:...freePlanIds)', {
+        freePlanIds: [PlanId.FREE_MONTHLY, PlanId.FREE_YEARLY],
+      })
       .getMany();
     return ormEntities.map((e) => this.mapToDomain(e));
   }

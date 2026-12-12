@@ -6,6 +6,7 @@ export default registerAs('rateLimit', () => {
   return {
     redisUrl: env.REDIS_URL,
     keyPrefix: `technically:${env.NODE_ENV}:rate-limit:`,
+    redisHealthKeyPrefix: `technically:${env.NODE_ENV}:redis:health:`,
     accountHashSecret:
       env.RATE_LIMIT_ACCOUNT_HASH_SECRET ??
       'development-rate-limit-account-secret',

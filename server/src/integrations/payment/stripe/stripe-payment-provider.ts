@@ -138,16 +138,23 @@ export class StripePaymentProvider implements PaymentProvider {
 
   async retrieveSubscription(
     subscriptionId: string,
+    timeoutMs?: number,
   ): Promise<PaymentSubscription> {
     try {
-      const stripeSub =
-        await this.stripe.subscriptions.retrieve(subscriptionId);
+      const requestOptions = timeoutMs ? { timeout: timeoutMs } : undefined;
+      const stripeSub = await this.stripe.subscriptions.retrieve(
+        subscriptionId,
+        {},
+        requestOptions,
+      );
       let cancelAtPeriodEnd = stripeSub.cancel_at_period_end;
       if (stripeSub.schedule) {
         const schedule = await this.stripe.subscriptionSchedules.retrieve(
           typeof stripeSub.schedule === 'string'
             ? stripeSub.schedule
             : stripeSub.schedule.id,
+          {},
+          requestOptions,
         );
         cancelAtPeriodEnd ||= schedule.end_behavior === 'cancel';
       }

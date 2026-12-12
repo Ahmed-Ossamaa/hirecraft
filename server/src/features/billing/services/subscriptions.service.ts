@@ -589,51 +589,124 @@ export class SubscriptionsService {
    * Periodic reconciliation: retrieves live subscription state from payment provider
    * for all active and past-due provider subscriptions and syncs local state, dates, and prices.
    */
-  async reconcileProviderSubscriptions(): Promise<{ reconciledCount: number }> {
-    const subs =
-      await this.subscriptionRepo.findActiveAndPastDueProviderSubscriptions();
+  async reconcileProviderSubscriptions(): Promise<{
+    checkedCount: number;
+    reconciledCount: number;
+    failedCount: number;
+    complete: boolean;
+  }> {
+    const now = new Date();
+    const subs = (
+      await this.subscriptionRepo.findActiveAndPastDueProviderSubscriptions()
+    )
+      .filter(
+        (sub) =>
+          sub.providerSubId &&
+          sub.amount > 0 &&
+          sub.planId !== PlanId.FREE_MONTHLY &&
+          sub.planId !== PlanId.FREE_YEARLY,
+      )
+      .sort(
+        (left, right) =>
+          this.reconciliationPriority(right, now) -
+          this.reconciliationPriority(left, now),
+      );
     let reconciledCount = 0;
-
-    for (const sub of subs) {
-      if (!sub.providerSubId) continue;
-      try {
-        const paymentSub = await this.paymentProvider.retrieveSubscription(
-          sub.providerSubId,
-        );
-
-        const shouldReconcile = await this.dataSource.transaction(
-          async (tx) => {
-            const syncResult = await this.syncSubscriptionState(
-              paymentSub,
-              sub.companyId,
-              tx,
-              (sub.provider as PaymentProviderName) ||
-                PaymentProviderName.STRIPE,
-              undefined,
-              true,
-            );
-            return syncResult?.shouldReconcile ?? false;
-          },
-        );
-
-        if (shouldReconcile) {
-          this.eventEmitter.emit('subscription.reconcile', {
-            companyId: sub.companyId,
-          });
+    let failedCount = 0;
+    let nextIndex = 0;
+    const worker = async () => {
+      while (nextIndex < subs.length) {
+        const sub = subs[nextIndex++];
+        if (!sub.providerSubId) continue;
+        try {
+          const paymentSub = await this.retrieveForReconciliation(
+            sub.providerSubId,
+          );
+          const shouldReconcile = await this.dataSource.transaction(
+            async (tx) => {
+              const syncResult = await this.syncSubscriptionState(
+                paymentSub,
+                sub.companyId,
+                tx,
+                (sub.provider as PaymentProviderName) ||
+                  PaymentProviderName.STRIPE,
+                undefined,
+                true,
+              );
+              return syncResult?.shouldReconcile ?? false;
+            },
+          );
+          if (shouldReconcile) {
+            this.eventEmitter.emit('subscription.reconcile', {
+              companyId: sub.companyId,
+            });
+          }
+          reconciledCount++;
+        } catch (err) {
+          failedCount++;
+          this.logger.error(
+            `Failed periodic reconciliation for subscription ${sub.id} (providerSubId: ${sub.providerSubId})`,
+            err instanceof Error ? err.stack : err,
+          );
         }
-        reconciledCount++;
-      } catch (err) {
-        this.logger.error(
-          `Failed periodic reconciliation for subscription ${sub.id} (providerSubId: ${sub.providerSubId})`,
-          err instanceof Error ? err.stack : err,
-        );
       }
-    }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(3, subs.length) }, () => worker()),
+    );
 
     this.logger.log(
-      `Periodic provider reconciliation complete. Checked ${subs.length} subscriptions, successfully synced ${reconciledCount}.`,
+      `Provider reconciliation complete. Checked=${reconciledCount + failedCount}, synced=${reconciledCount}, failed=${failedCount}.`,
     );
-    return { reconciledCount };
+    return {
+      checkedCount: reconciledCount + failedCount,
+      reconciledCount,
+      failedCount,
+      complete: failedCount === 0,
+    };
+  }
+
+  private reconciliationPriority(sub: Subscription, now: Date): number {
+    let priority = 0;
+    if (sub.currentPeriodEnd <= now) priority += 8;
+    if (sub.status === SubscriptionStatus.PAST_DUE) priority += 4;
+    if (sub.scheduledPlanId) priority += 2;
+    if (sub.cancelAtPeriodEnd) priority += 1;
+    return priority;
+  }
+
+  private async retrieveForReconciliation(providerSubId: string) {
+    try {
+      return await this.paymentProvider.retrieveSubscription(
+        providerSubId,
+        10_000,
+      );
+    } catch (error) {
+      if (!this.isTransientProviderError(error)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return this.paymentProvider.retrieveSubscription(providerSubId, 10_000);
+    }
+  }
+
+  private isTransientProviderError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') return false;
+    if ('statusCode' in error) {
+      const statusCode = error.statusCode;
+      if (
+        typeof statusCode === 'number' &&
+        (statusCode === 429 || statusCode >= 500)
+      ) {
+        return true;
+      }
+    }
+    if ('status' in error && error.status === 500) return true;
+    return (
+      'code' in error &&
+      typeof error.code === 'string' &&
+      ['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'ECONNREFUSED'].includes(
+        error.code,
+      )
+    );
   }
 
   async markSubscriptionExpired(

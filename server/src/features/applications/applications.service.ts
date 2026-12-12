@@ -46,6 +46,7 @@ export class ApplicationsService {
     userId: string,
     dto: CreateJobApplicationDto,
   ): Promise<JobApplication> {
+    await this.jobsService.assertJobAcceptsApplications(dto.jobId);
     const workerProfileId =
       await this.workerProfilesService.getProfileId(userId);
 

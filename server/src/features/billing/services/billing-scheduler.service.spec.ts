@@ -15,9 +15,14 @@ import { DataSource } from 'typeorm';
 import { SubscriptionStatus } from '../domain/subscription-status.enum';
 import { Subscription } from '../domain/subscription.entity';
 import { JOB_REPOSITORY } from '@/features/jobs/domain/job.repo.interface';
+import { MaintenanceStateService } from './maintenance-state.service';
 
 describe('BillingSchedulerService', () => {
   let service: BillingSchedulerService;
+  const maintenanceStateMock = {
+    getLastSuccessfulReconciliation: jest.fn().mockResolvedValue(null),
+    recordSuccessfulReconciliation: jest.fn().mockResolvedValue(undefined),
+  };
   let subscriptionsServiceMock: {
     findExpiredActiveSubscriptions: jest.Mock;
     markSubscriptionExpired: jest.Mock;
@@ -34,12 +39,19 @@ describe('BillingSchedulerService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+    maintenanceStateMock.getLastSuccessfulReconciliation.mockResolvedValue(
+      null,
+    );
     subscriptionsServiceMock = {
       findExpiredActiveSubscriptions: jest.fn().mockResolvedValue([]),
       markSubscriptionExpired: jest.fn().mockResolvedValue({}),
-      reconcileProviderSubscriptions: jest
-        .fn()
-        .mockResolvedValue({ reconciledCount: 0 }),
+      reconcileProviderSubscriptions: jest.fn().mockResolvedValue({
+        checkedCount: 0,
+        reconciledCount: 0,
+        failedCount: 0,
+        complete: true,
+      }),
     };
 
     reconciliationServiceMock = {
@@ -65,6 +77,7 @@ describe('BillingSchedulerService', () => {
       providers: [
         BillingSchedulerService,
         { provide: SubscriptionsService, useValue: subscriptionsServiceMock },
+        { provide: MaintenanceStateService, useValue: maintenanceStateMock },
         {
           provide: SubscriptionReconciliationService,
           useValue: reconciliationServiceMock,
@@ -79,6 +92,20 @@ describe('BillingSchedulerService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it('starts expiration and provider-reconciliation catch-up on application startup', () => {
+    const dailySweep = jest
+      .spyOn(service, 'runDailySweep')
+      .mockResolvedValue({ closedJobs: 0, reconciledSubscriptions: 0 });
+    const providerReconciliation = jest
+      .spyOn(service, 'runProviderReconciliationIfDue')
+      .mockResolvedValue(undefined);
+
+    service.onApplicationBootstrap();
+
+    expect(dailySweep).toHaveBeenCalledTimes(1);
+    expect(providerReconciliation).toHaveBeenCalledWith(expect.any(Date));
   });
 
   describe('runDailySweep', () => {
@@ -155,11 +182,60 @@ describe('BillingSchedulerService', () => {
       expect(result.reconciledSubscriptions).toBe(1);
     });
 
-    it('should invoke reconcileProviderSubscriptions on periodic 12h reconciliation', async () => {
-      await service.handlePeriodicProviderReconciliation();
+    it('shares an in-flight expiration sweep between bootstrap and cron triggers', async () => {
+      let finishClose!: (count: number) => void;
+      jobRepoMock.closeExpiredJobs.mockReturnValueOnce(
+        new Promise<number>((resolve) => {
+          finishClose = resolve;
+        }),
+      );
+      const now = new Date('2026-12-11T00:00:00Z');
+      const first = service.runDailySweep(now);
+      const second = service.runDailySweep(now);
+      expect(jobRepoMock.closeExpiredJobs).toHaveBeenCalledTimes(1);
+      finishClose(1);
+      await Promise.all([first, second]);
+    });
+
+    it('runs provider reconciliation for the latest due Cairo occurrence', async () => {
+      await service.runProviderReconciliationIfDue(
+        new Date('2026-12-11T02:00:00.000Z'),
+      );
       expect(
         subscriptionsServiceMock.reconcileProviderSubscriptions,
       ).toHaveBeenCalled();
+      expect(
+        maintenanceStateMock.recordSuccessfulReconciliation,
+      ).toHaveBeenCalledWith(new Date('2026-12-11T01:00:00.000Z'));
+    });
+
+    it('skips reconciliation when the latest occurrence succeeded', async () => {
+      maintenanceStateMock.getLastSuccessfulReconciliation.mockResolvedValue(
+        new Date('2026-12-11T01:00:00.000Z'),
+      );
+      await service.runProviderReconciliationIfDue(
+        new Date('2026-12-11T02:00:00.000Z'),
+      );
+      expect(
+        subscriptionsServiceMock.reconcileProviderSubscriptions,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('leaves the marker unchanged when the run is incomplete', async () => {
+      subscriptionsServiceMock.reconcileProviderSubscriptions.mockResolvedValue(
+        {
+          checkedCount: 2,
+          reconciledCount: 1,
+          failedCount: 1,
+          complete: false,
+        },
+      );
+      await service.runProviderReconciliationIfDue(
+        new Date('2026-12-11T02:00:00.000Z'),
+      );
+      expect(
+        maintenanceStateMock.recordSuccessfulReconciliation,
+      ).not.toHaveBeenCalled();
     });
   });
 });
