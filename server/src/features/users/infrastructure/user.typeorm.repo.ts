@@ -85,8 +85,23 @@ export class UserTypeormRepository implements IUserRepository {
   async updateRefreshToken(
     userId: string,
     hashedToken: string | null,
-  ): Promise<void> {
-    await this.repository.update(userId, { hashedRefreshToken: hashedToken });
+    expectedHash?: string,
+  ): Promise<boolean> {
+    const query = this.repository
+      .createQueryBuilder()
+      .update()
+      .set({ hashedRefreshToken: hashedToken })
+      .where('id = :userId', { userId });
+    if (hashedToken !== null) {
+      query.andWhere('"isBanned" = false');
+      if (expectedHash !== undefined) {
+        query.andWhere('"hashedRefreshToken" = :expectedHash', {
+          expectedHash,
+        });
+      }
+    }
+    const result = await query.execute();
+    return (result.affected ?? 0) > 0;
   }
 
   async updateProfile(
@@ -112,7 +127,10 @@ export class UserTypeormRepository implements IUserRepository {
   }
 
   async updateBanStatus(userId: string, isBanned: boolean): Promise<boolean> {
-    const result = await this.repository.update(userId, { isBanned });
+    const result = await this.repository.update(userId, {
+      isBanned,
+      ...(isBanned ? { hashedRefreshToken: null } : {}),
+    });
     return (result.affected ?? 0) > 0;
   }
 

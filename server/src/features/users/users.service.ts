@@ -41,8 +41,13 @@ export class UsersService {
   async updateRefreshToken(
     userId: string,
     hashedToken: string | null,
-  ): Promise<void> {
-    await this.userRepository.updateRefreshToken(userId, hashedToken);
+    expectedHash?: string,
+  ): Promise<boolean> {
+    return this.userRepository.updateRefreshToken(
+      userId,
+      hashedToken,
+      expectedHash,
+    );
   }
 
   async findForAuthById(id: string): Promise<AuthUserData | null> {

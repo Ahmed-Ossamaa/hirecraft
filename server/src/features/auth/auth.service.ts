@@ -5,8 +5,6 @@ import {
   Inject,
   ForbiddenException,
   NotFoundException,
-  HttpException,
-  HttpStatus,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import * as crypto from 'crypto';
@@ -29,7 +27,7 @@ import { Company } from '../companies/domain/company.entity';
 import { CompaniesService } from '../companies/companies.service';
 import { CompanyMembersService } from '../company-members/company-members.service';
 import jwtConfig from '../../config/jwt.config';
-import { JwtService } from '@nestjs/jwt';
+import { JsonWebTokenError, JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
 import { User } from '../users/domain/user.entity';
 import { type AuthUserData } from '../users/domain/user-auth.types';
@@ -39,6 +37,7 @@ import { JwtUser, JwtPayload } from '@/common/types/jwt.types';
 import { EmailAlreadyExistsError } from '../users/domain/errors/unique-email.error';
 import { normalizeEmail } from '@/common/utils/email-normalization.util';
 import { RateLimitService } from '@/common/rate-limiting/rate-limit.service';
+import { hashRefreshToken, verifyRefreshToken } from './refresh-token-hash';
 
 @Injectable()
 export class AuthService {
@@ -116,6 +115,8 @@ export class AuthService {
     }
     await this.rateLimits.resetLoginFailures(email);
 
+    this.assertAccountActive(authData.user);
+
     if (!authData.user.isEmailVerified) {
       throw new ForbiddenException(
         'Email is not verified. Please check your inbox.',
@@ -134,45 +135,46 @@ export class AuthService {
   }
 
   async refreshTokens(refreshToken: string) {
+    let payload: JwtPayload;
     try {
-      const payload = await this.jwtService.verifyAsync<JwtPayload>(
-        refreshToken,
-        {
-          secret: this.config.refreshSecret,
-        },
-      );
-      const userId = payload.sub;
-
-      await this.rateLimits.consumeRefreshUser(userId);
-
-      const authData = await this.usersService.findForAuthById(userId);
-
-      if (!authData || !authData.hashedRefreshToken) {
-        throw new ForbiddenException('Access Denied');
-      }
-
-      const refreshTokenMatches = await bcrypt.compare(
-        refreshToken,
-        authData.hashedRefreshToken,
-      );
-      if (!refreshTokenMatches) {
-        throw new ForbiddenException('Access Denied');
-      }
-
-      const tokens = await this.issueTokens(authData.user);
-
-      await this.storeRefreshToken(authData.user.id, tokens.refreshToken);
-
-      return tokens;
+      payload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, {
+        secret: this.config.refreshSecret,
+      });
     } catch (error) {
-      if (
-        error instanceof HttpException &&
-        error.getStatus() === HttpStatus.TOO_MANY_REQUESTS
-      ) {
-        throw error;
+      if (error instanceof JsonWebTokenError) {
+        throw new UnauthorizedException('Invalid refresh token');
       }
-      throw new ForbiddenException('Access Denied');
+      throw error;
     }
+    const userId = payload.sub;
+
+    await this.rateLimits.consumeRefreshUser(userId);
+
+    const authData = await this.usersService.findForAuthById(userId);
+
+    if (authData) this.assertAccountActive(authData.user);
+
+    if (!authData || !authData.hashedRefreshToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const refreshTokenMatches = verifyRefreshToken(
+      refreshToken,
+      authData.hashedRefreshToken,
+    );
+    if (!refreshTokenMatches) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const tokens = await this.issueTokens(authData.user);
+
+    await this.storeRefreshToken(
+      authData.user.id,
+      tokens.refreshToken,
+      authData.hashedRefreshToken,
+    );
+
+    return tokens;
   }
 
   async logout(userId: string): Promise<void> {
@@ -355,6 +357,7 @@ export class AuthService {
       this.jwtService.signAsync(jwtPayload, {
         secret: this.config.refreshSecret,
         expiresIn: this.config.refreshExpires,
+        jwtid: crypto.randomUUID(),
       }),
     ]);
 
@@ -385,10 +388,33 @@ export class AuthService {
     });
   }
 
-  private async storeRefreshToken(userId: string, refreshToken: string | null) {
+  private assertAccountActive(user: User): void {
+    if (user.isBanned) {
+      throw new ForbiddenException({
+        code: 'ACCOUNT_BANNED',
+        message: 'Your account has been suspended.',
+      });
+    }
+  }
+
+  private async storeRefreshToken(
+    userId: string,
+    refreshToken: string | null,
+    expectedHash?: string,
+  ) {
     if (refreshToken) {
-      const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
-      await this.usersService.updateRefreshToken(userId, hashedRefreshToken);
+      const hashedRefreshToken = hashRefreshToken(refreshToken);
+      const stored = await this.usersService.updateRefreshToken(
+        userId,
+        hashedRefreshToken,
+        expectedHash,
+      );
+      if (!stored) {
+        if (expectedHash !== undefined) {
+          throw new UnauthorizedException('Invalid refresh token');
+        }
+        throw new ForbiddenException('Access Denied');
+      }
     } else {
       await this.usersService.updateRefreshToken(userId, null);
     }
