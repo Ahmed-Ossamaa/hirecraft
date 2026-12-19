@@ -2,8 +2,10 @@ import { create } from "zustand";
 import { setClientCookie, removeClientCookie } from "../lib/cookies";
 import { User } from "../api/generated/model";
 import { AUTH_COOKIES } from "../constants/auth";
+import { getAuthTokenClaims } from "../utils/auth-token";
 
 interface AuthState {
+  sessionRevision: number;
   user: User | null;
   organizationId: string | null;
   companyRole: string | null;
@@ -24,6 +26,7 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
+  sessionRevision: 0,
   user: null,
   organizationId: null,
   companyRole: null,
@@ -34,6 +37,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   setAuth: (user = null, orgId = null, role = null, accessToken) => {
     setClientCookie(AUTH_COOKIES.HAS_SESSION, "true");
     set((state) => ({
+      sessionRevision:
+        !state.isAuthenticated || state.user?.id !== user?.id
+          ? state.sessionRevision + 1
+          : state.sessionRevision,
       user,
       organizationId: orgId,
       companyRole: role,
@@ -48,7 +55,16 @@ export const useAuthStore = create<AuthState>((set) => ({
     }));
   },
 
-  setAccessToken: (accessToken) => set({ accessToken }),
+  setAccessToken: (accessToken) => {
+    const claims = accessToken
+      ? getAuthTokenClaims(accessToken)
+      : { companyId: null, role: null };
+    set({
+      accessToken,
+      organizationId: claims.companyId,
+      companyRole: claims.role,
+    });
+  },
 
   setUser: (user) => {
     set({ user });
@@ -64,13 +80,14 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   clearAuth: () => {
     removeClientCookie(AUTH_COOKIES.HAS_SESSION);
-    set({
+    set((state) => ({
+      sessionRevision: state.sessionRevision + 1,
       user: null,
       organizationId: null,
       companyRole: null,
       isAuthenticated: false,
       accessToken: null,
       isHydrated: true,
-    });
+    }));
   },
 }));

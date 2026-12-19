@@ -340,7 +340,8 @@
       "minimumItems": "اختر {limit} عناصر على الأقل.",
       "maximumItems": "اختر {limit} عناصر كحد أقصى.",
       "invalidSelection": "اختر خيارًا صالحًا."
-    }
+    },
+    "accountBanned": "تم تعليق حسابك."
   },
   "enums": {
     "gender": {
