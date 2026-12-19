@@ -31,6 +31,7 @@ import { SavedJobsModule } from './features/saved-jobs/saved-jobs.module';
 import { CompanyAnalyticsModule } from './features/companies/company-analytics.module';
 import { RateLimitingModule } from './common/rate-limiting/rate-limiting.module';
 import { RedisModule } from './common/redis/redis.module';
+import { MessagesModule } from './features/messages/messages.module';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { RedisModule } from './common/redis/redis.module';
     SubscriptionLimitsModule,
     AdminModule,
     SavedJobsModule,
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -11,6 +11,11 @@ export class EmployerApplicationResponseDto {
   @ApiProperty({ description: 'The ID of the worker profile' })
   workerProfileId!: string;
 
+  @ApiPropertyOptional({
+    description: 'User ID for starting a contextual message',
+  })
+  applicantUserId?: string;
+
   @ApiProperty({
     enum: ApplicationStatus,
     description: 'The status of the application',

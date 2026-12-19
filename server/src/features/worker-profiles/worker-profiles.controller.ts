@@ -32,7 +32,7 @@ import { UpdateWorkerProfileDto } from './dto/update-worker-profile.dto';
 import { SearchWorkerProfilesDto } from './dto/search-worker-profiles.dto';
 import { ApiPaginatedResponse } from '@/common/swagger/api-paginated-response.decorator';
 import { WorkerProfileSearchResultDto } from './dto/wProfile-search-results.dto';
-import { PlanId } from '../plans/domain/plan-id.enum';
+import { MATCHING_PLAN_IDS } from '../plans/domain/matching-entitlement';
 import { RequireSubscriptionPlan } from '@/common/decorators/subscription-plan.decorator';
 import { SubscriptionPlanGuard } from '@/common/guards/subscription-plan.guard';
 import { PaginatedResultWithHasNext } from '@/common/pagination/paginated-results';
@@ -112,12 +112,7 @@ export class WorkerProfilesController {
     status: 200,
     description: 'Returns paginated worker search results.',
   })
-  @RequireSubscriptionPlan(
-    PlanId.PRO_MONTHLY,
-    PlanId.PRO_YEARLY,
-    PlanId.ENTERPRISE_MONTHLY,
-    PlanId.ENTERPRISE_YEARLY,
-  )
+  @RequireSubscriptionPlan(...MATCHING_PLAN_IDS)
   @UseGuards(SubscriptionPlanGuard)
   searchByMachineId(@Query() query: SearchWorkerProfilesDto) {
     return this.profilesService.searchWorkers(query);

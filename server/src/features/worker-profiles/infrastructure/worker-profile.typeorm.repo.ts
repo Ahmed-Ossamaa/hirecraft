@@ -171,6 +171,27 @@ export class WorkerProfileTypeormRepository implements WorkerProfileRepositoryIn
     await this.skillRepository.delete(skillId);
   }
 
+  private searchableProfiles(
+    skillConditions = '',
+    skillParams: Record<string, string | number> = {},
+  ) {
+    return this.repository
+      .createQueryBuilder('profile')
+      .innerJoin('profile.user', 'user')
+      .innerJoin(
+        'profile.skills',
+        'matchingSkill',
+        skillConditions,
+        skillParams,
+      );
+  }
+
+  isSearchableByUserId(userId: string): Promise<boolean> {
+    return this.searchableProfiles()
+      .where('profile.userId = :userId', { userId })
+      .getExists();
+  }
+
   async findByCriteria(
     criteria: WorkerProfileSearchCriteria,
     pagination: PaginationOptions,
@@ -200,15 +221,10 @@ export class WorkerProfileTypeormRepository implements WorkerProfileRepositoryIn
         EXPERIENCE_LEVEL_RANK[criteria.experienceLevel];
     }
 
-    const matchingProfilesQuery = this.repository
-      .createQueryBuilder('profile')
-      .innerJoin('profile.user', 'user')
-      .innerJoin(
-        'profile.skills',
-        'matchingSkill',
-        skillConditions.join(' AND '),
-        skillParams,
-      )
+    const matchingProfilesQuery = this.searchableProfiles(
+      skillConditions.join(' AND '),
+      skillParams,
+    )
       .select([
         'profile.id AS "id"',
         'profile.title AS "title"',

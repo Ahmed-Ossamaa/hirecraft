@@ -13,6 +13,9 @@ import { MachineCategoryOrmEntity } from '../features/machine-categories/infrast
 import { MachineOrmEntity } from '../features/machines/infrastructure/machine.orm-entity';
 import { SavedJobOrmEntity } from '../features/saved-jobs/infrastructure/saved-job.orm-entity';
 import { UserOrmEntity } from '../features/users/infrastructure/user.orm-entity';
+import { MessageConversationOrmEntity } from '../features/messages/infrastructure/message-conversation.orm-entity';
+import { MessageOrmEntity } from '../features/messages/infrastructure/message.orm-entity';
+import { MessageReadStateOrmEntity } from '../features/messages/infrastructure/message-read-state.orm-entity';
 import { WorkerMachineSkillOrmEntity } from '../features/worker-profiles/infrastructure/worker-machine-skill.orm-entity';
 import { WorkerProfileOrmEntity } from '../features/worker-profiles/infrastructure/worker-profile.orm-entity';
 
@@ -62,6 +65,9 @@ export default new DataSource({
     JobOrmEntity,
     MachineCategoryOrmEntity,
     MachineOrmEntity,
+    MessageConversationOrmEntity,
+    MessageOrmEntity,
+    MessageReadStateOrmEntity,
     SavedJobOrmEntity,
     UserOrmEntity,
     WorkerMachineSkillOrmEntity,
