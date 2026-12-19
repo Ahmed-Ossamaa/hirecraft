@@ -490,6 +490,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         isOpen={selectedCandidateId !== null}
         onClose={() => setSelectedCandidateId(null)}
         workerProfileId={selectedCandidateId}
+        companyMessaging
       />
     </div>
   );

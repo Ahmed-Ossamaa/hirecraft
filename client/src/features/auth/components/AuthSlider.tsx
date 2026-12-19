@@ -40,7 +40,9 @@ export const AuthSlider = () => {
 
   const handleModeChange = (newMode: 'login' | 'register') => {
     setMode(newMode);
-    router.replace(`${pathname}?mode=${newMode}`, { scroll: false });
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('mode', newMode);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const isRegister = mode === 'register';

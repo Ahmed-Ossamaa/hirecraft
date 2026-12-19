@@ -1,7 +1,9 @@
-'use client';
+"use client";
 
-import { useLocale, useTranslations } from 'next-intl';
-import { Company, Job } from '@/shared/api/generated/model';
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+import { useLocalizedRouter } from "@/shared/i18n/useLocalizedRouter";
+import { Company, Job } from "@/shared/api/generated/model";
 import {
   MdLocationOn,
   MdBusiness,
@@ -12,12 +14,15 @@ import {
   MdDateRange,
   MdStars,
   MdArrowForward,
-} from 'react-icons/md';
-import { CollapsibleText } from '@/shared/components/ui/CollapsibleText';
-import { Button } from '@/shared/components/ui/Button';
-import Image from 'next/image';
-import Link from '@/shared/i18n/LocalizedLink';
-import { PublicJobCard } from '@/features/jobs/components/public/PublicJobCard';
+} from "react-icons/md";
+import { CollapsibleText } from "@/shared/components/ui/CollapsibleText";
+import { Button } from "@/shared/components/ui/Button";
+import Image from "next/image";
+import Link from "@/shared/i18n/LocalizedLink";
+import { PublicJobCard } from "@/features/jobs/components/public/PublicJobCard";
+import { useAuthStore } from "@/shared/stores/auth-store";
+import { messageRoute } from "@/features/messages/utils";
+import { UserUserType } from "@/shared/api/generated/model";
 
 interface CompanyProfilePreviewProps {
   company: Company;
@@ -34,19 +39,43 @@ export const CompanyProfilePreview = ({
 }: CompanyProfilePreviewProps) => {
   const t = useTranslations();
   const locale = useLocale();
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const currentUser = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const router = useLocalizedRouter();
+  const consumedMessageIntent = useRef(false);
+  useEffect(() => {
+    if (
+      !hideTopMargin ||
+      !isAuthenticated ||
+      !currentUser ||
+      consumedMessageIntent.current
+    )
+      return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("message") !== "1") return;
+    consumedMessageIntent.current = true;
+    url.searchParams.delete("message");
+    if (currentUser.userType === UserUserType.CANDIDATE) {
+      router.replace(
+        messageRoute({ companyId: company.id, candidateId: currentUser.id }),
+      );
+    } else {
+      router.replace(url.pathname + url.search + url.hash);
+    }
+  }, [hideTopMargin, isAuthenticated, currentUser, company.id, router]);
+  const dir = locale === "ar" ? "rtl" : "ltr";
   const displayTotal = totalJobs ?? jobs.length;
-  const getLocationLabel = (type: 'countries' | 'cities', value: string) => {
+  const getLocationLabel = (type: "countries" | "cities", value: string) => {
     const key = `locations.${type}.${value
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_|_$/g, '')}`;
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "")}`;
     return t.has(key) ? t(key) : value;
   };
   return (
     <div
       dir={dir}
-      className={`bg-background pb-20 ${hideTopMargin ? '' : 'min-h-screen'}`}
+      className={`bg-background pb-20 ${hideTopMargin ? "" : "min-h-screen"}`}
     >
       {/* Cover Image */}
       <div className="bg-primary/5 border-b border-border h-56 md:h-72 lg:h-80 relative overflow-hidden flex items-center justify-center">
@@ -93,8 +122,8 @@ export const CompanyProfilePreview = ({
                 </h1>
                 {company.industry && (
                   <p className="text-lg text-primary font-medium mt-1">
-                    {t.has('companies.options.industries.' + company.industry)
-                      ? t('companies.options.industries.' + company.industry)
+                    {t.has("companies.options.industries." + company.industry)
+                      ? t("companies.options.industries." + company.industry)
                       : company.industry}
                   </p>
                 )}
@@ -107,12 +136,12 @@ export const CompanyProfilePreview = ({
                     <span>
                       {[
                         company.city &&
-                          getLocationLabel('cities', company.city),
+                          getLocationLabel("cities", company.city),
                         company.country &&
-                          getLocationLabel('countries', company.country),
+                          getLocationLabel("countries", company.country),
                       ]
                         .filter(Boolean)
-                        .join(', ')}
+                        .join(", ")}
                     </span>
                   </div>
                 )}
@@ -123,13 +152,34 @@ export const CompanyProfilePreview = ({
                   </div>
                 )}
               </div>
+              {hideTopMargin &&
+                (currentUser?.userType === UserUserType.CANDIDATE ||
+                  !isAuthenticated) && (
+                  <div className="pt-2">
+                    <Link
+                      href={
+                        currentUser?.userType === UserUserType.CANDIDATE &&
+                        currentUser.id
+                          ? messageRoute({
+                              companyId: company.id,
+                              candidateId: currentUser.id,
+                            })
+                          : `/auth?redirect=${encodeURIComponent(`/company/${company.id}?message=1`)}`
+                      }
+                    >
+                      <Button variant="outline">
+                        {t("companies.public.messageCompany")}
+                      </Button>
+                    </Link>
+                  </div>
+                )}
             </div>
           </div>
 
           {company.description && (
             <div className="mt-8 pt-8 border-t border-border">
               <h3 className="font-semibold text-lg mb-2">
-                {t('companies.public.aboutUs')}
+                {t("companies.public.aboutUs")}
               </h3>
               <div className="bg-primary/5 border-s-4 border-primary rounded-s-2xl p-5">
                 <div dir="auto">
@@ -154,7 +204,7 @@ export const CompanyProfilePreview = ({
                 company.address) && (
                 <div>
                   <h3 className="font-semibold text-lg mb-4">
-                    {t('companies.public.contactLocation')}
+                    {t("companies.public.contactLocation")}
                   </h3>
                   <div className="space-y-3 text-muted-foreground text-sm">
                     {company.address && (
@@ -197,7 +247,7 @@ export const CompanyProfilePreview = ({
                           dir="ltr"
                           className="hover:text-primary transition-colors"
                         >
-                          {company.website.replace(/^https?:\/\//, '')}
+                          {company.website.replace(/^https?:\/\//, "")}
                         </a>
                       </div>
                     )}
@@ -210,14 +260,14 @@ export const CompanyProfilePreview = ({
                 (company.specialties && company.specialties.length > 0)) && (
                 <div>
                   <h3 className="font-semibold text-lg mb-4">
-                    {t('companies.public.companyDetails')}
+                    {t("companies.public.companyDetails")}
                   </h3>
                   <div className="space-y-4 text-muted-foreground text-sm">
                     {company.foundedYear && (
                       <div className="flex items-center gap-3">
                         <MdDateRange className="text-xl shrink-0 text-primary/70" />
                         <span>
-                          {t('companies.public.foundedIn')}{' '}
+                          {t("companies.public.foundedIn")}{" "}
                           {company.foundedYear}
                         </span>
                       </div>
@@ -226,7 +276,7 @@ export const CompanyProfilePreview = ({
                       <div>
                         <div className="flex items-center gap-3 mb-2.5">
                           <MdStars className="text-xl shrink-0 text-primary/70" />
-                          <span>{t('companies.public.specialties')}</span>
+                          <span>{t("companies.public.specialties")}</span>
                         </div>
                         <div className="flex flex-wrap gap-2 ms-8">
                           {company.specialties.map((specialty, idx) => (
@@ -254,10 +304,10 @@ export const CompanyProfilePreview = ({
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-2xl font-headline font-semibold text-foreground">
-                  {t('companies.public.recentOpenPositions')}
+                  {t("companies.public.recentOpenPositions")}
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t('companies.public.openingCount', {
+                  {t("companies.public.openingCount", {
                     shown: jobs.length,
                     count: displayTotal,
                   })}
@@ -271,7 +321,7 @@ export const CompanyProfilePreview = ({
                     size="sm"
                     rightIcon={<MdArrowForward className="text-xs" />}
                   >
-                    {t('companies.public.viewAllCount', {
+                    {t("companies.public.viewAllCount", {
                       count: displayTotal,
                     })}
                   </Button>
