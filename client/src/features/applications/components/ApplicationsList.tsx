@@ -6,16 +6,19 @@ import { ApplicationStatusBadge } from './ApplicationStatusBadge';
 import { Button } from '@/shared/components/ui/Button';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { MdWorkOutline } from 'react-icons/md';
+import { MdWorkOutline, MdMessage } from 'react-icons/md';
 import Link from '@/shared/i18n/LocalizedLink';
 import { formatTimeAgo } from '@/shared/utils/date-utils';
 import { CandidateApplicationResponseDto } from '@/shared/api/generated/model';
 import { getApiError } from '@/shared/utils/error';
 import { useTranslations, useLocale } from 'next-intl';
+import { useAuthStore } from '@/shared/stores/auth-store';
+import { messageRoute } from '@/features/messages/utils';
 
 export const ApplicationsList: React.FC = () => {
   const t = useTranslations();
   const locale = useLocale();
+  const userId = useAuthStore((state) => state.user?.id);
   const dir = locale === 'ar' ? ('rtl' as const) : ('ltr' as const);
   const [page, setPage] = useState(1);
   const limit = 10;
@@ -115,7 +118,25 @@ export const ApplicationsList: React.FC = () => {
                 )}
               </div>
 
-              <div className="shrink-0 w-full sm:w-auto mt-2 sm:mt-0">
+              <div className="shrink-0 w-full sm:w-auto mt-2 sm:mt-0 flex flex-col gap-2">
+                {app.companyId && userId && (
+                  <Link
+                    href={messageRoute({
+                      companyId: app.companyId,
+                      candidateId: userId,
+                    })}
+                    className="block w-full"
+                  >
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      leftIcon={<MdMessage />}
+                    >
+                      {t('dashboard.applicationsList.messageCompany')}
+                    </Button>
+                  </Link>
+                )}
                 <Link
                   href={`/jobs?jobId=${app.jobId}`}
                   className="block w-full"

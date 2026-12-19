@@ -18,7 +18,7 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (isHydrated && !isAuthenticated) {
-      router.replace(`/auth?redirect=${encodeURIComponent(pathname)}`);
+      router.replace(`/auth?redirect=${encodeURIComponent(pathname + window.location.search)}`);
     }
   }, [isHydrated, isAuthenticated, router, pathname]);
 

@@ -144,6 +144,7 @@
       "successToast": "تم تحديث ملف الشركة بنجاح"
     },
     "public": {
+      "messageCompany": "\u0631\u0627\u0633\u0644 \u0627\u0644\u0634\u0631\u0643\u0629",
       "allIndustries": "كل القطاعات",
       "searchCompaniesByName": "ابحث عن الشركات بالاسم...",
       "clearSearch": "مسح البحث",

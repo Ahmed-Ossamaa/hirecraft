@@ -475,6 +475,7 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
         onClose={() => setSelectedApplication(null)}
         workerProfileId={selectedApplication?.workerProfileId ?? null}
         coverLetter={selectedApplication?.coverLetter}
+        companyMessaging
       />
     </div>
   );
