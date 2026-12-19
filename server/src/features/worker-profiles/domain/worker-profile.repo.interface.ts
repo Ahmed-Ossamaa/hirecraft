@@ -49,6 +49,7 @@ export type UpdateMachineSkillParams = Partial<
   Omit<AddMachineSkillParams, 'machineId'>
 >;
 export interface WorkerProfileRepositoryInterface {
+  isSearchableByUserId(userId: string): Promise<boolean>;
   findByUserId(userId: string): Promise<WorkerProfile | null>;
   existsByUserId(userId: string): Promise<boolean>;
   findById(id: string): Promise<WorkerProfile | null>;

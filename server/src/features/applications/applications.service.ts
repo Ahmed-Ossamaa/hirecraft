@@ -34,6 +34,13 @@ export class ApplicationsService {
     private readonly jobsService: JobsService,
   ) {}
 
+  hasCompanyApplication(
+    companyId: string,
+    candidateId: string,
+  ): Promise<boolean> {
+    return this.applicationRepo.hasCompanyApplication(companyId, candidateId);
+  }
+
   /**
    * @description : Worker applies to a job (should have worker profile and can apply twice to same ejob)
    * @param userId  worker-id
@@ -242,6 +249,7 @@ export class ApplicationsService {
       id: app.id,
       jobId: app.jobId,
       workerProfileId: app.workerProfileId,
+      applicantUserId: app.applicantUserId,
       status: app.status,
       coverLetter: app.coverLetter,
       isArchived: app.isArchived ?? false,
