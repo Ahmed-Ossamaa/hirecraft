@@ -340,7 +340,8 @@
       "minimumItems": "Select at least {limit} items.",
       "maximumItems": "Select no more than {limit} items.",
       "invalidSelection": "Select a valid option."
-    }
+    },
+    "accountBanned": "Your account has been suspended."
   },
   "enums": {
     "gender": {

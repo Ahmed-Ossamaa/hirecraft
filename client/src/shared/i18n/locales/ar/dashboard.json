@@ -1,5 +1,38 @@
 {
   "dashboard": {
+    "messages": {
+      "searchConversations": "ابحث في محادثاتك...",
+      "contextualComposeHint": "اكتب أول رسالة لبدء هذه المحادثة المشتركة.",
+      "newContextualThread": "محادثة جديدة",
+      "sharedCompanyInbox": "صندوق رسائل الشركة المشترك",
+      "companyInbox": "صندوق رسائل الشركة",
+      "adminDirect": "محادثة مباشرة",
+      "messageCandidate": "راسل المرشح",
+      "unreadIndicator": "رسائل غير مقروءة",
+      "title": "الرسائل",
+      "description": "أرسل الرسائل وتابع محادثاتك.",
+      "conversations": "المحادثات",
+      "selectConversation": "اختر محادثة",
+      "selectConversationDescription": "اختر محادثة أو ابدأ محادثة جديدة.",
+      "emptyTitle": "لا توجد محادثات بعد",
+      "emptyDescription": "ابدأ محادثة باختيار شخص لإرسال رسالة إليه.",
+      "emptyThread": "أرسل رسالة لبدء هذه المحادثة.",
+      "search": "بحث",
+      "messagePlaceholder": "اكتب رسالة...",
+      "send": "إرسال",
+      "sending": "جارٍ الإرسال...",
+      "loadFailed": "تعذر تحميل الرسائل. حاول مرة أخرى.",
+      "sendFailed": "تعذر إرسال الرسالة. حاول مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "refresh": "تحديث",
+      "loadOlder": "تحميل الرسائل الأقدم",
+      "candidate": "مرشح",
+      "employer": "صاحب عمل",
+      "admin": "مسؤول",
+      "company": "{name}",
+      "loading": "جارٍ تحميل الرسائل",
+      "readFailed": "تعذر تحديث حالة القراءة. حدّث للمحاولة مرة أخرى."
+    },
     "myProfile": "ملفي الشخصي",
     "accountSettings": "إعدادات الحساب",
     "accountSettingsDescription": "إدارة تفضيلات الأمان وإعدادات الحساب.",
@@ -136,6 +169,7 @@
     "myApplications": "طلباتي",
     "applicationsDescription": "تابع حالة الوظائف التي تقدمت إليها.",
     "applicationsList": {
+      "messageCompany": "راسل الشركة",
       "loadFailed": "تعذر تحميل طلباتك.",
       "tryAgain": "حاول مرة أخرى لاحقًا.",
       "emptyTitle": "لا توجد طلبات بعد",
@@ -230,6 +264,10 @@
     "subscriptionManagementDescription": "متابعة اشتراكات الشركات النشطة والملغاة والمنتهية عبر دورات الفوترة.",
     "jobModerationDescription": "مراجعة إعلانات الوظائف لجميع أصحاب العمل وتغيير حالة النشر أو حذف الإعلانات نهائياً.",
     "metadata": {
+      "messages": {
+        "title": "الرسائل | Technically",
+        "description": "اعرض محادثاتك وأدرها على Technically."
+      },
       "invite": {
         "title": "قبول الدعوة | Technically",
         "description": "انضم إلى شركتك على Technically."
