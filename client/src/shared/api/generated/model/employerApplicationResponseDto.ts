@@ -14,6 +14,8 @@ export interface EmployerApplicationResponseDto {
   jobId: string;
   /** The ID of the worker profile */
   workerProfileId: string;
+  /** User ID for contextual messaging */
+  applicantUserId?: string;
   /** The status of the application */
   status: EmployerApplicationResponseDtoStatus;
   /** The cover letter provided by the candidate */

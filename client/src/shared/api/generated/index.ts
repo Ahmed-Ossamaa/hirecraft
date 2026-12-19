@@ -19,3 +19,4 @@ export * from './plans/plans';
 export * from './saved-jobs/saved-jobs';
 export * from './users/users';
 export * from './worker-profiles/worker-profiles';
+export * from './messages/messages';
