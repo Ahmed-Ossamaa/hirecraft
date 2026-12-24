@@ -122,6 +122,9 @@ apiClient.interceptors.response.use(
     }
 
     if (error.response.status === 401 && !originalRequest._retry) {
+      if (useAuthStore.getState().isLoggingOut) {
+        return Promise.reject(new CanceledError('Logout in progress'));
+      }
       originalRequest._retry = true;
       (originalRequest as typeof originalRequest & { __authEpoch?: number })
         .__authEpoch = refreshEpoch;

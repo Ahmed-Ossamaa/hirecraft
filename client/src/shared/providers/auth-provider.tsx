@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAuthStore } from '../stores/auth-store';
 import { customAxiosInstance } from '../api/axios-instance';
 import { User } from '../api/generated/model';
@@ -10,12 +10,15 @@ import { toast } from 'sonner';
 import { getApiError } from '../utils/error';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, setAuth, clearAuth, setHydrated } = useAuthStore();
+  const { isAuthenticated, isLoggingOut, setAuth, clearAuth, setHydrated } =
+    useAuthStore();
 
   useEffect(() => {
+    if (isLoggingOut) return;
     let active = true;
     const controller = new AbortController();
     const hasSessionMarker = () =>
+      !useAuthStore.getState().isLoggingOut &&
       document.cookie.includes(`${AUTH_COOKIES.HAS_SESSION}=true`);
 
     const initializeAuth = async () => {
@@ -70,7 +73,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (user) {
               const currentAccessToken =
                 useAuthStore.getState().accessToken ?? accessToken;
-              const { companyId, role } = getAuthTokenClaims(currentAccessToken);
+              const { companyId, role } =
+                getAuthTokenClaims(currentAccessToken);
               setAuth(user, companyId, role, currentAccessToken);
               return;
             }
@@ -91,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       active = false;
       controller.abort();
     };
-  }, [isAuthenticated, setAuth, clearAuth, setHydrated]);
+  }, [isAuthenticated, isLoggingOut, setAuth, clearAuth, setHydrated]);
 
   return <>{children}</>;
 }

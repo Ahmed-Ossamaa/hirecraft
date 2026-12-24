@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { getPathname } from '@/shared/i18n/navigation';
+import { isPublicPath, pathLocale } from '@/shared/i18n/routing';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/shared/stores/auth-store';
 import { cancelPendingRefreshForLogout } from '@/shared/api/axios-instance';
@@ -15,36 +15,36 @@ interface UseLogoutOptions {
 
 export function useLogout(options?: UseLogoutOptions) {
   const t = useTranslations('nav');
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const router = useRouter();
+  const locale = useLocale();
+  const isLoggingOut = useAuthStore((s) => s.isLoggingOut);
   const queryClient = useQueryClient();
   const clearAuth = useAuthStore((s) => s.clearAuth);
 
   const logout = async () => {
-    setIsLoggingOut(true);
+    if (useAuthStore.getState().isLoggingOut) return;
+    useAuthStore.getState().setLoggingOut(true);
     cancelPendingRefreshForLogout();
     clearAuth();
     queryClient.clear();
     try {
       // Call Nextjs BFF route to clear httpOnly cookies and notify backend
-      await fetch('/api/auth/logout', {
+      const response = await fetch('/api/auth/logout', {
         method: 'POST',
       });
+      if (!response.ok) throw new Error('Logout request failed');
       options?.onSuccess?.();
-
-      //Redirect and refresh
-      const target = options?.redirectTo ?? '/';
-      router.push(target);
-      router.refresh();
 
       toast.success(t('loggedOut'), { duration: 500 });
     } catch {
-      clearAuth();
-      queryClient.clear();
-      router.push(options?.redirectTo ?? '/');
       toast.error(t('logoutFailed'));
     } finally {
-      setIsLoggingOut(false);
+      const target = options?.redirectTo ?? '/';
+      const pathname = target.split(/[?#]/)[0];
+      const destination =
+        !pathLocale(pathname) && isPublicPath(pathname)
+          ? getPathname({ locale, href: target })
+          : target;
+      window.location.replace(destination);
     }
   };
 
