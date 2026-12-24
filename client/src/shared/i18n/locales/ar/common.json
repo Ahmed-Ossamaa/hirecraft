@@ -345,8 +345,8 @@
   },
   "enums": {
     "gender": {
-      "male": "\u0630\u0643\u0631",
-      "female": "\u0623\u0646\u062b\u0649"
+      "male": "ذكر",
+      "female": "أنثى"
     },
     "experienceLevel": {
       "ENTRY_LEVEL": "مبتدئ",

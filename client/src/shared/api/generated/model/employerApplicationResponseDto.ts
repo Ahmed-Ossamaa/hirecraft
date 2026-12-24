@@ -5,7 +5,7 @@
  * API for SaaS Hiring Platform
  * OpenAPI spec version: 1.0
  */
-import type { EmployerApplicationResponseDtoStatus } from './employerApplicationResponseDtoStatus';
+import type { EmployerApplicationResponseDtoStatus } from "./employerApplicationResponseDtoStatus";
 
 export interface EmployerApplicationResponseDto {
   /** The unique identifier of the application */
@@ -31,9 +31,9 @@ export interface EmployerApplicationResponseDto {
   /** The email of the applicant */
   applicantEmail?: string;
   /**
-     * The avatar URL of the applicant
-     * @nullable
-     */
+   * The avatar URL of the applicant
+   * @nullable
+   */
   applicantAvatar?: string | null;
   createdAt: string;
   updatedAt: string;
