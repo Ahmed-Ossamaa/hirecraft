@@ -1,40 +1,40 @@
-'use client';
+"use client";
 
-import { type SubmitEvent, useEffect, useRef, useState } from 'react';
-import { isAxiosError } from 'axios';
-import { MdPerson, MdPersonSearch, MdRefresh, MdSearch } from 'react-icons/md';
+import { type SubmitEvent, useState } from "react";
+import { isAxiosError } from "axios";
+import { MdPerson, MdPersonSearch, MdRefresh, MdSearch } from "react-icons/md";
 import type {
   Machine,
   MachineCategory,
   SearchByMachineIdParams,
   SearchByMachineIdExperienceLevel,
   WorkerProfileSearchResultDto,
-} from '@/shared/api/generated/model';
-import { useGetMatchingCriteria } from '@/shared/api/generated/jobs/jobs';
-import { CandidateCard } from './CandidateCard';
-import { useGetMachineCategories } from '@/shared/api/generated/machine-categories/machine-categories';
-import { useGetMachines } from '@/shared/api/generated/machines/machines';
-import { useSearchByMachineId } from '@/shared/api/generated/worker-profiles/worker-profiles';
-import { CountryCitySelect } from '@/shared/components/ui/CountryCitySelect';
-import { Button } from '@/shared/components/ui/Button';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { Pagination } from '@/shared/components/ui/Pagination';
-import { Select } from '@/shared/components/ui/Select';
-import { WorkerProfileSlideOver } from '@/features/worker-profiles/components/WorkerProfileSlideOver';
-import { getApiError } from '@/shared/utils/error';
-import { useTranslations, useLocale } from 'next-intl';
-import { getLocalizedField } from '@/shared/i18n/getLocalizedField';
+} from "@/shared/api/generated/model";
+import { useGetMatchingCriteria } from "@/shared/api/generated/jobs/jobs";
+import { CandidateCard } from "./CandidateCard";
+import { useGetMachineCategories } from "@/shared/api/generated/machine-categories/machine-categories";
+import { useGetMachines } from "@/shared/api/generated/machines/machines";
+import { useSearchByMachineId } from "@/shared/api/generated/worker-profiles/worker-profiles";
+import { CountryCitySelect } from "@/shared/components/ui/CountryCitySelect";
+import { Button } from "@/shared/components/ui/Button";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
+import { Pagination } from "@/shared/components/ui/Pagination";
+import { Select } from "@/shared/components/ui/Select";
+import { WorkerProfileSlideOver } from "@/features/worker-profiles/components/WorkerProfileSlideOver";
+import { getApiError } from "@/shared/utils/error";
+import { useTranslations, useLocale } from "next-intl";
+import { getLocalizedField } from "@/shared/i18n/getLocalizedField";
 
 const PAGE_SIZE = 10;
 
 const EXPERIENCE_LEVEL_OPTIONS: SearchByMachineIdExperienceLevel[] = [
-  'ENTRY_LEVEL',
-  'SKILLED',
-  'SENIOR',
-  'EXPERT',
+  "ENTRY_LEVEL",
+  "SKILLED",
+  "SENIOR",
+  "EXPERT",
 ];
 
-type SearchFilters = Omit<SearchByMachineIdParams, 'page' | 'limit'>;
+type SearchFilters = Omit<SearchByMachineIdParams, "page" | "limit">;
 
 interface CandidateSearchViewProps {
   jobId?: string;
@@ -43,13 +43,13 @@ interface CandidateSearchViewProps {
 export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
   const t = useTranslations();
   const locale = useLocale();
-  const [machineCategoryId, setMachineCategoryId] = useState('');
-  const [machineId, setMachineId] = useState('');
+  const [machineCategoryId, setMachineCategoryId] = useState("");
+  const [machineId, setMachineId] = useState("");
   const [experienceLevel, setExperienceLevel] = useState<
-    SearchByMachineIdExperienceLevel | ''
-  >('');
-  const [country, setCountry] = useState('');
-  const [city, setCity] = useState('');
+    SearchByMachineIdExperienceLevel | ""
+  >("");
+  const [country, setCountry] = useState("");
+  const [city, setCity] = useState("");
   const [appliedFilters, setAppliedFilters] = useState<SearchFilters | null>(
     null,
   );
@@ -58,7 +58,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(
     null,
   );
-  const initializedJobId = useRef<string | null>(null);
+  const [initializedJobId, setInitializedJobId] = useState<string | null>(null);
 
   const {
     data: matchingCriteriaResponse,
@@ -67,26 +67,20 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
     isError: isMatchingCriteriaError,
     error: matchingCriteriaError,
     refetch: refetchMatchingCriteria,
-  } = useGetMatchingCriteria(jobId ?? '', {
+  } = useGetMatchingCriteria(jobId ?? "", {
     query: { enabled: Boolean(jobId) },
   });
   const matchingCriteria = matchingCriteriaResponse?.data;
 
-  useEffect(() => {
-    if (!jobId) {
-      initializedJobId.current = null;
-      setAppliedJobId(null);
-      return;
-    }
-
-    if (
-      isFetchingMatchingCriteria ||
-      !matchingCriteria ||
-      initializedJobId.current === jobId
-    ) {
-      return;
-    }
-
+  if (!jobId && initializedJobId !== null) {
+    setInitializedJobId(null);
+    setAppliedJobId(null);
+  } else if (
+    jobId &&
+    !isFetchingMatchingCriteria &&
+    matchingCriteria &&
+    initializedJobId !== jobId
+  ) {
     setMachineCategoryId(matchingCriteria.machineCategoryId);
     setMachineId(matchingCriteria.machineId);
     setExperienceLevel(matchingCriteria.experienceLevel);
@@ -100,9 +94,9 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       country: matchingCriteria.country,
       city: matchingCriteria.city,
     });
-    initializedJobId.current = jobId;
+    setInitializedJobId(jobId);
     setAppliedJobId(jobId);
-  }, [jobId, matchingCriteria, isFetchingMatchingCriteria]);
+  }
 
   const {
     data: categoriesResponse,
@@ -177,15 +171,15 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
 
   const handleCountryChange = (nextCountry: string) => {
     setCountry(nextCountry);
-    setCity('');
+    setCity("");
   };
 
   const clearFilters = () => {
-    setMachineCategoryId('');
-    setMachineId('');
-    setExperienceLevel('');
-    setCountry('');
-    setCity('');
+    setMachineCategoryId("");
+    setMachineId("");
+    setExperienceLevel("");
+    setCountry("");
+    setCity("");
     setAppliedFilters(null);
     setPage(1);
   };
@@ -198,10 +192,10 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         </div>
         <div>
           <h1 className="text-2xl font-headline font-semibold tracking-tight text-foreground">
-            {t('companies.candidateSearch.title')}
+            {t("companies.candidateSearch.title")}
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            {t('companies.candidateSearch.subtitle')}
+            {t("companies.candidateSearch.subtitle")}
           </p>
         </div>
       </header>
@@ -212,55 +206,55 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Select
-            label={t('jobs.form.categoryLabel').replace(' *', '')}
+            label={t("jobs.form.categoryLabel").replace(" *", "")}
             value={machineCategoryId}
             disabled={isLoadingCategories || isApplyingJobCriteria}
             onChange={(event) => {
               setMachineCategoryId(event.target.value);
-              setMachineId('');
+              setMachineId("");
             }}
             options={[
               {
-                label: t('companies.candidateSearch.allCategories'),
-                value: '',
+                label: t("companies.candidateSearch.allCategories"),
+                value: "",
               },
               ...categories.map((category) => ({
-                label: getLocalizedField(category, 'name', locale),
+                label: getLocalizedField(category, "name", locale),
                 value: category.id,
               })),
             ]}
           />
           <Select
-            label={t('jobs.form.machineLabel').replace(' *', '')}
+            label={t("jobs.form.machineLabel").replace(" *", "")}
             value={machineId}
             disabled={isLoadingMachines || isApplyingJobCriteria}
             onChange={(event) => setMachineId(event.target.value)}
             options={[
               {
                 label: machineCategoryId
-                  ? t('companies.candidateSearch.anyMachineInCategory')
-                  : t('companies.candidateSearch.selectMachine'),
-                value: '',
+                  ? t("companies.candidateSearch.anyMachineInCategory")
+                  : t("companies.candidateSearch.selectMachine"),
+                value: "",
               },
               ...filteredMachines.map((machine) => ({
-                label: getLocalizedField(machine, 'name', locale),
+                label: getLocalizedField(machine, "name", locale),
                 value: machine.id,
               })),
             ]}
           />
           <Select
-            label={t('jobs.form.experienceLabel').replace(' *', '')}
+            label={t("jobs.form.experienceLabel").replace(" *", "")}
             value={experienceLevel}
             disabled={isApplyingJobCriteria}
             onChange={(event) =>
               setExperienceLevel(
-                event.target.value as SearchByMachineIdExperienceLevel | '',
+                event.target.value as SearchByMachineIdExperienceLevel | "",
               )
             }
             options={[
               {
-                label: t('companies.candidateSearch.anyExperienceLevel'),
-                value: '',
+                label: t("companies.candidateSearch.anyExperienceLevel"),
+                value: "",
               },
               ...EXPERIENCE_LEVEL_OPTIONS.map((value) => ({
                 value,
@@ -270,8 +264,8 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <CountryCitySelect
-              countryLabel={t('jobs.form.countryLabel').replace(' *', '')}
-              cityLabel={t('jobs.form.cityLabel').replace(' *', '')}
+              countryLabel={t("jobs.form.countryLabel").replace(" *", "")}
+              cityLabel={t("jobs.form.cityLabel").replace(" *", "")}
               country={country}
               city={city}
               onCountryChange={handleCountryChange}
@@ -286,7 +280,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
             role="alert"
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
           >
-            <span>{t('companies.candidateSearch.failedToLoadFilters')}</span>
+            <span>{t("companies.candidateSearch.failedToLoadFilters")}</span>
             <Button
               type="button"
               variant="outline"
@@ -296,14 +290,14 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
                 if (isMachinesError) void refetchMachines();
               }}
             >
-              {t('companies.candidateSearch.tryAgain')}
+              {t("companies.candidateSearch.tryAgain")}
             </Button>
           </div>
         )}
 
         <div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            {t('companies.candidateSearch.selectCriteria')}
+            {t("companies.candidateSearch.selectCriteria")}
           </p>
           <div className="flex gap-2">
             <Button
@@ -320,7 +314,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
                   !appliedFilters)
               }
             >
-              {t('companies.candidateSearch.clear')}
+              {t("companies.candidateSearch.clear")}
             </Button>
             <Button
               type="submit"
@@ -334,8 +328,8 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
               }
             >
               {isSearching
-                ? t('companies.candidateSearch.searching')
-                : t('companies.candidateSearch.searchCandidates')}
+                ? t("companies.candidateSearch.searching")
+                : t("companies.candidateSearch.searchCandidates")}
             </Button>
           </div>
         </div>
@@ -344,7 +338,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       {jobId && isLoadingMatchingCriteria ? (
         <div
           className="space-y-3"
-          aria-label={t('companies.candidateSearch.loadingMatchingCriteria')}
+          aria-label={t("companies.candidateSearch.loadingMatchingCriteria")}
           aria-busy
         >
           <div className="h-20 animate-pulse rounded-xl border border-border/60 bg-card" />
@@ -354,12 +348,12 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         matchingCriteriaAccessDenied ? (
           <EmptyState
             icon={<MdPerson className="text-3xl" />}
-            title={t('companies.candidateSearch.jobMatchingPlanTitle')}
+            title={t("companies.candidateSearch.jobMatchingPlanTitle")}
             description={getApiError(
               matchingCriteriaError,
-              t('companies.candidateSearch.jobMatchingPlanDescription'),
+              t("companies.candidateSearch.jobMatchingPlanDescription"),
             )}
-            actionText={t('companies.candidateSearch.viewPlans')}
+            actionText={t("companies.candidateSearch.viewPlans")}
             actionHref="/dashboard/company/billing"
           />
         ) : (
@@ -370,7 +364,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
             <p className="mb-3 font-medium text-destructive">
               {getApiError(
                 matchingCriteriaError,
-                t('companies.candidateSearch.failedLoadMatching'),
+                t("companies.candidateSearch.failedLoadMatching"),
               )}
             </p>
             <Button
@@ -379,14 +373,14 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
               leftIcon={<MdRefresh />}
               onClick={() => void refetchMatchingCriteria()}
             >
-              {t('companies.candidateSearch.tryAgain')}
+              {t("companies.candidateSearch.tryAgain")}
             </Button>
           </div>
         )
       ) : jobId && matchingCriteria && appliedJobId !== jobId ? (
         <div
           className="space-y-3"
-          aria-label={t('companies.candidateSearch.applyingMatchingCriteria')}
+          aria-label={t("companies.candidateSearch.applyingMatchingCriteria")}
           aria-busy
         >
           <div className="h-20 animate-pulse rounded-xl border border-border/60 bg-card" />
@@ -395,16 +389,16 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
       ) : appliedFilters === null ? (
         <EmptyState
           icon={<MdPersonSearch className="text-3xl" />}
-          title={t('companies.candidateSearch.searchForCandidates')}
+          title={t("companies.candidateSearch.searchForCandidates")}
           description={t(
-            'companies.candidateSearch.searchForCandidatesDescription',
+            "companies.candidateSearch.searchForCandidatesDescription",
           )}
           className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card p-10 text-center shadow-sm md:p-14"
         />
       ) : isSearching ? (
         <div
           className="space-y-3"
-          aria-label={t('companies.candidateSearch.loadingCandidates')}
+          aria-label={t("companies.candidateSearch.loadingCandidates")}
           aria-busy
         >
           {Array.from({ length: 4 }).map((_, index) => (
@@ -424,12 +418,12 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
         accessDenied ? (
           <EmptyState
             icon={<MdPerson className="text-3xl" />}
-            title={t('companies.candidateSearch.candidateSearchPlanTitle')}
+            title={t("companies.candidateSearch.candidateSearchPlanTitle")}
             description={getApiError(
               searchError,
-              t('companies.candidateSearch.candidateSearchPlanDescription'),
+              t("companies.candidateSearch.candidateSearchPlanDescription"),
             )}
-            actionText={t('companies.candidateSearch.viewPlans')}
+            actionText={t("companies.candidateSearch.viewPlans")}
             actionHref="/dashboard/company/billing"
           />
         ) : (
@@ -440,7 +434,7 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
             <p className="mb-3 font-medium text-destructive">
               {getApiError(
                 searchError,
-                t('companies.candidateSearch.failedSearchCandidates'),
+                t("companies.candidateSearch.failedSearchCandidates"),
               )}
             </p>
             <Button
@@ -449,18 +443,18 @@ export function CandidateSearchView({ jobId }: CandidateSearchViewProps) {
               leftIcon={<MdRefresh />}
               onClick={() => void refetchSearch()}
             >
-              {t('companies.candidateSearch.tryAgain')}
+              {t("companies.candidateSearch.tryAgain")}
             </Button>
           </div>
         )
       ) : candidates.length === 0 ? (
         <EmptyState
           icon={<MdPerson className="text-3xl" />}
-          title={t('companies.candidateSearch.noMatchingCandidates')}
+          title={t("companies.candidateSearch.noMatchingCandidates")}
           description={t(
-            'companies.candidateSearch.noMatchingCandidatesDescription',
+            "companies.candidateSearch.noMatchingCandidatesDescription",
           )}
-          actionText={t('companies.candidateSearch.clearFilters')}
+          actionText={t("companies.candidateSearch.clearFilters")}
           onAction={clearFilters}
         />
       ) : (

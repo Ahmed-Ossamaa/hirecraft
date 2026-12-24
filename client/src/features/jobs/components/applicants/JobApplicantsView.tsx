@@ -1,22 +1,22 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
+import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useLocalizedRouter as useRouter } from "@/shared/i18n/useLocalizedRouter";
 import {
   EmployerApplicationResponseDto,
   GetApplicationsForJobTab,
-} from '@/shared/api/generated/model';
+} from "@/shared/api/generated/model";
 import {
   useGetApplicationsForJob,
   useGetJobApplicationStats,
-} from '@/shared/api/generated/job-applications/job-applications';
-import { useGetJobById } from '@/shared/api/generated/jobs/jobs';
+} from "@/shared/api/generated/job-applications/job-applications";
+import { useGetJobById } from "@/shared/api/generated/jobs/jobs";
 import {
   useUpdateApplicationStatus,
   useUpdateApplicationStar,
   useUpdateApplicationArchive,
-} from '@/features/jobs/api/useApplicationMutations';
+} from "@/features/jobs/api/useApplicationMutations";
 import {
   MdPeople,
   MdSearch,
@@ -25,17 +25,17 @@ import {
   MdArrowUpward,
   MdArrowDownward,
   MdStar,
-} from 'react-icons/md';
-import { Tabs } from '@/shared/components/ui/Tabs';
-import { TableSkeleton } from '@/shared/components/ui/TableSkeleton';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { Pagination } from '@/shared/components/ui/Pagination';
-import { useDebouncedCallback } from 'use-debounce';
-import { WorkerProfileSlideOver } from '@/features/worker-profiles/components/WorkerProfileSlideOver';
-import { ApplicantMetricsCards } from './ApplicantMetricsCards';
-import { ApplicantTableRow } from './ApplicantTableRow';
-import { CoverLetterModal } from './CoverLetterModal';
-import { useTranslations } from 'next-intl';
+} from "react-icons/md";
+import { Tabs } from "@/shared/components/ui/Tabs";
+import { TableSkeleton } from "@/shared/components/ui/TableSkeleton";
+import { EmptyState } from "@/shared/components/ui/EmptyState";
+import { Pagination } from "@/shared/components/ui/Pagination";
+import { useDebouncedCallback } from "use-debounce";
+import { WorkerProfileSlideOver } from "@/features/worker-profiles/components/WorkerProfileSlideOver";
+import { ApplicantMetricsCards } from "./ApplicantMetricsCards";
+import { ApplicantTableRow } from "./ApplicantTableRow";
+import { CoverLetterModal } from "./CoverLetterModal";
+import { useTranslations } from "next-intl";
 
 interface JobApplicantsViewProps {
   jobId: string;
@@ -50,25 +50,23 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
 
   // URL State
   const currentTab =
-    (searchParams.get('tab') as GetApplicationsForJobTab) || 'ALL';
-  const currentSearch = searchParams.get('search') || '';
-  const currentOrder = (searchParams.get('order') as 'ASC' | 'DESC') || 'DESC';
-  const currentPage = Number(searchParams.get('page')) || 1;
+    (searchParams.get("tab") as GetApplicationsForJobTab) || "ALL";
+  const currentSearch = searchParams.get("search") || "";
+  const currentOrder = (searchParams.get("order") as "ASC" | "DESC") || "DESC";
+  const currentPage = Number(searchParams.get("page")) || 1;
 
   // Local state
   const [searchValue, setSearchValue] = useState(currentSearch);
+  const [previousSearch, setPreviousSearch] = useState(currentSearch);
   const [selectedApplication, setSelectedApplication] =
     useState<EmployerApplicationResponseDto | null>(null);
   const [viewingCoverLetterApp, setViewingCoverLetterApp] =
     useState<EmployerApplicationResponseDto | null>(null);
 
-  useEffect(() => {
+  if (previousSearch !== currentSearch) {
+    setPreviousSearch(currentSearch);
     setSearchValue(currentSearch);
-  }, [currentSearch]);
-
-  const debouncedUpdateSearch = useDebouncedCallback((val: string) => {
-    updateFilters({ search: val, page: 1 });
-  }, 400);
+  }
 
   // Queries
   const {
@@ -136,7 +134,7 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
 
   const handleStatusChange = (
     id: string,
-    newStatus: EmployerApplicationResponseDto['status'],
+    newStatus: EmployerApplicationResponseDto["status"],
   ) => {
     if (pendingStatusIds.has(id)) return;
     setPendingStatusIds((current) => new Set(current).add(id));
@@ -174,42 +172,42 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
   const updateFilters = (updates: {
     tab?: GetApplicationsForJobTab;
     search?: string;
-    order?: 'ASC' | 'DESC';
+    order?: "ASC" | "DESC";
     page?: number;
   }) => {
     const params = new URLSearchParams(searchParams.toString());
 
     if (updates.tab !== undefined) {
-      if (updates.tab === 'ALL') {
-        params.delete('tab');
+      if (updates.tab === "ALL") {
+        params.delete("tab");
       } else {
-        params.set('tab', updates.tab);
+        params.set("tab", updates.tab);
       }
-      params.delete('page');
+      params.delete("page");
     }
 
     if (updates.search !== undefined) {
       if (updates.search) {
-        params.set('search', updates.search);
+        params.set("search", updates.search);
       } else {
-        params.delete('search');
+        params.delete("search");
       }
-      params.delete('page');
+      params.delete("page");
     }
 
     if (updates.order !== undefined) {
-      if (updates.order === 'DESC') {
-        params.delete('order');
+      if (updates.order === "DESC") {
+        params.delete("order");
       } else {
-        params.set('order', updates.order);
+        params.set("order", updates.order);
       }
     }
 
     if (updates.page !== undefined) {
       if (updates.page > 1) {
-        params.set('page', updates.page.toString());
+        params.set("page", updates.page.toString());
       } else {
-        params.delete('page');
+        params.delete("page");
       }
     }
 
@@ -219,6 +217,10 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
     });
   };
 
+  const debouncedUpdateSearch = useDebouncedCallback((val: string) => {
+    updateFilters({ search: val, page: 1 });
+  }, 400);
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setSearchValue(val);
@@ -226,33 +228,33 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
   };
 
   const handleClearSearch = () => {
-    setSearchValue('');
+    setSearchValue("");
     debouncedUpdateSearch.cancel();
-    updateFilters({ search: '', page: 1 });
+    updateFilters({ search: "", page: 1 });
   };
 
   const handleToggleSort = () => {
-    const newOrder = currentOrder === 'DESC' ? 'ASC' : 'DESC';
+    const newOrder = currentOrder === "DESC" ? "ASC" : "DESC";
     updateFilters({ order: newOrder, page: 1 });
   };
 
   const filterTabs = [
-    { id: 'ALL', label: t('jobs.applicants.all') },
-    { id: 'PENDING', label: t('jobs.applicants.pending') },
-    { id: 'SHORTLISTED', label: t('jobs.applicants.shortlisted') },
-    { id: 'SCHEDULED', label: t('jobs.applicants.scheduled') },
-    { id: 'OFFERED', label: t('jobs.applicants.offered') },
-    { id: 'CLOSED', label: t('jobs.applicants.closed') },
+    { id: "ALL", label: t("jobs.applicants.all") },
+    { id: "PENDING", label: t("jobs.applicants.pending") },
+    { id: "SHORTLISTED", label: t("jobs.applicants.shortlisted") },
+    { id: "SCHEDULED", label: t("jobs.applicants.scheduled") },
+    { id: "OFFERED", label: t("jobs.applicants.offered") },
+    { id: "CLOSED", label: t("jobs.applicants.closed") },
     {
-      id: 'STARRED',
+      id: "STARRED",
       label: (
         <span className="inline-flex items-center gap-1 whitespace-nowrap">
-          {t('jobs.applicants.starred')}{' '}
+          {t("jobs.applicants.starred")}{" "}
           <MdStar className="text-amber-400 text-sm shrink-0" />
         </span>
       ),
     },
-    { id: 'ARCHIVED', label: t('jobs.applicants.archived') },
+    { id: "ARCHIVED", label: t("jobs.applicants.archived") },
   ];
   return (
     <div className="flex-1 flex flex-col py-2 w-full max-w-5xl mx-auto space-y-6 mb-5">
@@ -269,13 +271,13 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
             {isJobLoading ? (
               <span className="inline-block w-48 h-7 bg-muted/60 animate-pulse rounded align-middle" />
             ) : isJobError || !job ? (
-              t('jobs.applicants.genericTitle')
+              t("jobs.applicants.genericTitle")
             ) : (
-              t('jobs.applicants.title', { jobTitle: job.title })
+              t("jobs.applicants.title", { jobTitle: job.title })
             )}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {t('jobs.applicants.description')}
+            {t("jobs.applicants.description")}
           </p>
         </div>
       </div>
@@ -283,10 +285,10 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
       {isJobError ? (
         <div className="bg-card rounded-xl border border-destructive/20 p-8 text-center shadow-sm">
           <p className="text-destructive font-semibold mb-1">
-            {t('jobs.applicants.jobNotFound')}
+            {t("jobs.applicants.jobNotFound")}
           </p>
           <p className="text-sm text-muted-foreground">
-            {t('jobs.applicants.jobNotFoundDescription')}
+            {t("jobs.applicants.jobNotFoundDescription")}
           </p>
         </div>
       ) : (
@@ -310,8 +312,8 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
                 <MdSearch className="text-muted-foreground text-xl shrink-0" />
                 <input
                   type="text"
-                  aria-label={t('jobs.applicants.searchPlaceholder')}
-                  placeholder={t('jobs.applicants.searchPlaceholder')}
+                  aria-label={t("jobs.applicants.searchPlaceholder")}
+                  placeholder={t("jobs.applicants.searchPlaceholder")}
                   className="bg-transparent border-none outline-none text-sm w-full py-1.5 text-foreground placeholder:text-muted-foreground"
                   value={searchValue}
                   onChange={handleSearchChange}
@@ -321,7 +323,7 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
                     type="button"
                     onClick={handleClearSearch}
                     className="text-muted-foreground hover:text-foreground cursor-pointer p-1"
-                    aria-label={t('jobs.applicants.clearSearch')}
+                    aria-label={t("jobs.applicants.clearSearch")}
                   >
                     <MdClose />
                   </button>
@@ -336,14 +338,14 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
           ) : isError ? (
             <div className="bg-card rounded-xl border border-border/40 p-10 text-center shadow-sm">
               <p className="text-red-500 font-medium mb-3">
-                {t('jobs.applicants.failedToLoad')}
+                {t("jobs.applicants.failedToLoad")}
               </p>
               <button
                 type="button"
                 onClick={() => refetch()}
                 className="text-sm font-medium text-primary hover:underline cursor-pointer"
               >
-                {t('jobs.applicants.tryAgain')}
+                {t("jobs.applicants.tryAgain")}
               </button>
             </div>
           ) : applications.length === 0 ? (
@@ -352,35 +354,35 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
                 icon={<MdPersonOutline className="text-3xl" />}
                 title={
                   currentSearch
-                    ? t('jobs.applicants.noMatchingCandidates', {
+                    ? t("jobs.applicants.noMatchingCandidates", {
                         search: currentSearch,
                       })
-                    : currentTab === 'STARRED'
-                      ? t('jobs.applicants.noStarredCandidates')
-                      : currentTab === 'ARCHIVED'
-                        ? t('jobs.applicants.noArchivedApplications')
-                        : t('jobs.applicants.noApplicants')
+                    : currentTab === "STARRED"
+                      ? t("jobs.applicants.noStarredCandidates")
+                      : currentTab === "ARCHIVED"
+                        ? t("jobs.applicants.noArchivedApplications")
+                        : t("jobs.applicants.noApplicants")
                 }
                 description={
                   currentSearch
-                    ? t('jobs.applicants.changeSearch')
-                    : currentTab === 'STARRED'
-                      ? t('jobs.applicants.starToTrack')
-                      : currentTab === 'ARCHIVED'
-                        ? t('jobs.applicants.archivedHere')
-                        : t('jobs.applicants.candidatesAppearHere')
+                    ? t("jobs.applicants.changeSearch")
+                    : currentTab === "STARRED"
+                      ? t("jobs.applicants.starToTrack")
+                      : currentTab === "ARCHIVED"
+                        ? t("jobs.applicants.archivedHere")
+                        : t("jobs.applicants.candidatesAppearHere")
                 }
                 actionText={
-                  currentSearch || currentTab !== 'ALL'
-                    ? t('jobs.applicants.clearFilters')
+                  currentSearch || currentTab !== "ALL"
+                    ? t("jobs.applicants.clearFilters")
                     : undefined
                 }
                 onAction={
-                  currentSearch || currentTab !== 'ALL'
+                  currentSearch || currentTab !== "ALL"
                     ? () => {
-                        setSearchValue('');
+                        setSearchValue("");
                         debouncedUpdateSearch.cancel();
-                        updateFilters({ search: '', tab: 'ALL', page: 1 });
+                        updateFilters({ search: "", tab: "ALL", page: 1 });
                       }
                     : undefined
                 }
@@ -393,18 +395,18 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
                   <thead className="bg-muted/30 border-b border-border/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     <tr>
                       <th className="px-5 py-3 font-medium">
-                        {t('jobs.applicants.applicant')}
+                        {t("jobs.applicants.applicant")}
                       </th>
                       <th className="px-5 py-3 font-medium">
-                        {t('jobs.applicants.coverLetter')}
+                        {t("jobs.applicants.coverLetter")}
                       </th>
                       <th
                         className="px-5 py-3 font-medium cursor-pointer group hover:text-foreground transition-colors select-none"
                         onClick={handleToggleSort}
                       >
                         <span className="inline-flex items-center">
-                          {t('jobs.applicants.appliedAt')}
-                          {currentOrder === 'ASC' ? (
+                          {t("jobs.applicants.appliedAt")}
+                          {currentOrder === "ASC" ? (
                             <MdArrowUpward className="inline-block ml-1 text-sm text-primary" />
                           ) : (
                             <MdArrowDownward className="inline-block ml-1 text-sm text-primary" />
@@ -412,10 +414,10 @@ export const JobApplicantsView: React.FC<JobApplicantsViewProps> = ({
                         </span>
                       </th>
                       <th className="px-5 py-3 font-medium">
-                        {t('jobs.applicants.status')}
+                        {t("jobs.applicants.status")}
                       </th>
                       <th className="px-5 py-3 font-medium text-end pe-6">
-                        {t('jobs.applicants.actions')}
+                        {t("jobs.applicants.actions")}
                       </th>
                     </tr>
                   </thead>
