@@ -57,6 +57,7 @@ export class SavedJobTypeormRepository implements ISavedJobRepository {
         'job.experienceLevel',
         'job.yearsOfExperience',
         'job.salaryRange',
+        'job.salaryCurrency',
         'job.status',
         'job.createdAt',
       ])
