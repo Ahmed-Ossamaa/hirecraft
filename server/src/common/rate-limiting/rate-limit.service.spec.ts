@@ -9,6 +9,7 @@ import {
 const config = {
   redisUrl: undefined,
   keyPrefix: 'test:rate-limit:',
+  redisHealthKeyPrefix: 'test:redis:health:',
   accountHashSecret: 'test-secret',
   forwardingSecret: '',
   redisConnectTimeoutMs: 1000,
@@ -17,10 +18,10 @@ const config = {
 
 function createService() {
   const redis = {
-    increment: jest.fn(async () => undefined),
-    readAccountCounter: jest.fn(async () => undefined),
-    incrementAccount: jest.fn(async () => false),
-    delete: jest.fn(async () => undefined),
+    increment: jest.fn(() => Promise.resolve(undefined)),
+    readAccountCounter: jest.fn(() => Promise.resolve(undefined)),
+    incrementAccount: jest.fn(() => Promise.resolve(false)),
+    delete: jest.fn(() => Promise.resolve(undefined)),
   };
   const storage = new RateLimitStorage(redis as never, config);
   const memory = (storage as unknown as { memory: RateLimitMemoryStore })
@@ -48,14 +49,10 @@ describe('RateLimitService', () => {
 
     await expect(
       service.consume(bucket('endpoint:x:user:a', 1)),
-    ).rejects.toMatchObject({
-      retryAfterSeconds: expect.any(Number),
-    });
+    ).rejects.toHaveProperty('retryAfterSeconds', expect.any(Number));
     await expect(
       service.consume(bucket('global:user:a', 2)),
-    ).rejects.toMatchObject({
-      retryAfterSeconds: expect.any(Number),
-    });
+    ).rejects.toHaveProperty('retryAfterSeconds', expect.any(Number));
     await expect(
       service.consume(bucket('endpoint:y:user:a', 1)),
     ).resolves.toBeUndefined();

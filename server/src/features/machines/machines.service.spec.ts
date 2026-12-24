@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MachinesService } from './machines.service';
 import { MACHINE_REPOSITORY } from './domain/machine.repo.interface';
 import { RedisCacheService } from '@/common/redis/redis-cache.service';
-import { Order } from '@/common/pagination/page-options.dto';
+import { Order, PageOptionsDto } from '@/common/pagination/page-options.dto';
 import { MACHINE_CATALOG_CACHE_KEY } from './constants/machines-cache.constants';
 
 describe('MachinesService', () => {
@@ -54,7 +54,12 @@ describe('MachinesService', () => {
       totalPages: 0,
     };
     machineRepository.findAll.mockResolvedValue(page);
-    await service.findAll({ page: 1, limit: 100, order: Order.DESC });
+    const pageOptions = Object.assign(new PageOptionsDto(), {
+      page: 1,
+      limit: 100,
+      order: Order.DESC,
+    });
+    await service.findAll(pageOptions);
     expect(cache.getOrSet).toHaveBeenCalledWith(
       MACHINE_CATALOG_CACHE_KEY,
       3600,
@@ -62,11 +67,7 @@ describe('MachinesService', () => {
       expect.any(Function),
     );
 
-    await service.findAll(
-      { page: 1, limit: 100, order: Order.DESC },
-      undefined,
-      'excavator',
-    );
+    await service.findAll(pageOptions, undefined, 'excavator');
     expect(machineRepository.findAll).toHaveBeenCalledTimes(2);
     expect(cache.getOrSet).toHaveBeenCalledTimes(1);
   });

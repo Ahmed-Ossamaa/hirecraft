@@ -4,17 +4,20 @@ import { CompaniesAnalyticsService } from './companies-analytics.service';
 
 describe('CompaniesAnalyticsService', () => {
   let service: CompaniesAnalyticsService;
-  let analyticsRepo: jest.Mocked<
-    Pick<IAnalyticsReadRepository, 'getMachinerySupplyAndDemand'>
-  >;
+  let analyticsRepo: jest.Mocked<IAnalyticsReadRepository>;
 
   beforeEach(() => {
     analyticsRepo = {
+      getPlatformUserGrowthTimeSeries: jest.fn(),
+      getPlatformUserCounts: jest.fn(),
+      getPlatformActiveJobCount: jest.fn(),
+      getPlatformJobPostingsCount: jest.fn(),
+      getPlatformActiveSubscriptions: jest.fn(),
+      getPlatformApplicationStatusDistribution: jest.fn(),
       getMachinerySupplyAndDemand: jest.fn(),
+      getPlatformEarliestRecordDate: jest.fn(),
     };
-    service = new CompaniesAnalyticsService(
-      analyticsRepo as IAnalyticsReadRepository,
-    );
+    service = new CompaniesAnalyticsService(analyticsRepo);
   });
 
   it('returns the selected machine market statistics', async () => {
@@ -46,9 +49,8 @@ describe('CompaniesAnalyticsService', () => {
         },
       ],
     });
-    expect(analyticsRepo.getMachinerySupplyAndDemand).toHaveBeenCalledWith(
-      1,
-      'machine-1',
+    expect(analyticsRepo.getMachinerySupplyAndDemand.mock.calls).toContainEqual(
+      [1, 'machine-1'],
     );
   });
 
@@ -94,9 +96,8 @@ describe('CompaniesAnalyticsService', () => {
     await expect(service.getMachineryMetrics()).resolves.toEqual({
       machines: [],
     });
-    expect(analyticsRepo.getMachinerySupplyAndDemand).toHaveBeenCalledWith(
-      10,
-      undefined,
+    expect(analyticsRepo.getMachinerySupplyAndDemand.mock.calls).toContainEqual(
+      [10, undefined],
     );
   });
 });
