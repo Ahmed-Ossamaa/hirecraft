@@ -1,11 +1,10 @@
-'use client';
+﻿'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Link from '@/shared/i18n/LocalizedLink';
 import { useLocalizedRouter as useRouter } from '@/shared/i18n/useLocalizedRouter';
 import { useTheme } from 'next-themes';
 import {
-  MdSquareFoot,
   MdDarkMode,
   MdLightMode,
   MdSearch,
@@ -16,23 +15,29 @@ import { Button } from '@/shared/components/ui/Button';
 import { useAuthStore } from '@/shared/stores/auth-store';
 import { UserDropdown } from './UserDropdown';
 import { LanguageToggle } from './LanguageToggle';
-import { useTranslations, useLocale } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import { BrandLogo } from '@/shared/components/BrandLogo';
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export const Navbar: React.FC = () => {
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations();
-  const [mounted, setMounted] = useState(false);
+  const isClientHydrated = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const { isAuthenticated } = useAuthStore();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAuthInitialized = useAuthStore((state) => state.isHydrated);
 
   const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   };
 
   const handleSearch = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -47,22 +52,18 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="fixed top-0 w-full z-50 bg-background/90 backdrop-blur-sm shadow-lg shadow-black/20">
-      <div className="h-16 md:h-20 max-w-360 mx-auto px-4 md:px-margin-desktop flex items-center justify-between gap-4 md:gap-gutter-desktop">
+      <div className="h-16 md:h-20 max-w-360 mx-auto px-4  flex items-center justify-between gap-4">
         {/* Left Side: Logo & nav Links */}
         <div className="flex items-center gap-6 lg:gap-space-2xl">
           <Link
-            className="flex items-center gap-space-xs group cursor-pointer"
+            className="flex items-center gap-space-2xs group cursor-pointer"
             href="/"
           >
-            <div className="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-card-hover border border-border flex items-center justify-center text-primary transition-transform group-hover:border-primary group-hover:scale-105 shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-              <MdSquareFoot className="text-[18px] md:text-[20px]" />
-            </div>
-            <div className="flex items-center gap-space-2xs">
-              <span className="font-headline-sm text-lg md:text-headline-sm text-foreground tracking-tight">
-                {t('nav.technically')}
-              </span>
-              <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
-            </div>
+            <BrandLogo
+              iconClassName="w-9 h-9 md:w-10 md:h-10 transition-transform group-hover:scale-105"
+              textClassName="font-headline-sm text-lg text-foreground tracking-tight"
+            />
+            <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-primary shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
           </Link>
 
           {/* Desktop & Tablet Nav */}
@@ -91,7 +92,7 @@ export const Navbar: React.FC = () => {
         {/*Search Input (Desktop & Tablet) */}
         <form
           onSubmit={handleSearch}
-          className="hidden md:flex items-center relative flex-1 max-w-xs lg:max-w-sm mx-2 lg:mx-4"
+          className="hidden md:flex items-center relative flex-1 max-w-xs min-w-30 lg:max-w-sm mx-2 lg:mx-4"
         >
           <input
             name="search"
@@ -109,45 +110,49 @@ export const Navbar: React.FC = () => {
         </form>
 
         {/* Right Side: Theme Toggle & Language Toggle & Auth Actions & Mobile Menu Toggle */}
-        <div className="flex items-center gap-2 md:gap-space-md">
+        <div className="ms-auto flex shrink-0 items-center justify-end gap-2 ">
           {/* Language Toggle */}
           <LanguageToggle />
 
-          {mounted && (
-            <button
-              onClick={toggleTheme}
-              className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-lg bg-card-hover border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-all cursor-pointer shadow-sm"
-              aria-label={t('nav.toggleTheme')}
-            >
-              {theme === 'dark' ? (
-                <MdLightMode className="text-[16px] md:text-[18px]" />
-              ) : (
-                <MdDarkMode className="text-[16px] md:text-[18px]" />
-              )}
-            </button>
-          )}
+          <div className="w-8 h-8 md:w-9 md:h-9 shrink-0">
+            {isClientHydrated ? (
+              <button
+                onClick={toggleTheme}
+                className="flex items-center justify-center w-full h-full rounded-lg bg-card-hover border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-all cursor-pointer shadow-sm"
+                aria-label={t('nav.toggleTheme')}
+              >
+                {resolvedTheme === 'dark' ? (
+                  <MdLightMode className="text-[16px] md:text-[18px]" />
+                ) : (
+                  <MdDarkMode className="text-[16px] md:text-[18px]" />
+                )}
+              </button>
+            ) : (
+              <div
+                aria-hidden="true"
+                className="w-full h-full rounded-lg bg-card-hover border border-border opacity-50"
+              />
+            )}
+          </div>
 
-          {/* User Dropdown ( if authenticated) */}
-          {mounted && isAuthenticated && (
-            <div className="flex items-center">
+          <div className="flex items-center justify-end w-8 h-8 md:w-auto md:h-9 shrink-0">
+            {!isAuthInitialized ? (
+              <div
+                aria-hidden="true"
+                className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-card-hover border border-border opacity-50"
+              />
+            ) : isAuthenticated ? (
               <UserDropdown showName={false} />
-            </div>
-          )}
-
-          {/* Unauthenticated Actions (Hidden on mobile, shown on md and above) */}
-          {mounted && !isAuthenticated && (
-            <div className="hidden md:flex items-center">
+            ) : (
               <Button
                 variant="secondary"
-                className="uppercase tracking-wider px-3 md:px-space-md py-1.5 md:py-space-xs text-xs md:text-sm"
+                className="hidden md:flex md:w-32 h-full whitespace-nowrap uppercase tracking-wider px-3 md:px-space-md py-1.5 md:py-space-xs text-xs md:text-sm"
                 onClick={() => router.push('/auth')}
               >
                 {t('nav.signIn')}
               </Button>
-            </div>
-          )}
-
-          {!mounted && <div className="hidden md:block w-20 md:w-24 h-9"></div>}
+            )}
+          </div>
 
           {/* Mobile Menu Toggle (Visible only on mobile) */}
           <button
@@ -210,7 +215,7 @@ export const Navbar: React.FC = () => {
             </Link>
           </nav>
 
-          {mounted && !isAuthenticated && (
+          {isAuthInitialized && !isAuthenticated && (
             <>
               <div className="w-full h-px bg-border/60"></div>
               <div className="flex flex-col gap-3">

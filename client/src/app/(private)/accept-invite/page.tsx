@@ -1,7 +1,7 @@
 import { privateMetadata } from '@/shared/i18n/private-metadata';
 import { AcceptInviteForm } from '@/features/auth/components/AcceptInviteForm';
-import { MdSquareFoot } from 'react-icons/md';
 import Link from '@/shared/i18n/LocalizedLink';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 
 export function generateMetadata() {
   return privateMetadata('invite');
@@ -17,12 +17,11 @@ export default function AcceptInvitePage() {
         {/* Logo Section */}
         <div className="flex justify-center mb-8">
           <Link href="/" className="flex items-center gap-space-sm group">
-            <div className="w-12 h-12 rounded-xl bg-card border border-border flex items-center justify-center text-primary shadow-sm transition-transform group-hover:scale-105 group-hover:border-primary">
-              <MdSquareFoot className="text-[28px]" />
-            </div>
-            <span className="font-headline font-bold text-2xl text-foreground tracking-tight">
-              Technically
-            </span>
+            <BrandLogo
+              className="gap-space-sm"
+              iconClassName="w-12 h-12 transition-transform group-hover:scale-105"
+              textClassName="font-headline font-bold text-2xl"
+            />
           </Link>
         </div>
 

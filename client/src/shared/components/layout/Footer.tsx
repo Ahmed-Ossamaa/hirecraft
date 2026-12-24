@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/shared/i18n/types';
 import Link from '@/shared/i18n/LocalizedLink';
-import { MdSquareFoot } from 'react-icons/md';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 
 export async function Footer({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale });
@@ -10,15 +10,12 @@ export async function Footer({ locale }: { locale: Locale }) {
       <div className="max-w-360 mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Left: Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-lg bg-card-hover border border-border flex items-center justify-center text-primary">
-            <MdSquareFoot className="text-[16px]" />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-headline-sm text-headline-sm text-foreground tracking-tight">
-              Technically
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-          </div>
+          <BrandLogo
+            className="gap-2"
+            iconClassName="w-7 h-7"
+            textClassName="font-headline-sm text-headline-sm"
+          />
+          <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
           <span className="text-border">|</span>
           <p className="text-xs text-muted-foreground">{t('footer.tagline')}</p>
         </div>

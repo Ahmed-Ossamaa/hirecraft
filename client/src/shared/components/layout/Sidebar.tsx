@@ -2,11 +2,10 @@
 
 import React from 'react';
 import Link from '@/shared/i18n/LocalizedLink';
-import { MdSquareFoot } from 'react-icons/md';
 import { SidebarNav } from './sidebar/SidebarNav';
 import { SidebarFooter } from './sidebar/SidebarFooter';
 import { SidebarEdgeToggle } from './sidebar/SidebarEdgeToggle';
-import { useTranslations, useLocale } from 'next-intl';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -14,8 +13,6 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
-  const t = useTranslations();
-
   return (
     <>
       {/* Mobile backdrop when expanded */}
@@ -41,16 +38,14 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
         <div className="h-16 flex items-center px-4 border-b border-border/60 shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-space-xs group w-full"
+            className="flex items-center group w-full"
           >
-            <div className="w-9 h-9 rounded-lg bg-card-hover border border-border flex items-center justify-center text-primary transition-transform group-hover:border-primary group-hover:scale-105 shadow-sm shrink-0">
-              <MdSquareFoot className="text-[20px]" />
-            </div>
-            {!collapsed && (
-              <span className="font-headline-sm text-headline-sm text-foreground tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">
-                {t('nav.technically')}
-              </span>
-            )}
+            <BrandLogo
+              text={collapsed ? '' : undefined}
+              className="gap-space-xs"
+              iconClassName="transition-transform group-hover:scale-105"
+              textClassName="whitespace-nowrap overflow-hidden text-ellipsis"
+            />
           </Link>
         </div>
 

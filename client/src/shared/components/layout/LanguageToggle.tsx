@@ -1,7 +1,5 @@
 'use client';
 import { pathLocale } from '@/shared/i18n/routing';
-
-import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePublicRouter } from '@/shared/i18n/navigation';
 import { persistLocale } from '@/shared/i18n/preference';
@@ -22,23 +20,6 @@ export function LanguageToggle({
   const publicRouter = usePublicRouter();
   const locale = useLocale();
   const t = useTranslations();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <div
-        className={cn(
-          'w-9 h-9 rounded-lg bg-card-hover border border-border opacity-50 shrink-0',
-          className,
-        )}
-      />
-    );
-  }
-
   const isArabic = locale === 'ar';
   const switchLanguage = () => {
     const current = pathLocale(window.location.pathname);
