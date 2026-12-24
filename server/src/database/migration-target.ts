@@ -7,6 +7,7 @@ export interface VerifiedMigrationTarget {
   serverVersion: string;
 }
 
+/** Connects to the configured database and verifies its database and schema. */
 export async function verifyMigrationTarget(): Promise<VerifiedMigrationTarget> {
   const migrationUrl = process.env.DATABASE_URL;
   if (!migrationUrl) {
@@ -20,9 +21,11 @@ export async function verifyMigrationTarget(): Promise<VerifiedMigrationTarget> 
   }
 
   await dataSource.initialize();
-  const [identity] = (await dataSource.query(
+  const [identity] = await dataSource.query<
+    Array<{ database: string; schema: string; serverVersion: string }>
+  >(
     'SELECT current_database() AS database, current_schema() AS schema, current_setting(\'server_version\') AS "serverVersion"',
-  )) as Array<{ database: string; schema: string; serverVersion: string }>;
+  );
 
   if (identity.database !== urlDatabase || identity.schema !== 'public') {
     throw new Error(

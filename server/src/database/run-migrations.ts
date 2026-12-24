@@ -1,6 +1,7 @@
 import dataSource from './data-source';
 import { verifyMigrationTarget } from './migration-target';
 
+/** Applies pending migrations after verifying the configured database target. */
 async function main(): Promise<void> {
   try {
     const target = await verifyMigrationTarget();

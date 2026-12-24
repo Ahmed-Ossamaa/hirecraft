@@ -1,6 +1,7 @@
 import dataSource from './data-source';
 import { verifyMigrationTarget } from './migration-target';
 
+/** Verifies the configured migration target and prints its database identity. */
 async function main(): Promise<void> {
   try {
     const target = await verifyMigrationTarget();
