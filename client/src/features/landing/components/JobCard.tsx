@@ -1,9 +1,10 @@
-import { MdSettingsSuggest, MdTune } from 'react-icons/md';
-import { Button } from '@/shared/components/ui/Button';
-import Link from '@/shared/i18n/LocalizedLink';
-import type { Job } from '@/shared/api/generated/model/job';
-import { getTranslations } from 'next-intl/server';
-import type { Locale } from '@/shared/i18n/types';
+import { MdSettingsSuggest, MdTune } from "react-icons/md";
+import { Button } from "@/shared/components/ui/Button";
+import Link from "@/shared/i18n/LocalizedLink";
+import type { Job } from "@/shared/api/generated/model/job";
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/shared/i18n/types";
+import { formatSalaryRange } from "@/shared/utils/job-utils";
 
 interface JobCardProps {
   job: Job;
@@ -12,7 +13,8 @@ interface JobCardProps {
 
 export async function JobCard({ job, locale }: JobCardProps) {
   const t = await getTranslations({ locale });
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const salary = formatSalaryRange(job.salaryRange, job.salaryCurrency);
+  const dir = locale === "ar" ? "rtl" : "ltr";
   const Icon = MdSettingsSuggest;
 
   return (
@@ -55,7 +57,7 @@ export async function JobCard({ job, locale }: JobCardProps) {
             <MdTune className="text-primary text-[18px]" />
             <span className="font-label-technical text-label-technical text-muted-foreground line-clamp-1">
               <span dir="auto">
-                {(locale === 'ar' ? job.machineNameAr : job.machineNameEn) ||
+                {(locale === "ar" ? job.machineNameAr : job.machineNameEn) ||
                   job.machineNameEn ||
                   job.machineNameAr}
               </span>
@@ -66,15 +68,15 @@ export async function JobCard({ job, locale }: JobCardProps) {
       <div className="mt-space-xl flex items-center justify-between border-t border-border/70 pt-space-md gap-2">
         <div className="flex-1 min-w-0">
           <p className="font-label-spec text-label-spec uppercase text-muted-foreground truncate">
-            {t('pages.home.jobs.salaryRange')}
+            {t("pages.home.jobs.salaryRange")}
           </p>
-          {job.salaryRange ? (
+          {salary ? (
             <p className="font-headline-sm text-sm text-foreground font-medium truncate">
-              {job.salaryRange}
+              {salary}
             </p>
           ) : (
             <p className="text-muted-foreground">
-              {t('pages.home.jobs.confidential')}
+              {t("pages.home.jobs.confidential")}
             </p>
           )}
         </div>
@@ -83,7 +85,7 @@ export async function JobCard({ job, locale }: JobCardProps) {
             variant="secondary"
             className="hover:bg-linear-to-r hover:from-sky-600 hover:to-blue-600 hover:border-transparent hover:text-white  font-semibold whitespace-nowrap"
           >
-            {t('pages.home.jobs.viewJob')}
+            {t("pages.home.jobs.viewJob")}
           </Button>
         </Link>
       </div>
