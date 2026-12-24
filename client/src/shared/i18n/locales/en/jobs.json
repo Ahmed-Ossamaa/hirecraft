@@ -80,6 +80,7 @@
       "appliedAt": "Applied at",
       "status": "Status",
       "actions": "Actions",
+      "messageCandidate": "Message candidate",
       "failedToLoad": "Failed to load applicants.",
       "tryAgain": "Try again",
       "noMatchingCandidates": "No candidates found matching \"{search}\"",

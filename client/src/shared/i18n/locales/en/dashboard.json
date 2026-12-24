@@ -1,5 +1,38 @@
 {
   "dashboard": {
+    "messages": {
+      "title": "Messages",
+      "description": "Send messages and follow your conversations.",
+      "searchConversations": "Search your conversations...",
+      "conversations": "Conversations",
+      "selectConversation": "Select a conversation",
+      "selectConversationDescription": "Choose a conversation to read and reply.",
+      "emptyTitle": "No conversations yet",
+      "emptyDescription": "Open a candidate profile, application, or company profile to start a conversation.",
+      "emptyThread": "Send a message to start this conversation.",
+      "search": "Search",
+      "contextualComposeHint": "Write the first message to open this shared conversation.",
+      "newContextualThread": "New conversation",
+      "sharedCompanyInbox": "Shared company inbox",
+      "companyInbox": "Company inbox",
+      "adminDirect": "Direct conversation",
+      "messageCandidate": "Message candidate",
+      "messagePlaceholder": "Write a message...",
+      "send": "Send",
+      "sending": "Sending...",
+      "loadFailed": "Could not load messages. Please try again.",
+      "sendFailed": "Could not send your message. Please try again.",
+      "retry": "Retry",
+      "refresh": "Refresh",
+      "loadOlder": "Load older messages",
+      "candidate": "Candidate",
+      "employer": "Employer",
+      "admin": "Admin",
+      "company": "{name}",
+      "unreadIndicator": "Unread messages",
+      "loading": "Loading messages",
+      "readFailed": "Could not update read status. Refresh to try again."
+    },
     "myProfile": "My Profile",
     "accountSettings": "Account Settings",
     "accountSettingsDescription": "Manage your security preferences and account settings.",
@@ -144,7 +177,8 @@
       "jobApplication": "Job application",
       "applied": "Applied {time}",
       "coverLetter": "Your cover letter",
-      "viewJob": "View job"
+      "viewJob": "View job",
+      "messageCompany": "Message company"
     },
     "savedJobs": "Saved Jobs",
     "savedJobsDescription": "Jobs you've bookmarked to review or apply for later.",
@@ -230,6 +264,10 @@
     "subscriptionManagementDescription": "Monitor all active, cancelled, and expired company subscriptions across billing cycles.",
     "jobModerationDescription": "Review live job postings across all employers, toggle publication statuses, or permanently hard-delete listings.",
     "metadata": {
+      "messages": {
+        "title": "Messages | Technically",
+        "description": "View and manage your conversations on Technically."
+      },
       "invite": {
         "title": "Accept Invitation | Technically",
         "description": "Join your company on Technically."

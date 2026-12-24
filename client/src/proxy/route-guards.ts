@@ -33,7 +33,7 @@ export function handleRouteGuards(request: NextRequest): NextResponse | null {
   // If accessing a protected route without hasSession cookie, redirect to /auth
   if (isProtectedRoute && !hasSession) {
     const loginUrl = new URL('/auth', request.url);
-    loginUrl.searchParams.set('redirect', pathname);
+    loginUrl.searchParams.set('redirect', pathname + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);
   }
 

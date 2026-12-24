@@ -15,6 +15,7 @@ export type MessageScope =
   | 'profile'
   | 'applications'
   | 'savedJobs'
+  | 'messages'
   | 'admin'
   | 'payment';
 const shell = [
@@ -81,6 +82,7 @@ const selectors: Record<MessageScope, string[]> = {
     'jobs.public',
     'enums',
   ],
+  messages: [...shell, 'dashboard.messages'],
   admin: [
     ...shell,
     'admin',

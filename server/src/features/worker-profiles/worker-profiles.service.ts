@@ -26,6 +26,10 @@ export class WorkerProfilesService {
     private readonly profileRepository: WorkerProfileRepositoryInterface,
   ) {}
 
+  isSearchableByUserId(userId: string): Promise<boolean> {
+    return this.profileRepository.isSearchableByUserId(userId);
+  }
+
   async createProfile(
     userId: string,
     dto: CreateWorkerProfileDto,

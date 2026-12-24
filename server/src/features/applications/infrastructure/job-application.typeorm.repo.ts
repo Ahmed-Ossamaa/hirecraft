@@ -23,6 +23,20 @@ export class JobApplicationTypeormRepository implements JobApplicationRepository
     private readonly repository: Repository<JobApplicationOrmEntity>,
   ) {}
 
+  hasCompanyApplication(
+    companyId: string,
+    candidateId: string,
+  ): Promise<boolean> {
+    // Contact eligibility survives job/application status changes.
+    return this.repository
+      .createQueryBuilder('application')
+      .innerJoin('application.job', 'job')
+      .innerJoin('application.workerProfile', 'profile')
+      .where('job.companyId = :companyId', { companyId })
+      .andWhere('profile.userId = :candidateId', { candidateId })
+      .getExists();
+  }
+
   async create(params: CreateJobApplicationParams): Promise<JobApplication> {
     const apply = this.repository.create(params);
     const savedApplication = await this.repository.save(apply);
@@ -274,6 +288,7 @@ export class JobApplicationTypeormRepository implements JobApplicationRepository
     }
 
     if (orm.workerProfile?.user) {
+      application.applicantUserId = orm.workerProfile.user.id;
       application.applicantName =
         `${orm.workerProfile.user.firstName} ${orm.workerProfile.user.lastName}`.trim();
       application.applicantEmail = orm.workerProfile.user.email;

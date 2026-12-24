@@ -14,6 +14,10 @@ export interface CreateJobApplicationParams {
 }
 
 export interface JobApplicationRepositoryInterface {
+  hasCompanyApplication(
+    companyId: string,
+    candidateId: string,
+  ): Promise<boolean>;
   /**
    * Worker: "Apply for a job"
    */

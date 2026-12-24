@@ -34,7 +34,13 @@ export const getApiError = (
     const response = isRecord(error.response) ? error.response : undefined;
     const responseData =
       response && isRecord(response.data) ? response.data : undefined;
-    if (responseData?.code === "RATE_LIMIT_EXCEEDED") return rateLimitMessage;
+    const code = responseData?.code ?? error.code;
+    if (code === "RATE_LIMIT_EXCEEDED") return rateLimitMessage;
+    if (code === "ACCOUNT_BANNED") {
+      return browserLocale() === "ar"
+        ? ar.common.accountBanned
+        : en.common.accountBanned;
+    }
     const responseMessage = responseData
       ? getMessage(responseData.message)
       : undefined;

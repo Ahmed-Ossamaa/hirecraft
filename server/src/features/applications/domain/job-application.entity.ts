@@ -18,6 +18,7 @@ export class JobApplication {
   updatedAt!: Date;
 
   applicantName?: string;
+  applicantUserId?: string;
   applicantEmail?: string;
   applicantAvatar?: string | null;
 }

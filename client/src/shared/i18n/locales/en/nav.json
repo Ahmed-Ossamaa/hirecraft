@@ -9,6 +9,7 @@
     "overview": "Overview",
     "analytics": "Analytics",
     "users": "Users",
+    "messages": "Messages",
     "jobModeration": "Job Moderation",
     "subscriptions": "Subscriptions",
     "machinery": "Machinery",
@@ -35,7 +36,8 @@
     "myProfile": "My Profile",
     "accountSettings": "Account Settings",
     "loggedOut": "Logged out successfully",
-    "logoutFailed": "Failed to logout completely"
+    "logoutFailed": "Failed to logout completely",
+    "unreadMessages": "Unread messages"
   },
   "userMenu": {
     "label": "User account menu",

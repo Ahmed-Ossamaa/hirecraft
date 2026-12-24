@@ -28,7 +28,7 @@ export function updateCookieHeader(cookieHeader: string, name: string, value: st
  */
 export function redirectToAuthAndClearCookies(request: NextRequest): NextResponse {
   const loginUrl = new URL('/auth', request.url);
-  loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
+  loginUrl.searchParams.set('redirect', request.nextUrl.pathname + request.nextUrl.search);
   const response = NextResponse.redirect(loginUrl);
 
   // Clear auth cookies to ensure clean state and prevent infinite loops

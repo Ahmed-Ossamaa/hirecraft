@@ -16,6 +16,8 @@ import { FormError } from "@/shared/components/ui/FormError";
 import { getApiError } from "@/shared/utils/error";
 import { getAuthTokenClaims } from "@/shared/utils/auth-token";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { localReturnPath } from "@/shared/utils/local-return-path";
 
 const createLoginSchema = (translate: (key: string) => string) =>
   z.object({
@@ -29,6 +31,7 @@ export const LoginForm = () => {
   const t = useTranslations();
   const loginSchema = createLoginSchema(t);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const setAuth = useAuthStore((state) => state.setAuth);
   const [isForgotModalOpen, setIsForgotModalOpen] = useState<boolean>(false);
 
@@ -65,6 +68,13 @@ export const LoginForm = () => {
         : { companyId: null, role: null };
 
       setAuth(user, companyId, role, accessToken);
+
+      const requestedRedirect = searchParams.get("redirect");
+      const redirect = localReturnPath(requestedRedirect);
+      if (redirect) {
+        router.push(redirect);
+        return;
+      }
 
       switch (user.userType) {
         case "EMPLOYER":

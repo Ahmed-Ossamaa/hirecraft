@@ -9,7 +9,6 @@ import {
   Patch,
   Req,
   UnauthorizedException,
-  HttpException,
 } from '@nestjs/common';
 import { ChangePasswordDto } from '../users/dto/change-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -106,6 +105,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh access token using refresh token cookie' })
   @ApiStandardResponse(RefreshResponseDto)
+  @ApiResponse({ status: 403, description: 'Account is banned.' })
   @ApiResponse({ status: 200, description: 'Tokens successfully refreshed.' })
   @ApiResponse({
     status: 401,
@@ -120,26 +120,16 @@ export class AuthController {
       throw new UnauthorizedException('Refresh token missing');
     }
 
-    try {
-      const tokens = await this.authService.refreshTokens(refreshToken);
+    const tokens = await this.authService.refreshTokens(refreshToken);
 
-      res.cookie('refresh_token', tokens.refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
+    res.cookie('refresh_token', tokens.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-      return { accessToken: tokens.accessToken };
-    } catch (error) {
-      if (
-        error instanceof HttpException &&
-        error.getStatus() === HttpStatus.TOO_MANY_REQUESTS
-      ) {
-        throw error;
-      }
-      throw new UnauthorizedException('Invalid refresh token');
-    }
+    return { accessToken: tokens.accessToken };
   }
 
   @Post('reset-password')

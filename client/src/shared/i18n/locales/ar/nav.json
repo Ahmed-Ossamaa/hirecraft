@@ -9,6 +9,7 @@
     "overview": "نظرة عامة",
     "analytics": "التحليلات",
     "users": "المستخدمون",
+    "messages": "الرسائل",
     "jobModeration": "إدارة الوظائف",
     "subscriptions": "الاشتراكات",
     "machinery": "الماكينات والمعدات",
@@ -35,7 +36,8 @@
     "myProfile": "ملفي الشخصي",
     "accountSettings": "إعدادات الحساب",
     "loggedOut": "تم تسجيل الخروج بنجاح",
-    "logoutFailed": "تعذر إكمال تسجيل الخروج"
+    "logoutFailed": "تعذر إكمال تسجيل الخروج",
+    "unreadMessages": "رسائل غير مقروءة"
   },
   "userMenu": {
     "label": "قائمة المستخدم",

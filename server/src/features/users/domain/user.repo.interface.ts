@@ -37,7 +37,11 @@ export interface IUserRepository {
   findById(id: string): Promise<User | null>;
   findAll(options?: FindUsersOptions): Promise<PaginatedResult<User>>;
 
-  updateRefreshToken(userId: string, hashedToken: string | null): Promise<void>;
+  updateRefreshToken(
+    userId: string,
+    hashedToken: string | null,
+    expectedHash?: string,
+  ): Promise<boolean>;
 
   updateProfile(userId: string, data: Partial<User>): Promise<User | null>;
   updatePassword(userId: string, passwordHash: string): Promise<void>;
